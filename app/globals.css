@@ -1428,3 +1428,92 @@ main,
     font-size: 12px;
   }
 }
+
+/* ---------- Large "Coming Soon" ---------- */
+.soon {
+  margin: 0 0 26px;
+  font-family: "Cinzel", "Trajan Pro", var(--serif);
+  font-weight: 400;
+  font-size: clamp(56px, 9.2vw, 156px);
+  line-height: 0.92;
+  letter-spacing: 0.02em;
+  text-transform: uppercase; /* part of the launch lockup, like the logo */
+  white-space: nowrap;
+  background: linear-gradient(100deg, #9c6f33 0%, #dcb36a 22%, #f8e6b8 34%, #dcb36a 46%, #a8783a 70%, #e7c47f 100%);
+  background-size: 250% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 2px 0 rgba(0, 0, 0, 0.45)) drop-shadow(0 0 40px rgba(220, 179, 106, 0.18));
+  animation: soon-shine 7s ease-in-out infinite;
+}
+.soon__word {
+  display: inline-block;
+}
+@keyframes soon-shine {
+  0%, 100% { background-position: 100% 0; }
+  50% { background-position: 0% 0; }
+}
+.display--hero {
+  font-size: clamp(30px, 3.6vw, 58px);
+  line-height: 1.05;
+}
+.display--hero .line:nth-child(2) {
+  padding-left: 0;
+}
+.hero__inner .lede {
+  margin-top: 20px;
+}
+.hero__actions {
+  margin-top: 34px;
+}
+
+@media (max-width: 760px) {
+  .soon {
+    font-size: clamp(54px, 18vw, 96px);
+    white-space: normal;
+    line-height: 0.95;
+    margin-bottom: 20px;
+  }
+  .soon__word {
+    display: block;
+  }
+  .hero {
+    padding-top: 40vh;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .soon { animation: none; background-position: 40% 0; }
+}
+
+/* stacked "Coming / Soon" at every size */
+.soon {
+  font-size: clamp(56px, 8.2vw, 140px);
+  white-space: normal;
+}
+.soon__word {
+  display: block;
+}
+.display--hero {
+  font-size: clamp(26px, 2.5vw, 40px);
+}
+.display--hero .line {
+  display: inline;
+}
+.display--hero .line + .line::before {
+  content: " ";
+}
+.hero__inner .lede {
+  max-width: 40ch;
+}
+@media (max-width: 760px) {
+  .soon {
+    font-size: clamp(54px, 18vw, 96px);
+  }
+  .display--hero .line {
+    display: block;
+  }
+  .display--hero .line + .line::before {
+    content: none;
+  }
+}

@@ -60,7 +60,10 @@ export default function Home() {
         <section className="hero" data-pose="2.1,0,1,0.35" aria-labelledby="hero-h">
           <div className="hero__inner" data-hero>
             <p className="eyebrow">{hero.eyebrow}</p>
-            <h1 id="hero-h" className="display display--xl">
+            <p className="soon" aria-label="Coming soon">
+              <span className="soon__word">Coming</span> <span className="soon__word">Soon</span>
+            </p>
+            <h1 id="hero-h" className="display display--hero">
               {hero.headline.map((l) => (
                 <span key={l} className="line">
                   {l}
@@ -76,7 +79,7 @@ export default function Home() {
                 {hero.secondary} <span aria-hidden>→</span>
               </a>
             </div>
-            {site.launchDate ? <Countdown date={site.launchDate} /> : <p className="hero__status">{hero.status}</p>}
+            {site.launchDate ? <Countdown date={site.launchDate} /> : null}
           </div>
           <div className="hero__foot">
             <WoodToggle />

@@ -24,7 +24,7 @@ export default function Countdown({ date }: { date: string }) {
 
   if (Number.isNaN(target)) return null;
   return (
-    <div className="countdown" aria-label="Time until the Maison opens">
+    <div className="countdown" aria-label="Time until Santalum Aroma opens">
       {Object.entries(p ?? { Days: 0, Hours: 0, Minutes: 0, Seconds: 0 }).map(([k, v]) => (
         <div key={k} className="countdown__cell">
           <span className="countdown__num">{String(v).padStart(2, "0")}</span>

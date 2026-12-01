@@ -1,10 +1,11 @@
 import * as THREE from "three";
 
-// A solid (volumetric) wood shader: growth rings and fibres are computed from the
-// object-space position, so cut faces show real end-grain and nothing looks "wrapped".
-// uMix blends from red sandalwood (0) to white sandalwood (1).
+// Physically based sandalwood. Built on MeshPhysicalMaterial (real lighting, studio
+// reflections, an oiled clear-coat) with a solid procedural grain injected into the shader:
+// the pattern comes from object-space position, so turned beads show continuous grain with
+// no UV seams. uMix blends Red Sandalwood (0) → Classic Sandalwood (1).
 
-const noise = /* glsl */ `
+const NOISE = /* glsl */ `
 vec3 mod289(vec3 x){return x-floor(x*(1.0/289.0))*289.0;}
 vec4 mod289(vec4 x){return x-floor(x*(1.0/289.0))*289.0;}
 vec4 permute(vec4 x){return mod289(((x*34.0)+1.0)*x);}
@@ -28,136 +29,132 @@ float snoise(vec3 v){
   vec4 m=max(0.6-vec4(dot(x0,x0),dot(x1,x1),dot(x2,x2),dot(x3,x3)),0.0);m=m*m;
   return 42.0*dot(m*m,vec4(dot(p0,x0),dot(p1,x1),dot(p2,x2),dot(p3,x3)));
 }
+float fbm(vec3 p){ float a=0.5, s=0.0; for(int i=0;i<4;i++){ s+=a*snoise(p); p*=2.03; a*=0.5; } return s; }
 `;
 
-const vertexShader = /* glsl */ `
+// Grain runs along Y, the drill axis of a turned bead, so stripes flow pole to pole.
+const WOOD_FN = /* glsl */ `
+uniform float uMix;
 uniform vec3 uOffset;
 uniform float uScale;
-varying vec3 vObj;
-varying vec3 vNormalW;
-varying vec3 vWorld;
-void main(){
-  vObj = position * uScale + uOffset;
-  vec4 world = modelMatrix * vec4(position, 1.0);
-  vWorld = world.xyz;
-  vNormalW = normalize(mat3(modelMatrix) * normal);
-  gl_Position = projectionMatrix * viewMatrix * world;
+varying vec3 vObjPos;
+
+// colour in .rgb, relief height (fibres / pores) in .a
+vec4 sandalwood(vec3 q){
+  vec3 p = q * uScale + uOffset;
+  // interlocked ribbon figure: slow wavy bands across the grain
+  float wave = snoise(vec3(p.x * 0.35, p.y * 0.12, p.z * 0.35)) * 1.6;
+  float band = sin((p.x * 0.9 + p.z * 0.6) * 3.2 + wave * 2.4) * 0.5 + 0.5;
+  // fine, soft growth rings
+  float r = length(p.xz) + fbm(p * vec3(0.5, 0.08, 0.5)) * 0.9;
+  float rings = smoothstep(0.35, 1.0, abs(sin(r * 7.0)));
+  // long thin fibres along Y
+  float fib = fbm(vec3(p.x * 12.0, p.y * 0.5, p.z * 12.0)) * 0.5 + 0.5;
+  float fineFib = snoise(vec3(p.x * 34.0, p.y * 1.2, p.z * 34.0)) * 0.5 + 0.5;
+  // pores: tiny dark flecks
+  float pore = smoothstep(0.78, 0.95, snoise(vec3(p.x * 30.0, p.y * 2.5, p.z * 30.0)));
+  float drift = snoise(p * 0.18 + 7.0) * 0.5 + 0.5;
+
+  // Red Sandalwood: deep oxblood to near-black maroon, lighter ribbon stripes
+  vec3 rDark  = vec3(0.045, 0.006, 0.005);
+  vec3 rMid   = vec3(0.12, 0.016, 0.01);
+  vec3 rLight = vec3(0.24, 0.04, 0.02);
+  // Classic Sandalwood: pale honey to golden tan, very even
+  vec3 cDark  = vec3(0.08, 0.032, 0.006);
+  vec3 cMid   = vec3(0.15, 0.068, 0.014);
+  vec3 cLight = vec3(0.22, 0.11, 0.028);
+
+  float figure = mix(band * 0.85 + rings * 0.3, band * 0.45 + rings * 0.25, uMix);
+  vec3 red = mix(mix(rDark, rMid, drift), rLight, figure * 0.65);
+  vec3 cls = mix(mix(cDark, cMid, 0.5 + drift * 0.5), cLight, figure * 0.5);
+  vec3 col = mix(red, cls, uMix);
+  col *= 0.72 + fib * 0.4 + fineFib * 0.12;
+  col *= 1.0 - pore * mix(0.35, 0.2, uMix);
+  float h = fib * 0.5 + fineFib * 0.2 - pore * 0.4;
+  return vec4(col, h);
+}
+
+vec3 perturbBy(vec3 surfPos, vec3 surfNorm, float h, float strength, bool front){
+  vec3 dx = dFdx(surfPos); vec3 dy = dFdy(surfPos);
+  vec3 r1 = cross(dy, surfNorm); vec3 r2 = cross(surfNorm, dx);
+  float det = dot(dx, r1);
+  det *= (float(front) * 2.0 - 1.0);
+  vec3 grad = sign(det) * (dFdx(h) * r1 + dFdy(h) * r2) * strength;
+  return normalize(abs(det) * surfNorm - grad);
 }
 `;
 
-const fragmentShader = /* glsl */ `
-uniform float uMix;
-uniform float uTime;
-uniform float uSapwood;   // radius where sapwood starts (object units), <=0 disables
-uniform float uRings;
-uniform float uFade;
-varying vec3 vObj;
-varying vec3 vNormalW;
-varying vec3 vWorld;
-${noise}
+export type WoodMaterial = THREE.MeshPhysicalMaterial & {
+  userData: { uniforms: { uMix: { value: number }; uOffset: { value: THREE.Vector3 }; uScale: { value: number } } };
+};
 
-// Red sandalwood — deep oxblood heartwood, near-black rings, pale sapwood
-const vec3 R_HEART = vec3(0.36, 0.06, 0.038);
-const vec3 R_RING  = vec3(0.14, 0.02, 0.016);
-const vec3 R_SAP   = vec3(0.78, 0.60, 0.42);
-// White sandalwood — pale golden heartwood, honey rings, cream sapwood
-const vec3 W_HEART = vec3(0.80, 0.62, 0.38);
-const vec3 W_RING  = vec3(0.56, 0.38, 0.19);
-const vec3 W_SAP   = vec3(0.93, 0.86, 0.71);
+export function createWoodMaterial(opts: { offset?: THREE.Vector3; scale?: number } = {}): WoodMaterial {
+  const uniforms = {
+    uMix: { value: 0 },
+    uOffset: { value: opts.offset ?? new THREE.Vector3() },
+    uScale: { value: opts.scale ?? 1 },
+  };
+  const m = new THREE.MeshPhysicalMaterial({
+    color: 0xffffff,
+    roughness: 0.38,
+    metalness: 0,
+    clearcoat: 0.7, // hand-rubbed oil finish
+    clearcoatRoughness: 0.18,
+    sheen: 0.25,
+    sheenRoughness: 0.6,
+    sheenColor: new THREE.Color(0.6, 0.35, 0.25),
+    envMapIntensity: 0.9,
+  }) as WoodMaterial;
+  m.userData.uniforms = uniforms;
 
-void main(){
-  vec3 p = vObj;
-  float warp = snoise(p * vec3(1.1, 0.18, 1.1)) * 0.3 + snoise(p * vec3(2.6, 0.6, 2.6)) * 0.06;
-  float r = length(p.xz) + warp;
-
-  // growth rings
-  float rings = fract(r * uRings);
-  float ringLine = smoothstep(0.0, 0.18, rings) * smoothstep(1.0, 0.55, rings);
-  ringLine = 1.0 - ringLine;
-  // longitudinal fibres
-  float fibre = snoise(vec3(p.x * 55.0, p.y * 1.6, p.z * 55.0)) * 0.5 + 0.5;
-  float fleck = smoothstep(0.62, 0.95, snoise(p * vec3(18.0, 3.0, 18.0)) * 0.5 + 0.5);
-  float tone = snoise(p * 0.6) * 0.5 + 0.5;
-
-  vec3 heart = mix(R_HEART, W_HEART, uMix);
-  vec3 ring  = mix(R_RING,  W_RING,  uMix);
-  vec3 sap   = mix(R_SAP,   W_SAP,   uMix);
-
-  vec3 col = heart * (0.82 + tone * 0.32);
-  col = mix(col, ring, ringLine * 0.75);
-  col *= 0.88 + fibre * 0.2;
-  col = mix(col, ring, fleck * 0.25);
-  if (uSapwood > 0.0) {
-    float s = smoothstep(uSapwood - 0.05, uSapwood + 0.06, length(p.xz) + warp * 0.4);
-    col = mix(col, sap * (0.9 + fibre * 0.12), s);
-  }
-
-  // lighting: warm key, cool-ish fill, rim — satin, oil-finished surface
-  vec3 N = normalize(vNormalW);
-  vec3 V = normalize(cameraPosition - vWorld);
-  vec3 L1 = normalize(vec3(0.6, 0.9, 0.8));
-  vec3 L2 = normalize(vec3(-0.8, -0.2, 0.4));
-  float d1 = max(dot(N, L1), 0.0);
-  float d2 = max(dot(N, L2), 0.0);
-  vec3 H = normalize(L1 + V);
-  float spec = pow(max(dot(N, H), 0.0), 48.0) * (0.22 + fibre * 0.12);
-  float fres = pow(1.0 - max(dot(N, V), 0.0), 3.0);
-
-  vec3 lit = col * (0.28 + d1 * vec3(1.05, 0.95, 0.82) + d2 * vec3(0.22, 0.2, 0.2));
-  lit += spec * vec3(1.0, 0.86, 0.66);
-  lit += fres * mix(vec3(0.75, 0.32, 0.18), vec3(0.95, 0.8, 0.55), uMix) * 0.35;
-
-  // gentle tone map + gamma
-  lit = lit / (lit + vec3(0.85)) * 1.55;
-  lit = pow(lit, vec3(1.0 / 2.2));
-  gl_FragColor = vec4(lit, uFade);
+  m.onBeforeCompile = (shader) => {
+    Object.assign(shader.uniforms, uniforms);
+    shader.vertexShader = shader.vertexShader
+      .replace("#include <common>", "#include <common>\nvarying vec3 vObjPos;")
+      .replace("#include <begin_vertex>", "#include <begin_vertex>\nvObjPos = position;");
+    shader.fragmentShader = shader.fragmentShader
+      .replace("#include <common>", `#include <common>\n${NOISE}\n${WOOD_FN}`)
+      .replace(
+        "#include <color_fragment>",
+        `#include <color_fragment>
+         vec4 wood = sandalwood(vObjPos);
+         diffuseColor.rgb = wood.rgb;`,
+      )
+      .replace(
+        "#include <roughnessmap_fragment>",
+        `#include <roughnessmap_fragment>
+         roughnessFactor = clamp(roughnessFactor + (0.5 - wood.a) * 0.18 + uMix * 0.08, 0.2, 0.9);`,
+      )
+      .replace(
+        "#include <normal_fragment_maps>",
+        `#include <normal_fragment_maps>
+         normal = perturbBy(-vViewPosition, normal, wood.a, 0.0035, gl_FrontFacing);`,
+      );
+  };
+  m.customProgramCacheKey = () => "sandalwood-v2";
+  return m;
 }
-`;
 
-export function createWoodMaterial(opts: { offset?: THREE.Vector3; scale?: number; sapwood?: number; rings?: number } = {}) {
-  return new THREE.ShaderMaterial({
-    vertexShader,
-    fragmentShader,
-    transparent: true,
-    uniforms: {
-      uMix: { value: 0 },
-      uTime: { value: 0 },
-      uOffset: { value: opts.offset ?? new THREE.Vector3() },
-      uScale: { value: opts.scale ?? 1 },
-      uSapwood: { value: opts.sapwood ?? -1 },
-      uRings: { value: opts.rings ?? 9 },
-      uFade: { value: 1 },
-    },
+/** Polished yellow-gold findings (rondelles, guru bead). */
+export function createGoldMaterial() {
+  return new THREE.MeshPhysicalMaterial({
+    color: new THREE.Color("#e0ad5e"),
+    metalness: 1,
+    roughness: 0.16,
+    clearcoat: 0.3,
+    clearcoatRoughness: 0.1,
+    envMapIntensity: 2.4,
   });
 }
 
-/** Polished gold / brass for jewellery findings: spacer beads and the inlay band. */
-export function createGoldMaterial() {
-  return new THREE.ShaderMaterial({
-    transparent: true,
-    uniforms: { uMix: { value: 0 } },
-    vertexShader: /* glsl */ `
-      varying vec3 vN; varying vec3 vW;
-      void main(){
-        vec4 w = modelMatrix * vec4(position, 1.0);
-        vW = w.xyz; vN = normalize(mat3(modelMatrix) * normal);
-        gl_Position = projectionMatrix * viewMatrix * w;
-      }`,
-    fragmentShader: /* glsl */ `
-      uniform float uMix; varying vec3 vN; varying vec3 vW;
-      void main(){
-        vec3 N = normalize(vN); vec3 V = normalize(cameraPosition - vW);
-        vec3 L = normalize(vec3(0.6, 0.9, 0.8));
-        vec3 base = mix(vec3(0.78, 0.5, 0.17), vec3(0.85, 0.6, 0.25), uMix);
-        float d = max(dot(N, L), 0.0);
-        vec3 R = reflect(-V, N);
-        // fake studio environment: bright top, dark floor, a soft horizon band
-        float env = smoothstep(-0.2, 0.9, R.y) * 0.9 + exp(-pow(R.y * 4.0, 2.0)) * 0.5;
-        float spec = pow(max(dot(reflect(-L, N), V), 0.0), 60.0);
-        float fres = pow(1.0 - max(dot(N, V), 0.0), 2.0);
-        vec3 col = base * (0.1 + d * 0.45 + env * 0.55) + spec * vec3(1.0, 0.85, 0.55) + fres * base * 0.3;
-        col = col / (col + vec3(0.9)) * 1.7;
-        gl_FragColor = vec4(pow(col, vec3(1.0 / 2.2)), 1.0);
-      }`,
+/** Silk tassel. */
+export function createSilkMaterial() {
+  return new THREE.MeshPhysicalMaterial({
+    color: new THREE.Color("#5a1410"),
+    roughness: 0.55,
+    sheen: 1,
+    sheenRoughness: 0.35,
+    sheenColor: new THREE.Color("#d58a6a"),
+    side: THREE.DoubleSide,
   });
 }

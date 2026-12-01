@@ -30,7 +30,7 @@ export const hero = {
   eyebrow: "The Wood Jeweller · Estd. 1985",
   headline: ["Jewellery Time", "Cannot Repeat."],
   sub: "Fine jewellery and objects hand-finished from red and classic sandalwood. Every piece numbered. Every grain its own.",
-  status: "The Maison is opening soon",
+  status: "Santalum Aroma opens soon",
   cta: "Join the Circle",
   secondary: "Meet the Material",
 };
@@ -146,7 +146,7 @@ export const circle = {
   body: "Join the Santalum Circle for the opening, new collections, material stories, studio notes and private previews.",
   coda: ["No noise.", "Just things worth knowing."],
   cta: "Join the Circle",
-  success: "Thank you. You are in the Circle. We will write when the Maison opens.",
+  success: "Thank you. You are in the Circle. We will write the moment Santalum Aroma opens.",
 };
 
 export const founder = {

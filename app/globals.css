@@ -1,12 +1,12 @@
-/* Santalum Maison — palette from "Brand Colours and Typography" */
+/* Santalum Aroma — palette from "Brand Colours and Typography" */
 :root {
   --night: #1c1410; /* Santalum Night — deep heartwood */
   --night-2: #241a15;
-  --amber: #8b5e3c; /* Amber Maison */
+  --amber: #8b5e3c; /* brand "Amber Maison" */
   --gold: #c4975a; /* Dust Gold */
   --brass: #b08d57; /* Antique Brass */
   --linen: #f5f0e8; /* Linen White — headings */
-  --pale: #e8e0d0; /* Pale Maison — body, captions */
+  --pale: #e8e0d0; /* brand "Pale Maison" — body, captions */
   --stone: #a7a29a; /* Stone Grey */
   --red-wood: #a8452f;
   --white-wood: #d9b77e;
@@ -1398,4 +1398,33 @@ main,
   .lockup .lockup__tagtext,
   .lockup .lockup__estd { opacity: 1; transform: none; animation: none; }
   .lockup .lockup__rule { transform: none; animation: none; }
+}
+
+/* ---------- Modern floating glass header ---------- */
+.site-header {
+  top: 14px;
+  left: var(--gutter);
+  right: var(--gutter);
+  padding: 10px 10px 10px 18px;
+  border: 1px solid rgba(245, 240, 232, 0.09);
+  border-radius: 999px;
+  background: rgba(28, 20, 16, 0.42);
+  backdrop-filter: blur(16px) saturate(1.2);
+  -webkit-backdrop-filter: blur(16px) saturate(1.2);
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.25);
+}
+.site-header .btn--ghost {
+  background: rgba(245, 240, 232, 0.06);
+}
+@media (max-width: 760px) {
+  .site-header {
+    top: 10px;
+    left: 10px;
+    right: 10px;
+    padding: 8px 8px 8px 14px;
+  }
+  .site-header .btn--sm {
+    padding: 8px 14px;
+    font-size: 12px;
+  }
 }

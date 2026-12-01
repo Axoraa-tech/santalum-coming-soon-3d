@@ -1,8 +1,8 @@
 # Santalum Aroma — Coming Soon
 
-An animated, 3D coming-soon page for Santalum Aroma® (Essence of Luxury Wood · Estd. 1985), a sandalwood jewellery house. A real-time WebGL billet of
-sandalwood (procedural wood-grain shader, brass inlay bands, a 21-bead bracelet with gold spacers, aroma particles) moves
-through the page as you scroll and switches between **Red Sandalwood**
+An animated, 3D coming-soon page for Santalum Aroma® (Essence of Luxury Wood · Estd. 1985), a sandalwood jewellery house. A photoreal, real-time 3D sandalwood bracelet (physically based wood with an oiled
+clear-coat finish, gold rondelles, a guru bead and a 140-thread silk tassel, lit by a studio
+environment) moves through the page as you scroll and switches between **Red Sandalwood**
 (*Pterocarpus santalinus*) and **Classic Sandalwood** (*Santalum album*), the "dual switch" in the project scope.
 
 Built with Next.js 16, React 19, Three.js / React Three Fiber, GSAP ScrollTrigger and Lenis.
@@ -17,7 +17,7 @@ Built with Next.js 16, React 19, Three.js / React Three Fiber, GSAP ScrollTrigge
 6. Made to Be Worn: the jewellery collections
 7. From Piece to Object: Select → Shape → Finish → Inspect → Present
 8. Know What You Hold: provenance record
-9. Since 1985: the animated logo replays as you scroll in (the 3D piece steps aside)
+9. Since 1985: the animated logo replays as you scroll in (the bracelet steps aside)
 10. Founder quote
 11. Stay Close to the Material: "Join the Circle" sign-up form
 12. Footer
@@ -44,7 +44,7 @@ npm run build    # production build check
 
 | Name | Example | What it does |
 | --- | --- | --- |
-| `NEXT_PUBLIC_LAUNCH_DATE` | `2027-02-14T10:00:00+05:30` | Shows a countdown in the hero. Leave it empty to show "The Maison is opening soon" instead. |
+| `NEXT_PUBLIC_LAUNCH_DATE` | `2027-02-14T10:00:00+05:30` | Shows a countdown in the hero. Leave it empty to show "Santalum Aroma opens soon" instead. |
 | `NEXT_PUBLIC_CONTACT_EMAIL` | `hello@example.com` | Email link in the footer |
 | `NEXT_PUBLIC_WHATSAPP` | `919800000000` | WhatsApp link (digits only, with country code) |
 | `NEXT_PUBLIC_INSTAGRAM` | `https://instagram.com/...` | Instagram link |

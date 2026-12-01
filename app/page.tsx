@@ -117,7 +117,7 @@ export default function Home() {
         <section className="section principles" data-pose="2.1,-0.2,0.7,0.2" aria-labelledby="principles-h">
           <div className="col col--left col--wide">
             <p className="eyebrow" data-reveal>
-              The Maison
+              Our principles
             </p>
             <h2 id="principles-h" className="display" data-split>
               <Split text={principles.heading} />

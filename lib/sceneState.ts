@@ -1,0 +1,33 @@
+// Mutable state shared between the DOM (scroll, buttons) and the WebGL scene.
+// Kept outside React so scroll updates never trigger re-renders.
+
+export type Pose = { x: number; y: number; scale: number; tilt: number };
+
+export const sceneState = {
+  /** 0 = red sandalwood, 1 = white sandalwood (what the scene eases towards) */
+  targetMix: 0,
+  /** eased value, written by the scene each frame */
+  mix: 0,
+  /** where the object should sit for the current section */
+  pose: { x: 2.1, y: 0, scale: 1, tilt: 0.35 } as Pose,
+  /** overall page scroll progress 0..1 */
+  progress: 0,
+  /** scroll velocity, used for a subtle spin boost */
+  velocity: 0,
+  pointer: { x: 0, y: 0 },
+  reducedMotion: false,
+};
+
+const listeners = new Set<(mix: number) => void>();
+
+export function setWood(mix: number) {
+  sceneState.targetMix = mix;
+  listeners.forEach((fn) => fn(mix));
+}
+
+export function onWoodChange(fn: (mix: number) => void) {
+  listeners.add(fn);
+  return () => {
+    listeners.delete(fn);
+  };
+}

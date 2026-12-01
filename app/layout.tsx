@@ -1,0 +1,44 @@
+import type { Metadata, Viewport } from "next";
+import "@fontsource/cormorant-garamond/300.css";
+import "@fontsource/cormorant-garamond/400.css";
+import "@fontsource/cormorant-garamond/300-italic.css";
+import "@fontsource/cormorant-garamond/400-italic.css";
+import "@fontsource-variable/source-sans-3";
+import "./globals.css";
+import { site } from "@/lib/content";
+
+export const metadata: Metadata = {
+  title: site.title,
+  description: site.description,
+  keywords: [
+    "red sandalwood",
+    "Pterocarpus santalinus",
+    "white sandalwood",
+    "Santalum album",
+    "red sandalwood jewellery",
+    "sandalwood gifting India",
+    "Santalum Maison",
+  ],
+  openGraph: {
+    title: site.title,
+    description: site.description,
+    type: "website",
+    siteName: site.name,
+  },
+  twitter: { card: "summary_large_image", title: site.title, description: site.description },
+  robots: { index: true, follow: true },
+};
+
+export const viewport: Viewport = {
+  themeColor: "#1C1410",
+  width: "device-width",
+  initialScale: 1,
+};
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <html lang="en" data-wood="red">
+      <body>{children}</body>
+    </html>
+  );
+}

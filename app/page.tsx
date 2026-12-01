@@ -5,11 +5,13 @@ import WoodToggle from "@/components/WoodToggle";
 import WoodCompare from "@/components/WoodCompare";
 import Countdown from "@/components/Countdown";
 import CircleForm from "@/components/CircleForm";
+import HeritageLockup from "@/components/HeritageLockup";
 import {
   circle,
   collections,
   footer,
   founder,
+  heritage,
   hero,
   intro,
   making,
@@ -40,9 +42,9 @@ export default function Home() {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
 
       <header className="site-header">
-        <a href="#top" className="brand" aria-label="Santalum Maison, back to top">
+        <a href="#top" className="brand" aria-label="Santalum Aroma, back to top">
           <Emblem className="brand__emblem" />
-          <span className="brand__word">Santalum Maison</span>
+          <span className="brand__word">Santalum Aroma</span>
         </a>
         <div className="site-header__right">
           <span className="status-dot" aria-hidden />
@@ -141,7 +143,7 @@ export default function Home() {
         <section className="section collections" data-pose="-2.2,0.4,0.6,0.9" aria-labelledby="collections-h">
           <div className="col col--right col--wide">
             <p className="eyebrow" data-reveal>
-              Arriving first
+              The collections
             </p>
             <h2 id="collections-h" className="display" data-split>
               <Split text={collections.heading} />
@@ -218,6 +220,24 @@ export default function Home() {
           </div>
         </section>
 
+        {/* HERITAGE — animated logo with Estd. 1985 */}
+        <section className="section heritage" data-pose="0,-0.6,0,0.9" aria-labelledby="heritage-h">
+          <div className="heritage__inner">
+            <HeritageLockup />
+            <div className="heritage__copy">
+              <p className="eyebrow" data-reveal>
+                {heritage.eyebrow}
+              </p>
+              <h2 id="heritage-h" className="display" data-split>
+                <Split text={heritage.heading} />
+              </h2>
+              <p className="body" data-reveal>
+                {heritage.body}
+              </p>
+            </div>
+          </div>
+        </section>
+
         {/* FOUNDER */}
         <section className="section founder" data-pose="-2.1,0,0.6,0.5" aria-label="A note from the founder">
           <figure className="col col--right" data-reveal>
@@ -251,7 +271,7 @@ export default function Home() {
         <div className="footer__brand">
           <Emblem className="footer__emblem" />
           <div>
-            <p className="footer__word">Santalum Maison</p>
+            <p className="footer__word">Santalum Aroma<sup>®</sup></p>
             <p className="footer__desc">{site.descriptor}</p>
           </div>
         </div>
@@ -272,7 +292,7 @@ export default function Home() {
           </ul>
         )}
         <p className="footer__legal">
-          {footer.legal} © {new Date().getFullYear()} Santalum Maison.
+          {footer.legal} © {new Date().getFullYear()} Santalum Aroma. Estd. 1985.
         </p>
       </footer>
     </Experience>

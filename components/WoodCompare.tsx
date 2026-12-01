@@ -72,7 +72,7 @@ export default function WoodCompare() {
           <span className="compare__rail">
             <span ref={bar} />
           </span>
-          <span className="compare__end">White</span>
+          <span className="compare__end">Classic</span>
         </div>
       </div>
     </section>

@@ -130,3 +130,34 @@ export function createWoodMaterial(opts: { offset?: THREE.Vector3; scale?: numbe
     },
   });
 }
+
+/** Polished gold / brass for jewellery findings: spacer beads and the inlay band. */
+export function createGoldMaterial() {
+  return new THREE.ShaderMaterial({
+    transparent: true,
+    uniforms: { uMix: { value: 0 } },
+    vertexShader: /* glsl */ `
+      varying vec3 vN; varying vec3 vW;
+      void main(){
+        vec4 w = modelMatrix * vec4(position, 1.0);
+        vW = w.xyz; vN = normalize(mat3(modelMatrix) * normal);
+        gl_Position = projectionMatrix * viewMatrix * w;
+      }`,
+    fragmentShader: /* glsl */ `
+      uniform float uMix; varying vec3 vN; varying vec3 vW;
+      void main(){
+        vec3 N = normalize(vN); vec3 V = normalize(cameraPosition - vW);
+        vec3 L = normalize(vec3(0.6, 0.9, 0.8));
+        vec3 base = mix(vec3(0.78, 0.5, 0.17), vec3(0.85, 0.6, 0.25), uMix);
+        float d = max(dot(N, L), 0.0);
+        vec3 R = reflect(-V, N);
+        // fake studio environment: bright top, dark floor, a soft horizon band
+        float env = smoothstep(-0.2, 0.9, R.y) * 0.9 + exp(-pow(R.y * 4.0, 2.0)) * 0.5;
+        float spec = pow(max(dot(reflect(-L, N), V), 0.0), 60.0);
+        float fres = pow(1.0 - max(dot(N, V), 0.0), 2.0);
+        vec3 col = base * (0.1 + d * 0.45 + env * 0.55) + spec * vec3(1.0, 0.85, 0.55) + fres * base * 0.3;
+        col = col / (col + vec3(0.9)) * 1.7;
+        gl_FragColor = vec4(pow(col, vec3(1.0 / 2.2)), 1.0);
+      }`,
+  });
+}

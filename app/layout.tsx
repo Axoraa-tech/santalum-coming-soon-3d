@@ -1,4 +1,6 @@
 import type { Metadata, Viewport } from "next";
+import "@fontsource/cinzel/400.css";
+import "@fontsource/cinzel/500.css";
 import "@fontsource/cormorant-garamond/300.css";
 import "@fontsource/cormorant-garamond/400.css";
 import "@fontsource/cormorant-garamond/300-italic.css";
@@ -13,11 +15,13 @@ export const metadata: Metadata = {
   keywords: [
     "red sandalwood",
     "Pterocarpus santalinus",
-    "white sandalwood",
+    "classic sandalwood",
+    "sandalwood jewellery",
+    "wooden jewellery India",
     "Santalum album",
     "red sandalwood jewellery",
     "sandalwood gifting India",
-    "Santalum Maison",
+    "Santalum Aroma",
   ],
   openGraph: {
     title: site.title,

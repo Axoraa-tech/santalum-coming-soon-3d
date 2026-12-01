@@ -1,25 +1,26 @@
-# Santalum Maison — Coming Soon
+# Santalum Aroma — Coming Soon
 
-An animated, 3D coming-soon page for Santalum Maison. A real-time WebGL billet of
-sandalwood (procedural wood-grain shader, 21 orbiting beads, aroma particles) moves
-through the page as you scroll and transforms between **red sandalwood**
-(*Pterocarpus santalinus*) and **white sandalwood** (*Santalum album*).
+An animated, 3D coming-soon page for Santalum Aroma® (Essence of Luxury Wood · Estd. 1985), a sandalwood jewellery house. A real-time WebGL billet of
+sandalwood (procedural wood-grain shader, brass inlay bands, a 21-bead bracelet with gold spacers, aroma particles) moves
+through the page as you scroll and switches between **Red Sandalwood**
+(*Pterocarpus santalinus*) and **Classic Sandalwood** (*Santalum album*), the "dual switch" in the project scope.
 
 Built with Next.js 16, React 19, Three.js / React Three Fiber, GSAP ScrollTrigger and Lenis.
 
 ## Page sections
 
-1. Loader: the Santalum tree emblem grows in
-2. Hero: "Objects Time Cannot Repeat." with a Red / White wood switch
+1. Loader: animated logo lockup. The emblem outline draws itself, the gold fills in, the letters rise, then the tagline and "Estd. 1985" appear
+2. Hero: "Jewellery Time Cannot Repeat." with a Red / Classic wood switch
 3. From the Heartwood: introduction
-4. Two Woods. One Name.: a sticky scroll section that morphs red → white with the facts side by side
+4. Two Woods. One Name.: a sticky scroll section that morphs red → classic with the facts side by side
 5. Material · Craft · Restraint
-6. Objects for Everyday Rituals: the five collections
+6. Made to Be Worn: the jewellery collections
 7. From Piece to Object: Select → Shape → Finish → Inspect → Present
 8. Know What You Hold: provenance record
-9. Founder quote
-10. Stay Close to the Material: "Join the Circle" sign-up form
-11. Footer
+9. Since 1985: the animated logo replays as you scroll in (the 3D piece steps aside)
+10. Founder quote
+11. Stay Close to the Material: "Join the Circle" sign-up form
+12. Footer
 
 All copy lives in [`lib/content.ts`](lib/content.ts).
 

@@ -16,7 +16,7 @@ export default function WoodToggle() {
           <i className="swatch swatch--red" aria-hidden /> Red
         </button>
         <button type="button" aria-pressed={wood === "white"} onClick={() => setWood(1)}>
-          <i className="swatch swatch--white" aria-hidden /> White
+          <i className="swatch swatch--white" aria-hidden /> Classic
         </button>
       </div>
     </div>

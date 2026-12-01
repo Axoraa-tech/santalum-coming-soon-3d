@@ -6,7 +6,7 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import Lenis from "lenis";
 import { onWoodChange, sceneState } from "@/lib/sceneState";
-import Emblem from "./Emblem";
+import LogoLockup from "./LogoLockup";
 
 const Scene = dynamic(() => import("./three/Scene"), { ssr: false });
 
@@ -28,9 +28,9 @@ export default function Experience({ children }: { children: React.ReactNode }) 
   useEffect(() => {
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     sceneState.reducedMotion = reduced;
-    const t = setTimeout(() => setMinTime(true), reduced ? 300 : 2400);
+    const t = setTimeout(() => setMinTime(true), reduced ? 600 : 4300);
     // never trap the visitor behind the loader
-    const failSafe = setTimeout(() => setReady(true), 6000);
+    const failSafe = setTimeout(() => setReady(true), 7000);
     try {
       const c = document.createElement("canvas");
       if (!(c.getContext("webgl2") || c.getContext("webgl"))) setWebgl(false);
@@ -187,11 +187,7 @@ export default function Experience({ children }: { children: React.ReactNode }) 
   return (
     <>
       <div className={`loader ${loaded ? "loader--done" : ""}`} aria-hidden={loaded}>
-        <div className="loader__mark">
-          <Emblem className="loader__emblem" />
-        </div>
-        <p className="loader__word">Santalum Maison</p>
-        <p className="loader__sub">Essence of luxury wood</p>
+        <LogoLockup id="loader" />
       </div>
 
       <div className="stage" aria-hidden>

@@ -4,7 +4,7 @@ import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { useEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
 import { sceneState } from "@/lib/sceneState";
-import { createWoodMaterial } from "./woodMaterial";
+import { createGoldMaterial, createWoodMaterial } from "./woodMaterial";
 
 const damp = THREE.MathUtils.damp;
 
@@ -41,6 +41,8 @@ function useBilletGeometry() {
 function Beads({ count = 21 }: { count?: number }) {
   const group = useRef<THREE.Group>(null);
   const geo = useMemo(() => new THREE.SphereGeometry(0.15, 40, 28), []);
+  const spacer = useMemo(() => new THREE.SphereGeometry(0.075, 32, 20), []);
+  const gold = useMemo(() => createGoldMaterial(), []);
   const mats = useMemo(
     () =>
       Array.from({ length: count }, (_, i) =>
@@ -59,6 +61,7 @@ function Beads({ count = 21 }: { count?: number }) {
     const speed = sceneState.reducedMotion ? 0 : 0.12 + Math.min(Math.abs(sceneState.velocity), 3) * 0.08;
     g.rotation.y += dt * speed;
     mats.forEach((m) => (m.uniforms.uMix.value = sceneState.mix));
+    gold.uniforms.uMix.value = sceneState.mix;
     g.children.forEach((c, i) => {
       c.position.y = Math.sin(state.clock.elapsedTime * 0.8 + i * 0.6) * 0.05;
     });
@@ -68,7 +71,14 @@ function Beads({ count = 21 }: { count?: number }) {
     <group ref={group} rotation={[0.42, 0, -0.18]}>
       {mats.map((m, i) => {
         const a = (i / count) * Math.PI * 2;
-        return <mesh key={i} geometry={geo} material={m} position={[Math.cos(a) * 1.85, 0, Math.sin(a) * 1.85]} />;
+        const b = ((i + 0.5) / count) * Math.PI * 2;
+        return (
+          <group key={i}>
+            <mesh geometry={geo} material={m} position={[Math.cos(a) * 1.85, 0, Math.sin(a) * 1.85]} />
+            {/* a gold spacer after every seventh bead, like a mala's marker beads */}
+            {i % 7 === 6 && <mesh geometry={spacer} material={gold} position={[Math.cos(b) * 1.85, 0, Math.sin(b) * 1.85]} />}
+          </group>
+        );
       })}
     </group>
   );
@@ -137,6 +147,8 @@ function Heartwood() {
   const billet = useRef<THREE.Mesh>(null);
   const geo = useBilletGeometry();
   const mat = useMemo(() => createWoodMaterial({ rings: 7.5 }), []);
+  const gold = useMemo(() => createGoldMaterial(), []);
+  const band = useMemo(() => new THREE.TorusGeometry(1.0, 0.035, 24, 160), []);
   const { viewport, size } = useThree();
   const mobile = size.width < 760;
   const intro = useRef(0);
@@ -145,6 +157,7 @@ function Heartwood() {
     const s = sceneState;
     s.mix = damp(s.mix, s.targetMix, 2.4, dt);
     mat.uniforms.uMix.value = s.mix;
+    gold.uniforms.uMix.value = s.mix;
     intro.current = damp(intro.current, 1, 1.4, dt);
 
     const g = root.current;
@@ -160,6 +173,7 @@ function Heartwood() {
     g.position.y = damp(g.position.y, ty + (1 - intro.current) * -1.2, 2.2, dt);
     const cur = g.scale.x;
     g.scale.setScalar(damp(cur, sc, 2.2, dt));
+    g.visible = g.scale.x > 0.01;
 
     const t = state.clock.elapsedTime;
     const still = s.reducedMotion;
@@ -171,7 +185,11 @@ function Heartwood() {
 
   return (
     <group ref={root} position={[3, -1, 0]} scale={0.6}>
-      <mesh ref={billet} geometry={geo} material={mat} />
+      <mesh ref={billet} geometry={geo} material={mat}>
+        {/* brass inlay bands, as on the keepsake boxes */}
+        <mesh geometry={band} material={gold} position={[0, 0.72, 0]} rotation={[Math.PI / 2, 0, 0]} scale={[0.985, 0.985, 1]} />
+        <mesh geometry={band} material={gold} position={[0, -0.72, 0]} rotation={[Math.PI / 2, 0, 0]} scale={[0.985, 0.985, 1]} />
+      </mesh>
       <Beads />
     </group>
   );

@@ -2,12 +2,19 @@
 // Source: "SANTULAM WEBSITE CONTENT", "Website Content – 1st Draft", brand vocabulary and
 // brand building documents supplied by the client.
 
+export const brand = {
+  name: "Santalum Aroma",
+  wordmark: "SANTALUM AROMA",
+  tagline: "Essence of Luxury Wood",
+  established: "Estd. 1985",
+};
+
 export const site = {
-  name: "Santalum Maison",
-  descriptor: "Red Sandalwood Objects · Jewellery · Gifting · India",
-  title: "Santalum Maison — Red Sandalwood Objects, Jewellery & Gifting from India",
+  name: "Santalum Aroma",
+  descriptor: "Sandalwood Jewellery · Objects · Gifting · India",
+  title: "Santalum Aroma — Red & Classic Sandalwood Jewellery from India",
   description:
-    "Santalum Maison is a contemporary Indian house built around the character of red sandalwood. Objects, jewellery and gifting crafted from Pterocarpus santalinus. Opening soon.",
+    "Santalum Aroma is an Indian house of sandalwood jewellery, established 1985. Fine jewellery, beads and objects hand-finished from red sandalwood (Pterocarpus santalinus) and classic sandalwood (Santalum album). Opening soon.",
   // ISO date such as "2027-02-14T10:00:00+05:30". Leave empty to hide the countdown.
   launchDate: process.env.NEXT_PUBLIC_LAUNCH_DATE ?? "",
   contact: {
@@ -20,9 +27,9 @@ export const site = {
 };
 
 export const hero = {
-  eyebrow: "Red Sandalwood · India",
-  headline: ["Objects Time", "Cannot Repeat."],
-  sub: "Contemporary objects shaped from the deep red heartwood of Pterocarpus santalinus.",
+  eyebrow: "The Wood Jeweller · Estd. 1985",
+  headline: ["Jewellery Time", "Cannot Repeat."],
+  sub: "Fine jewellery and objects hand-finished from red and classic sandalwood. Every piece numbered. Every grain its own.",
   status: "The Maison is opening soon",
   cta: "Join the Circle",
   secondary: "Meet the Material",
@@ -33,7 +40,7 @@ export const intro = {
   heading: "From the Heartwood.",
   body: [
     "Red sandalwood has a presence of its own. Dense. Deeply coloured. Distinctive in grain.",
-    "We work with this remarkable Indian wood to create contemporary objects for everyday rituals, thoughtful gifting and personal collections.",
+    "Since 1985 we have worked with India's most remarkable woods. Now we shape them into jewellery: beads that warm in the hand, bracelets that carry a scent, pieces made to be worn every day and kept for generations.",
   ],
   coda: ["Made in small, considered steps.", "Presented without excess."],
 };
@@ -50,31 +57,31 @@ export type Wood = {
 export const woods: { heading: string; intro: string; items: [Wood, Wood]; note: string } = {
   heading: "Two Woods. One Name.",
   intro:
-    "They share a word, not a family. Red and white sandalwood are botanically unrelated, and each asks to be understood on its own terms.",
+    "They share a word, not a family. Red and classic sandalwood are botanically unrelated, and each brings something different to the piece you wear.",
   items: [
     {
       key: "red",
       label: "Red Sandalwood",
       botanical: "Pterocarpus santalinus",
       family: "Fabaceae · the legume family",
-      line: "Valued for colour, density and grain rather than scent.",
+      line: "Worn for its colour. Deep red, dense, with a grain no two pieces share.",
       facts: [
         { k: "Origin", v: "Endemic to India, closely associated with the Eastern Ghats of Andhra Pradesh." },
         { k: "Character", v: "Dense heartwood in deep red and warm brown, with a distinctive grain." },
-        { k: "Tradition", v: "Carving, instruments, natural colour and luxury objects." },
+        { k: "In jewellery", v: "Statement beads, bracelets and carved pieces with a deep, lasting colour." },
         { k: "Status", v: "Regulated internationally under CITES Appendix II." },
       ],
     },
     {
       key: "white",
-      label: "White Sandalwood",
+      label: "Classic Sandalwood",
       botanical: "Santalum album",
       family: "Santalaceae · the sandalwood family",
-      line: "Valued for the fragrant oil that forms slowly in its heartwood.",
+      line: "Worn for its scent. Golden, fragrant heartwood that perfumes the skin it touches.",
       facts: [
         { k: "Origin", v: "Native to the dry forests of southern India, long associated with Karnataka." },
         { k: "Character", v: "Pale golden heartwood, rich in santalol, with a warm, lasting fragrance." },
-        { k: "Tradition", v: "Attar, incense, ritual paste and perfumery." },
+        { k: "In jewellery", v: "Malas and bracelets that release a soft fragrance as they warm." },
         { k: "Status", v: "Slow-growing and assessed as Vulnerable; harvest and trade are closely controlled." },
       ],
     },
@@ -107,15 +114,15 @@ export const principles = {
 };
 
 export const collections = {
-  heading: "Objects for Everyday Rituals.",
+  heading: "Made to Be Worn.",
   intro:
-    "Not everything precious belongs behind glass. Some things belong in your hand, on your desk, beside your coffee or in the hands of someone you want to remember.",
+    "Not everything precious belongs behind glass. From everyday pieces to bespoke fine jewellery, each is cut from a single, recorded piece of heartwood and finished by hand.",
   items: [
-    { title: "Beads & Malas", body: "Quiet objects for personal ritual." },
-    { title: "Everyday Objects", body: "Keychains, coasters, desk objects and small pieces." },
-    { title: "Powder & Material", body: "Carefully prepared, with clear information about origin and intended use." },
-    { title: "Gifting", body: "Considered objects for personal and corporate occasions." },
-    { title: "Jewellery", body: "Contemporary pieces developed around the natural character of the wood." },
+    { title: "Fine Jewellery", body: "Necklaces, earrings and rings set with sandalwood, in brass and gold." },
+    { title: "Bracelets", body: "Turned beads on silk and metal. The everyday piece, made to be lived in." },
+    { title: "Beads & Malas", body: "Twenty-one, fifty-four, one hundred and eight. Quiet pieces for personal ritual." },
+    { title: "Bespoke", body: "Commissioned pieces, numbered editions and heirloom work." },
+    { title: "Gifting", body: "Each piece arrives in a sandalwood keepsake box, made to be kept, never thrown away." },
   ],
 };
 
@@ -144,8 +151,14 @@ export const circle = {
 
 export const founder = {
   quote: "We don't want to make red sandalwood fashionable. We want to make people understand why it matters.",
-  name: "Sarafraz",
-  role: "Founder, Santalum Maison",
+  name: "Sarfaraz",
+  role: "Founder, Santalum Aroma",
+};
+
+export const heritage = {
+  eyebrow: "Since 1985",
+  heading: "Four Decades With the Wood.",
+  body: "Santalum Aroma has worked with sandalwood since 1985. Four decades of knowing the wood, its grain, its scent and its patience, now shaped into jewellery made to be worn and handed down.",
 };
 
 export const footer = {

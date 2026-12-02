@@ -22,6 +22,20 @@ Built with Next.js 16, React 19, Three.js / React Three Fiber, GSAP ScrollTrigge
 11. Stay Close to the Material: "Join the Circle" sign-up form
 12. Footer
 
+New sections from the brand building document: **Why we exist / Mission / Core principles / Positioning / Narrative**, **Design philosophy + Product architecture (five levels)** and **Packaging philosophy**.
+
+### 3D products by section
+
+| Section | Piece |
+| --- | --- |
+| Hero, intro, Two Woods, making, sign-up | Bead bracelet with guru bead and silk tassel |
+| Vision & mission, design philosophy | Sandalwood drop pendant on a gold chain |
+| Principles, founder | Sandalwood band with gold inlay and liner |
+| Collections | Pair of drop earrings |
+| Packaging, provenance | Keepsake box (lid opens to show velvet lining and beads) |
+
+Each section picks its piece with `data-product` (and position with `data-pose`) in `app/page.tsx`. All pieces share the same wood material, so the Red ↔ Classic switch applies to every one.
+
 All copy lives in [`lib/content.ts`](lib/content.ts).
 
 ## Run locally

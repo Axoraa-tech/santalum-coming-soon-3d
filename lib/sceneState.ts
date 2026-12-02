@@ -2,6 +2,7 @@
 // Kept outside React so scroll updates never trigger re-renders.
 
 export type Pose = { x: number; y: number; scale: number; tilt: number };
+export type Product = "bracelet" | "necklace" | "ring" | "earrings" | "box" | "none";
 
 export const sceneState = {
   /** 0 = red sandalwood, 1 = white sandalwood (what the scene eases towards) */
@@ -10,6 +11,8 @@ export const sceneState = {
   mix: 0,
   /** where the object should sit for the current section */
   pose: { x: 2.1, y: 0, scale: 1, tilt: 0.35 } as Pose,
+  /** which piece of jewellery is on show for the current section */
+  product: "bracelet" as Product,
   /** overall page scroll progress 0..1 */
   progress: 0,
   /** scroll velocity, used for a subtle spin boost */

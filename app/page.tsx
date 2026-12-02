@@ -14,6 +14,9 @@ import {
   founder,
   heritage,
   brandWords,
+  manifesto,
+  philosophy,
+  packaging,
   hero,
   intro,
   making,
@@ -59,7 +62,7 @@ export default function Home() {
 
       <main id="top">
         {/* HERO */}
-        <section className="hero" data-pose="2.1,0,1,0.35" aria-labelledby="hero-h">
+        <section className="hero" data-pose="2.1,0,1,0.35" data-product="bracelet" aria-labelledby="hero-h">
           <div className="hero__inner" data-hero>
             <p className="eyebrow">{hero.eyebrow}</p>
             <p className="soon" aria-label="Coming soon">
@@ -95,7 +98,7 @@ export default function Home() {
         <Marquee words={brandWords} />
 
         {/* INTRO */}
-        <section className="section intro" data-pose="-1.9,0.1,0.9,0.6" aria-labelledby="intro-h">
+        <section className="section intro" data-pose="-1.9,0.1,0.9,0.6" data-product="bracelet" aria-labelledby="intro-h">
           <div className="col col--right">
             <p className="kicker" data-reveal>
               {intro.kicker}
@@ -120,8 +123,55 @@ export default function Home() {
         {/* RED vs WHITE */}
         <WoodCompare />
 
+        {/* VISION · MISSION · CORE PRINCIPLES (brand building document) */}
+        <section className="section manifesto" data-pose="-2.15,0,0.95,0.3" data-product="necklace" aria-labelledby="vision-h">
+          <div className="col col--right col--wide">
+            <p className="eyebrow" data-reveal>
+              {manifesto.visionLabel}
+            </p>
+            <h2 id="vision-h" className="display display--statement" data-split>
+              <Split text={manifesto.vision} />
+            </h2>
+            <span className="rule" data-line />
+            <div className="pillars">
+              <div className="pillar" data-reveal>
+                <p className="pillar__label">{manifesto.missionLabel}</p>
+                {manifesto.mission.map((m) => (
+                  <p key={m} className="pillar__text">
+                    {m}
+                  </p>
+                ))}
+              </div>
+              <div className="pillar" data-reveal data-delay="0.08">
+                <p className="pillar__label">{manifesto.principlesLabel}</p>
+                {manifesto.principles.map((m) => (
+                  <p key={m} className="pillar__text pillar__text--serif">
+                    {m}
+                  </p>
+                ))}
+              </div>
+              <div className="pillar" data-reveal data-delay="0.16">
+                <p className="pillar__label">{manifesto.positioningLabel}</p>
+                {manifesto.positioning.map((m) => (
+                  <p key={m} className="pillar__text pillar__text--serif">
+                    {m}
+                  </p>
+                ))}
+              </div>
+              <div className="pillar" data-reveal data-delay="0.24">
+                <p className="pillar__label">{manifesto.narrativeLabel}</p>
+                {manifesto.narrative.map((m) => (
+                  <p key={m} className="pillar__text pillar__text--serif">
+                    {m}
+                  </p>
+                ))}
+              </div>
+            </div>
+          </div>
+        </section>
+
         {/* PRINCIPLES */}
-        <section className="section principles" data-pose="2.1,-0.2,0.7,0.2" aria-labelledby="principles-h">
+        <section className="section principles" data-pose="2.1,-0.1,0.9,0.2" data-product="ring" aria-labelledby="principles-h">
           <div className="col col--left col--wide">
             <p className="eyebrow" data-reveal>
               Our principles
@@ -147,7 +197,7 @@ export default function Home() {
         </section>
 
         {/* COLLECTIONS */}
-        <section className="section collections" data-pose="-2.2,0.4,0.6,0.9" aria-labelledby="collections-h">
+        <section className="section collections" data-pose="-2.2,0.1,0.95,0.9" data-product="earrings" aria-labelledby="collections-h">
           <div className="col col--right col--wide">
             <p className="eyebrow" data-reveal>
               The collections
@@ -171,8 +221,40 @@ export default function Home() {
           </div>
         </section>
 
+        {/* DESIGN PHILOSOPHY + PRODUCT ARCHITECTURE */}
+        <section className="section philosophy" data-pose="2.15,0,0.95,0.3" data-product="necklace" aria-labelledby="philo-h">
+          <div className="col col--left col--wide">
+            <p className="eyebrow" data-reveal>
+              {philosophy.label}
+            </p>
+            <h2 id="philo-h" className="display display--xl2" data-split>
+              <Split text={philosophy.words.join(" ")} />
+            </h2>
+            <p className="inspired" data-reveal>
+              <span className="inspired__label">{philosophy.inspiredLabel}</span>
+              {philosophy.inspired.map((w) => (
+                <span key={w} className="inspired__item">
+                  {w}
+                </span>
+              ))}
+            </p>
+            <div className="ladder" data-reveal>
+              <p className="pillar__label">{philosophy.architectureLabel}</p>
+              <h3 className="ladder__heading">{philosophy.architectureHeading}</h3>
+              <ol className="ladder__steps">
+                {philosophy.levels.map((l, i) => (
+                  <li key={l} style={{ "--lv": i } as React.CSSProperties}>
+                    <span className="ladder__lv">Level {i + 1}</span>
+                    <span className="ladder__name">{l}</span>
+                  </li>
+                ))}
+              </ol>
+            </div>
+          </div>
+        </section>
+
         {/* MAKING */}
-        <section className="section making" data-pose="0,1.3,0.5,1.1" aria-labelledby="making-h">
+        <section className="section making" data-pose="0,1.3,0.5,1.1" data-product="bracelet" aria-labelledby="making-h">
           <div className="col col--center">
             <h2 id="making-h" className="display" data-split>
               <Split text={making.heading} />
@@ -191,8 +273,36 @@ export default function Home() {
           </div>
         </section>
 
+        {/* PACKAGING — keepsake box */}
+        <section className="section packaging" data-pose="2.1,-0.1,0.95,0.3" data-product="box" aria-labelledby="pack-h">
+          <div className="col col--left col--wide">
+            <p className="eyebrow" data-reveal>
+              {packaging.label}
+            </p>
+            <h2 id="pack-h" className="display" data-split>
+              <Split text={packaging.heading} />
+            </h2>
+            <p className="body body--lead" data-reveal>
+              {packaging.body}
+            </p>
+            <p className="pillar__label" data-reveal>
+              {packaging.materialsLabel}
+            </p>
+            <ul className="chips" data-reveal>
+              {packaging.materials.map((m) => (
+                <li key={m}>{m}</li>
+              ))}
+            </ul>
+            <ul className="chips chips--soft" data-reveal>
+              {packaging.features.map((m) => (
+                <li key={m}>{m}</li>
+              ))}
+            </ul>
+          </div>
+        </section>
+
         {/* PROVENANCE */}
-        <section className="section provenance" data-pose="2,0,0.75,0.3" aria-labelledby="prov-h">
+        <section className="section provenance" data-pose="2,0,0.8,0.3" data-product="box" aria-labelledby="prov-h">
           <div className="col col--left col--wide">
             <p className="eyebrow" data-reveal>
               Provenance
@@ -229,7 +339,7 @@ export default function Home() {
         </section>
 
         {/* HERITAGE — animated logo with Estd. 1985 */}
-        <section className="section heritage" data-pose="0,-0.6,0,0.9" aria-labelledby="heritage-h">
+        <section className="section heritage" data-pose="0,-0.6,0,0.9" data-product="none" aria-labelledby="heritage-h">
           <div className="heritage__inner">
             <HeritageLockup />
             <div className="heritage__copy">
@@ -254,7 +364,7 @@ export default function Home() {
         </section>
 
         {/* FOUNDER */}
-        <section className="section founder" data-pose="-2.1,0,0.6,0.5" aria-label="A note from the founder">
+        <section className="section founder" data-pose="-2.1,0,0.85,0.5" data-product="ring" aria-label="A note from the founder">
           <figure className="col col--right" data-reveal>
             <span className="quote__mark" aria-hidden>
               “
@@ -268,7 +378,7 @@ export default function Home() {
         </section>
 
         {/* CIRCLE */}
-        <section id="circle" className="section circle" data-pose="-2.75,-0.2,0.6,0.4" aria-labelledby="circle-h">
+        <section id="circle" className="section circle" data-pose="-2.75,-0.2,0.6,0.4" data-product="bracelet" aria-labelledby="circle-h">
           <div className="circle__card" data-reveal>
             <Emblem className="circle__emblem" />
             <h2 id="circle-h" className="display">

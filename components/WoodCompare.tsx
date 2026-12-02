@@ -36,7 +36,7 @@ export default function WoodCompare() {
   }, []);
 
   return (
-    <section id="material" className="compare" ref={wrap} data-pose="0,-0.15,0.72,0.5" aria-labelledby="compare-h">
+    <section id="material" className="compare" ref={wrap} data-pose="0,-0.15,0.72,0.5" data-product="bracelet" aria-labelledby="compare-h">
       <div className="compare__sticky">
         <header className="compare__head">
           <p className="eyebrow">The material</p>

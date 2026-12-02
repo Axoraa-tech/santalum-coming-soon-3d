@@ -168,6 +168,43 @@ export const heritage = {
   coda: ["Not to imitate the past.", "To carry it forward."],
 };
 
+// From the client's "Santulam Sandalwood Brand Building" document ("maison" → "house").
+export const manifesto = {
+  visionLabel: "Why we exist",
+  vision: "To build India's first globally respected, design-led sandalwood luxury house.",
+  missionLabel: "Our mission",
+  mission: [
+    "Transform authenticated sandalwood into collectible luxury objects.",
+    "Build cultural capital rather than competing on commodities.",
+  ],
+  principlesLabel: "Core principles",
+  principles: ["Authenticity over advertising.", "Craft over mass production."],
+  positioningLabel: "Brand positioning",
+  positioning: ["Rare Indian Material.", "Contemporary Global Design."],
+  narrativeLabel: "Narrative",
+  narrative: ["Heritage.", "Modern Luxury."],
+};
+
+export const philosophy = {
+  label: "Design philosophy",
+  words: ["Minimal.", "Timeless."],
+  inspiredLabel: "Inspired by",
+  inspired: ["Japanese simplicity", "Scandinavian restraint", "Indian craftsmanship"],
+  architectureLabel: "Product architecture",
+  architectureHeading: "One House. Five Levels.",
+  levels: ["Powder", "Bracelets", "Jewellery", "Ritual Objects", "Furniture"],
+};
+
+// "Packaging philosophy" (brand building) + "Sandalwood Packaging – Construction Ideas" documents.
+export const packaging = {
+  label: "Packaging philosophy",
+  heading: "Keep Forever. Never Throw Away.",
+  body: "The packaging should not be treated as waste. Instead, it should function as a luxury object in its own right: a fragrant, handcrafted sandalwood keepsake that extends the value of the product long after purchase.",
+  materialsLabel: "Packaging materials",
+  materials: ["Handmade paper", "Natural cotton", "Brass", "FSC-certified wood", "Wax seal"],
+  features: ["Natural sandalwood aroma", "Reusable heirloom box", "Hand-carved motifs", "Brass inlay", "Certificate compartment"],
+};
+
 // From the client's "Brand Vocabulary" document.
 export const brandWords = [
   "Provenance",

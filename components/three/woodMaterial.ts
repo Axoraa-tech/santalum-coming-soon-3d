@@ -88,6 +88,9 @@ export type WoodMaterial = THREE.MeshPhysicalMaterial & {
   userData: { uniforms: { uMix: { value: number }; uOffset: { value: THREE.Vector3 }; uScale: { value: number } } };
 };
 
+/** Every wood material created, so the scene can switch Red ↔ Classic on all of them at once. */
+export const woodMaterials = new Set<WoodMaterial>();
+
 export function createWoodMaterial(opts: { offset?: THREE.Vector3; scale?: number } = {}): WoodMaterial {
   const uniforms = {
     uMix: { value: 0 },
@@ -132,6 +135,7 @@ export function createWoodMaterial(opts: { offset?: THREE.Vector3; scale?: numbe
       );
   };
   m.customProgramCacheKey = () => "sandalwood-v2";
+  woodMaterials.add(m);
   return m;
 }
 
@@ -156,5 +160,16 @@ export function createSilkMaterial() {
     sheenRoughness: 0.35,
     sheenColor: new THREE.Color("#d58a6a"),
     side: THREE.DoubleSide,
+  });
+}
+
+/** Deep velvet for box linings. */
+export function createVelvetMaterial() {
+  return new THREE.MeshPhysicalMaterial({
+    color: new THREE.Color("#3a0b0a"),
+    roughness: 0.95,
+    sheen: 1,
+    sheenRoughness: 0.45,
+    sheenColor: new THREE.Color("#b0504a"),
   });
 }

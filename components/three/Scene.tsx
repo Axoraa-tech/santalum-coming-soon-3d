@@ -5,7 +5,9 @@ import { useEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import { sceneState } from "@/lib/sceneState";
-import { createGoldMaterial, createSilkMaterial, createWoodMaterial, type WoodMaterial } from "./woodMaterial";
+import { createGoldMaterial, createSilkMaterial, createWoodMaterial, woodMaterials, type WoodMaterial } from "./woodMaterial";
+import { Earrings, KeepsakeBox, Necklace, Ring } from "./Products";
+import type { Product } from "@/lib/sceneState";
 
 const damp = THREE.MathUtils.damp;
 
@@ -245,10 +247,33 @@ function Piece() {
   const intro = useRef(0);
   const tmp = useMemo(() => new THREE.Vector3(), []);
 
+  // one wrapper per product; `presence` eases 0 → 1 as a product becomes the one on show
+  const keys: Exclude<Product, "none">[] = ["bracelet", "necklace", "ring", "earrings", "box"];
+  const wraps = useRef<Record<string, THREE.Group | null>>({});
+  const presence = useRef<Record<string, number>>({ bracelet: 1, necklace: 0, ring: 0, earrings: 0, box: 0 });
+  const boxPresence = useRef(0);
+
   useFrame((state, dt) => {
     const s = sceneState;
     s.mix = damp(s.mix, s.targetMix, 2.2, dt);
+    woodMaterials.forEach((m) => (m.userData.uniforms.uMix.value = s.mix));
     intro.current = damp(intro.current, 1, 1.2, dt);
+
+    // swap products: the outgoing piece shrinks and turns away, the incoming one turns in
+    for (const k of keys) {
+      const w = wraps.current[k];
+      if (!w) continue;
+      const target = s.product === k ? 1 : 0;
+      // leave first, then arrive: incoming waits until the others have mostly gone
+      const othersOut = keys.every((o) => o === k || presence.current[o] < 0.35);
+      const rate = target ? (othersOut ? 3.2 : 0) : 4.5;
+      const p = (presence.current[k] = damp(presence.current[k], target, rate, dt));
+      const e = 1 - Math.pow(1 - p, 3);
+      w.scale.setScalar(Math.max(e, 0.0001));
+      w.rotation.y = (1 - e) * (target ? -1.6 : 1.6);
+      w.visible = p > 0.01;
+    }
+    boxPresence.current = presence.current.box;
 
     const g = root.current;
     const t = tilt.current;
@@ -273,10 +298,11 @@ function Piece() {
     t.rotation.z = damp(t.rotation.z, -0.2 + (still ? 0 : Math.sin(time * 0.27) * 0.04), 2.5, dt);
 
     // the tassel is pinned to the guru bead and hangs under gravity like a pendulum
-    if (tassel.current && guru.current) {
-      g.updateMatrixWorld(true);
+    const bw = wraps.current.bracelet;
+    if (tassel.current && guru.current && bw && bw.visible) {
+      bw.updateMatrixWorld(true);
       guru.current.getWorldPosition(tmp);
-      g.worldToLocal(tmp);
+      bw.worldToLocal(tmp);
       tassel.current.position.copy(tmp);
 
       const sw = swing.current;
@@ -301,11 +327,25 @@ function Piece() {
 
   return (
     <group ref={root} position={[3, -1, 0]} scale={0.7}>
-      <group ref={tilt}>
-        <Bracelet guruRef={guru} />
+      <group ref={(el) => { wraps.current.bracelet = el; }}>
+        <group ref={tilt}>
+          <Bracelet guruRef={guru} />
+        </group>
+        <group ref={tassel}>
+          <Tassel />
+        </group>
       </group>
-      <group ref={tassel}>
-        <Tassel />
+      <group ref={(el) => { wraps.current.necklace = el; }} visible={false}>
+        <Necklace />
+      </group>
+      <group ref={(el) => { wraps.current.ring = el; }} visible={false}>
+        <Ring />
+      </group>
+      <group ref={(el) => { wraps.current.earrings = el; }} visible={false}>
+        <Earrings />
+      </group>
+      <group ref={(el) => { wraps.current.box = el; }} visible={false}>
+        <KeepsakeBox presence={boxPresence} />
       </group>
     </group>
   );

@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import Lenis from "lenis";
-import { onWoodChange, sceneState } from "@/lib/sceneState";
+import { onWoodChange, sceneState, type Product } from "@/lib/sceneState";
 import LogoLockup from "./LogoLockup";
 
 const Scene = dynamic(() => import("./three/Scene"), { ssr: false });
@@ -130,7 +130,10 @@ export default function Experience({ children }: { children: React.ReactNode }) 
           start: "top 55%",
           end: "bottom 45%",
           onToggle: (self) => {
-            if (self.isActive) sceneState.pose = readPose(el);
+            if (self.isActive) {
+              sceneState.pose = readPose(el);
+              sceneState.product = (el.getAttribute("data-product") as Product) ?? sceneState.product;
+            }
           },
         });
       });

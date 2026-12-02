@@ -31,25 +31,29 @@ function Studio() {
   );
 }
 
-type Item = { kind: "bead" | "rondelle"; angle: number };
+type Kind = "bead" | "rondelle" | "guru";
+type Item = { kind: Kind; angle: number };
 
 /**
  * A hand-turned sandalwood bracelet: 20 beads, three gold rondelles, and a gold
  * guru bead with a silk tassel. Beads are spaced by their real arc length so they sit
  * shoulder to shoulder, as on a strung bracelet.
  */
-function Bracelet() {
+function Bracelet({ guruRef }: { guruRef: React.RefObject<THREE.Mesh | null> }) {
   const group = useRef<THREE.Group>(null);
   const BEAD_R = 0.235;
   const ROND_W = 0.07;
+  const GURU_R = 0.17;
 
   const { items, radius } = useMemo(() => {
-    const seq: ("bead" | "rondelle")[] = [];
+    // the guru bead sits at the bottom of the strand, flanked by gold rondelles
+    const seq: Kind[] = ["guru", "rondelle"];
     for (let i = 0; i < 20; i++) {
       seq.push("bead");
-      if (i === 5 || i === 12 || i === 19) seq.push("rondelle");
+      if (i === 9) seq.push("rondelle");
     }
-    const len = (k: string) => (k === "bead" ? BEAD_R * 2 : ROND_W) + 0.012;
+    seq.push("rondelle");
+    const len = (k: Kind) => (k === "bead" ? BEAD_R * 2 : k === "guru" ? GURU_R * 2 : ROND_W) + 0.012;
     const total = seq.reduce((s, k) => s + len(k), 0);
     let acc = 0;
     const out: Item[] = seq.map((k) => {
@@ -62,6 +66,7 @@ function Bracelet() {
 
   const beadGeo = useMemo(() => new THREE.SphereGeometry(BEAD_R, 96, 64), []);
   const rondGeo = useMemo(() => new THREE.TorusGeometry(0.1, 0.045, 32, 64), []);
+  const guruGeo = useMemo(() => new THREE.SphereGeometry(GURU_R, 64, 48), []);
 
   const woodMats = useMemo<WoodMaterial[]>(
     () =>
@@ -77,12 +82,14 @@ function Bracelet() {
   );
   const gold = useMemo(() => createGoldMaterial(), []);
 
-  useFrame((_, dt) => {
+  useFrame((state, dt) => {
     const g = group.current;
     if (!g) return;
     woodMats.forEach((m) => (m.userData.uniforms.uMix.value = sceneState.mix));
-    const speed = sceneState.reducedMotion ? 0 : 0.12 + Math.min(Math.abs(sceneState.velocity), 3) * 0.08;
-    g.rotation.z -= dt * speed;
+    // the strand rocks gently instead of spinning, so the guru bead and tassel stay at the bottom
+    const t = state.clock.elapsedTime;
+    const rock = sceneState.reducedMotion ? 0 : Math.sin(t * 0.32) * 0.28 + THREE.MathUtils.clamp(sceneState.velocity, -3, 3) * 0.05;
+    g.rotation.z = damp(g.rotation.z, rock, 1.6, dt);
   });
 
   let b = 0;
@@ -92,6 +99,9 @@ function Bracelet() {
         {items.map((it, i) => {
           const x = Math.cos(it.angle) * radius;
           const y = Math.sin(it.angle) * radius;
+          if (it.kind === "guru") {
+            return <mesh key={i} ref={guruRef} geometry={guruGeo} material={gold} position={[x, y, 0]} rotation={[0, 0, it.angle]} />;
+          }
           if (it.kind === "rondelle") {
             // hole axis follows the cord: torus Z → Y, then turn to the tangent
             return (
@@ -108,7 +118,7 @@ function Bracelet() {
   );
 }
 
-/** Single pendant: guru bead and silk tassel. Rendered separately so it hangs with gravity. */
+/** Silk tassel hanging from the guru bead. Its origin is the guru bead's centre; it is kept upright by gravity. */
 function Tassel() {
   const gold = useMemo(() => createGoldMaterial(), []);
   const silk = useMemo(() => createSilkMaterial(), []);
@@ -116,15 +126,16 @@ function Tassel() {
   const silkClassic = useMemo(() => new THREE.Color("#8a5a1c"), []);
   useFrame(() => silk.color.lerpColors(silkRed, silkClassic, sceneState.mix));
   return (
-    <group>
-      <mesh material={gold}>
-        <sphereGeometry args={[0.15, 64, 48]} />
+    <group position={[0, -0.03, 0]}>
+      {/* short gold cord-bead joining the guru bead to the tassel */}
+      <mesh material={gold} position={[0, -0.17, 0]}>
+        <cylinderGeometry args={[0.018, 0.018, 0.08, 16]} />
       </mesh>
-      <mesh material={gold} position={[0, -0.2, 0]} rotation={[Math.PI / 2, 0, 0]} scale={0.8}>
+      <mesh material={gold} position={[0, -0.22, 0]} rotation={[Math.PI / 2, 0, 0]} scale={0.8}>
         <torusGeometry args={[0.1, 0.045, 32, 64]} />
       </mesh>
       {/* gold cap wrapping the head of the tassel */}
-      <mesh material={gold} position={[0, -0.32, 0]}>
+      <mesh material={gold} position={[0, -0.33, 0]}>
         <cylinderGeometry args={[0.05, 0.065, 0.12, 48]} />
       </mesh>
       <TasselThreads material={silk} />
@@ -227,6 +238,8 @@ function Piece() {
   const root = useRef<THREE.Group>(null);
   const tilt = useRef<THREE.Group>(null);
   const tassel = useRef<THREE.Group>(null);
+  const guru = useRef<THREE.Mesh>(null);
+  const swing = useRef({ x: 0, z: 0, vx: 0, vz: 0, prev: new THREE.Vector3(), init: false });
   const { viewport, size } = useThree();
   const mobile = size.width < 760;
   const intro = useRef(0);
@@ -244,7 +257,9 @@ function Piece() {
     const unit = viewport.width / 8;
     const tx = mobile ? 0 : s.pose.x * unit;
     const ty = mobile ? 1.12 + s.pose.y * 0.25 : s.pose.y;
-    const sc = (mobile ? 0.36 : 0.66) * s.pose.scale * (0.7 + intro.current * 0.3);
+    // keep the bracelet in proportion on narrow or portrait screens
+    const fit = mobile ? 1 : Math.min(1, viewport.width / 6.6);
+    const sc = (mobile ? 0.36 : 0.66 * fit) * s.pose.scale * (0.7 + intro.current * 0.3);
     g.position.x = damp(g.position.x, tx, 2.2, dt);
     g.position.y = damp(g.position.y, ty + (1 - intro.current) * -0.8, 2.2, dt);
     g.scale.setScalar(damp(g.scale.x, sc, 2.2, dt));
@@ -257,20 +272,37 @@ function Piece() {
     t.rotation.y = damp(t.rotation.y, 0.4 + s.pointer.x * 0.18 + s.progress * 1.0, 2.5, dt);
     t.rotation.z = damp(t.rotation.z, -0.2 + (still ? 0 : Math.sin(time * 0.27) * 0.04), 2.5, dt);
 
-    // the tassel hangs from the front-lowest point of the ring and sways gently
-    if (tassel.current) {
-      t.updateMatrixWorld();
-      tmp.set(0, -1.96, 0).applyMatrix4(t.matrix);
+    // the tassel is pinned to the guru bead and hangs under gravity like a pendulum
+    if (tassel.current && guru.current) {
+      g.updateMatrixWorld(true);
+      guru.current.getWorldPosition(tmp);
+      g.worldToLocal(tmp);
       tassel.current.position.copy(tmp);
-      tassel.current.rotation.z = still ? 0 : Math.sin(time * 0.9) * 0.06 - s.velocity * 0.01;
-      tassel.current.rotation.x = still ? 0 : Math.cos(time * 0.7) * 0.05;
+
+      const sw = swing.current;
+      if (!sw.init) {
+        sw.prev.copy(tmp);
+        sw.init = true;
+      }
+      const step = Math.max(dt, 1 / 240);
+      // the tassel trails behind the moving pivot (drag); a spring pulls it back to vertical
+      const ax = (tmp.x - sw.prev.x) / step;
+      const az = (tmp.z - sw.prev.z) / step;
+      sw.prev.copy(tmp);
+      const k = 30, c = 5.5;
+      sw.vz += (-k * sw.z - c * sw.vz - ax * 0.35) * step;
+      sw.vx += (-k * sw.x - c * sw.vx + az * 0.35) * step;
+      sw.z = THREE.MathUtils.clamp(sw.z + sw.vz * step, -0.3, 0.3);
+      sw.x = THREE.MathUtils.clamp(sw.x + sw.vx * step, -0.3, 0.3);
+      const idle = still ? 0 : Math.sin(time * 1.1) * 0.025;
+      tassel.current.rotation.set(sw.x, 0, sw.z + idle);
     }
   });
 
   return (
     <group ref={root} position={[3, -1, 0]} scale={0.7}>
       <group ref={tilt}>
-        <Bracelet />
+        <Bracelet guruRef={guru} />
       </group>
       <group ref={tassel}>
         <Tassel />

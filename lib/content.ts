@@ -1,6 +1,9 @@
 // All visible copy lives here so the client can edit wording without touching layout code.
-// Source: "SANTULAM WEBSITE CONTENT", "Website Content – 1st Draft", brand vocabulary and
-// brand building documents supplied by the client.
+// Source: "SANTULAM WEBSITE CONTENT", "Website Content – 1st Draft", "Brand words" and the
+// brand building documents supplied by the client. "Maison" has been replaced by "Santalum Aroma".
+// Lines NOT from those documents (please have the client confirm):
+//   - hero eyebrow "The Wood Jeweller · Estd. 1985" and the "Coming Soon" heading
+//   - woods.intro and the Classic Sandalwood facts (general botanical facts)
 
 export const brand = {
   name: "Santalum Aroma",
@@ -29,7 +32,7 @@ export const site = {
 export const hero = {
   eyebrow: "The Wood Jeweller · Estd. 1985",
   headline: ["Jewellery Time", "Cannot Repeat."],
-  sub: "Fine jewellery and objects hand-finished from red and classic sandalwood. Every piece numbered. Every grain its own.",
+  sub: "Contemporary jewellery and objects shaped from the deep red heartwood of Pterocarpus santalinus. All pieces individually numbered and registered.",
   status: "Santalum Aroma opens soon",
   cta: "Join the Circle",
   secondary: "Meet the Material",
@@ -40,7 +43,7 @@ export const intro = {
   heading: "From the Heartwood.",
   body: [
     "Red sandalwood has a presence of its own. Dense. Deeply coloured. Distinctive in grain.",
-    "Since 1985 we have worked with India's most remarkable woods. Now we shape them into jewellery: beads that warm in the hand, bracelets that carry a scent, pieces made to be worn every day and kept for generations.",
+    "We work with this remarkable Indian wood to create contemporary objects for everyday rituals, thoughtful gifting and personal collections.",
   ],
   coda: ["Made in small, considered steps.", "Presented without excess."],
 };
@@ -64,11 +67,11 @@ export const woods: { heading: string; intro: string; items: [Wood, Wood]; note:
       label: "Red Sandalwood",
       botanical: "Pterocarpus santalinus",
       family: "Fabaceae · the legume family",
-      line: "Worn for its colour. Deep red, dense, with a grain no two pieces share.",
+      line: "Valued for its dense heartwood and characteristic deep red colour.",
       facts: [
         { k: "Origin", v: "Endemic to India, closely associated with the Eastern Ghats of Andhra Pradesh." },
         { k: "Character", v: "Dense heartwood in deep red and warm brown, with a distinctive grain." },
-        { k: "In jewellery", v: "Statement beads, bracelets and carved pieces with a deep, lasting colour." },
+        { k: "Tradition", v: "From carving and instruments to colour and luxury objects." },
         { k: "Status", v: "Regulated internationally under CITES Appendix II." },
       ],
     },
@@ -77,11 +80,11 @@ export const woods: { heading: string; intro: string; items: [Wood, Wood]; note:
       label: "Classic Sandalwood",
       botanical: "Santalum album",
       family: "Santalaceae · the sandalwood family",
-      line: "Worn for its scent. Golden, fragrant heartwood that perfumes the skin it touches.",
+      line: "Fifteen years to form the oil you can smell from across a room.",
       facts: [
         { k: "Origin", v: "Native to the dry forests of southern India, long associated with Karnataka." },
         { k: "Character", v: "Pale golden heartwood, rich in santalol, with a warm, lasting fragrance." },
-        { k: "In jewellery", v: "Malas and bracelets that release a soft fragrance as they warm." },
+        { k: "Tradition", v: "Attar, incense and ritual, across centuries of Indian craft." },
         { k: "Status", v: "Slow-growing and assessed as Vulnerable; harvest and trade are closely controlled." },
       ],
     },
@@ -114,15 +117,15 @@ export const principles = {
 };
 
 export const collections = {
-  heading: "Made to Be Worn.",
+  heading: "Objects for Everyday Rituals.",
   intro:
-    "Not everything precious belongs behind glass. From everyday pieces to bespoke fine jewellery, each is cut from a single, recorded piece of heartwood and finished by hand.",
+    "Not everything precious belongs behind glass. Some things belong in your hand, on your desk, beside your coffee or in the hands of someone you want to remember.",
   items: [
-    { title: "Fine Jewellery", body: "Necklaces, earrings and rings set with sandalwood, in brass and gold." },
-    { title: "Bracelets", body: "Turned beads on silk and metal. The everyday piece, made to be lived in." },
-    { title: "Beads & Malas", body: "Twenty-one, fifty-four, one hundred and eight. Quiet pieces for personal ritual." },
-    { title: "Bespoke", body: "Commissioned pieces, numbered editions and heirloom work." },
-    { title: "Gifting", body: "Each piece arrives in a sandalwood keepsake box, made to be kept, never thrown away." },
+    { title: "Jewellery", body: "Contemporary pieces developed around the natural character of the wood." },
+    { title: "Beads & Malas", body: "Quiet objects for personal ritual." },
+    { title: "Everyday Objects", body: "Keychains, coasters, desk objects and small pieces made from red sandalwood." },
+    { title: "Powder & Material", body: "Carefully prepared red sandalwood products, with clear information about their origin and intended use." },
+    { title: "Gifting", body: "Considered objects for personal and corporate occasions." },
   ],
 };
 
@@ -157,9 +160,30 @@ export const founder = {
 
 export const heritage = {
   eyebrow: "Since 1985",
-  heading: "Four Decades With the Wood.",
-  body: "Santalum Aroma has worked with sandalwood since 1985. Four decades of knowing the wood, its grain, its scent and its patience, now shaped into jewellery made to be worn and handed down.",
+  heading: "Why We Began.",
+  body: [
+    "We began with a simple observation. A remarkable Indian material deserved better than being treated merely as a commodity.",
+    "Santalum Aroma is our attempt to bring red sandalwood into contemporary life through thoughtful design, honest documentation and objects made to be lived with.",
+  ],
+  coda: ["Not to imitate the past.", "To carry it forward."],
 };
+
+// From the client's "Brand Vocabulary" document.
+export const brandWords = [
+  "Provenance",
+  "Traceable",
+  "Botanical",
+  "Sensory",
+  "Hand-finished",
+  "Ritual",
+  "Quiet Luxury",
+  "Legacy",
+  "Collectible",
+  "Generational",
+  "Unhurried",
+  "Scarce",
+  "Alive",
+];
 
 export const footer = {
   closing: ["Made with respect for the material.", "Designed for the life around it."],

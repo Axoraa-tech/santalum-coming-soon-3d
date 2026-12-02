@@ -47,6 +47,25 @@ export default function Experience({ children }: { children: React.ReactNode }) 
     if (!webgl) setReady(true);
   }, [webgl]);
 
+  // soft gold light that follows the pointer (fine pointers only)
+  useEffect(() => {
+    if (!window.matchMedia("(pointer: fine)").matches) return;
+    const root = document.documentElement;
+    let raf = 0;
+    const onMove = (e: PointerEvent) => {
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(() => {
+        root.style.setProperty("--mx", `${e.clientX}px`);
+        root.style.setProperty("--my", `${e.clientY}px`);
+      });
+    };
+    window.addEventListener("pointermove", onMove, { passive: true });
+    return () => {
+      window.removeEventListener("pointermove", onMove);
+      cancelAnimationFrame(raf);
+    };
+  }, []);
+
   // keep UI accents in step with the material on screen
   useEffect(
     () =>
@@ -190,6 +209,7 @@ export default function Experience({ children }: { children: React.ReactNode }) 
         <LogoLockup id="loader" />
       </div>
 
+      <div className="spotlight" aria-hidden />
       <div className="stage" aria-hidden>
         {webgl ? <Scene onReady={() => setReady(true)} /> : <div className="stage__fallback" />}
         <div className="stage__vignette" />

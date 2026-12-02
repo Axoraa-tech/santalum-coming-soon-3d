@@ -6,12 +6,14 @@ import WoodCompare from "@/components/WoodCompare";
 import Countdown from "@/components/Countdown";
 import CircleForm from "@/components/CircleForm";
 import HeritageLockup from "@/components/HeritageLockup";
+import Marquee from "@/components/Marquee";
 import {
   circle,
   collections,
   footer,
   founder,
   heritage,
+  brandWords,
   hero,
   intro,
   making,
@@ -90,6 +92,8 @@ export default function Home() {
           </div>
         </section>
 
+        <Marquee words={brandWords} />
+
         {/* INTRO */}
         <section className="section intro" data-pose="-1.9,0.1,0.9,0.6" aria-labelledby="intro-h">
           <div className="col col--right">
@@ -154,12 +158,13 @@ export default function Home() {
             <p className="body body--lead" data-reveal>
               {collections.intro}
             </p>
-            <ul className="catalogue">
+            <ul className="cards">
               {collections.items.map((c, i) => (
-                <li key={c.title} data-reveal data-delay={i * 0.06}>
-                  <span className="catalogue__no">{String(i + 1).padStart(2, "0")}</span>
-                  <span className="catalogue__title">{c.title}</span>
-                  <span className="catalogue__body">{c.body}</span>
+                <li key={c.title} className={`card ${i === 0 ? "card--feature" : ""}`} data-reveal data-delay={i * 0.06}>
+                  <span className="card__no">{String(i + 1).padStart(2, "0")}</span>
+                  <span className="card__title">{c.title}</span>
+                  <span className="card__body">{c.body}</span>
+                  <span className="card__soon">Coming soon</span>
                 </li>
               ))}
             </ul>
@@ -234,8 +239,15 @@ export default function Home() {
               <h2 id="heritage-h" className="display" data-split>
                 <Split text={heritage.heading} />
               </h2>
-              <p className="body" data-reveal>
-                {heritage.body}
+              {heritage.body.map((b) => (
+                <p key={b} className="body" data-reveal>
+                  {b}
+                </p>
+              ))}
+              <p className="coda coda--center" data-reveal>
+                {heritage.coda.map((l) => (
+                  <span key={l}>{l}</span>
+                ))}
               </p>
             </div>
           </div>
@@ -244,7 +256,10 @@ export default function Home() {
         {/* FOUNDER */}
         <section className="section founder" data-pose="-2.1,0,0.6,0.5" aria-label="A note from the founder">
           <figure className="col col--right" data-reveal>
-            <blockquote className="quote">“{founder.quote}”</blockquote>
+            <span className="quote__mark" aria-hidden>
+              “
+            </span>
+            <blockquote className="quote">{founder.quote}</blockquote>
             <figcaption>
               <span className="quote__name">{founder.name}</span>
               <span className="quote__role">{founder.role}</span>
@@ -269,6 +284,8 @@ export default function Home() {
           </div>
         </section>
       </main>
+
+      <Marquee words={brandWords} reverse />
 
       <footer className="footer">
         <div className="footer__brand">

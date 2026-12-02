@@ -243,7 +243,8 @@ function Piece() {
   const guru = useRef<THREE.Mesh>(null);
   const swing = useRef({ x: 0, z: 0, vx: 0, vz: 0, prev: new THREE.Vector3(), init: false });
   const { viewport, size } = useThree();
-  const mobile = size.width < 760;
+  // same rule as the CSS "compact" layout: phones, and tablets held in portrait
+  const mobile = size.width < 760 || (size.width <= 1100 && size.height > size.width);
   const intro = useRef(0);
   const tmp = useMemo(() => new THREE.Vector3(), []);
 
@@ -281,10 +282,16 @@ function Piece() {
 
     const unit = viewport.width / 8;
     const tx = mobile ? 0 : s.pose.x * unit;
-    const ty = mobile ? 1.12 + s.pose.y * 0.25 : s.pose.y;
+    // stacked layout: the piece sits in the top part of the screen, above the text
+    const ty = mobile ? (s.pose.my !== undefined ? viewport.height * s.pose.my : viewport.height * 0.27 + s.pose.y * 0.25) : s.pose.y;
+    // short landscape phones: pieces meant to sit centred behind text step aside instead
+    const shortLand = size.height < 560 && size.width > size.height;
+    const hideHere = shortLand && Math.abs(s.pose.x) < 0.5 ? 0 : 1;
     // keep the bracelet in proportion on narrow or portrait screens
     const fit = mobile ? 1 : Math.min(1, viewport.width / 6.6);
-    const sc = (mobile ? 0.36 : 0.66 * fit) * s.pose.scale * (0.7 + intro.current * 0.3);
+    // on phones/tablets scale with the screen (a 390px phone is the reference)
+    const compactScale = 0.36 * THREE.MathUtils.clamp(Math.min(viewport.width / 1.91, viewport.height / 4.13), 0.85, 1.7);
+    const sc = (mobile ? compactScale : 0.66 * fit) * s.pose.scale * hideHere * (0.7 + intro.current * 0.3);
     g.position.x = damp(g.position.x, tx, 2.2, dt);
     g.position.y = damp(g.position.y, ty + (1 - intro.current) * -0.8, 2.2, dt);
     g.scale.setScalar(damp(g.scale.x, sc, 2.2, dt));
@@ -351,6 +358,38 @@ function Piece() {
   );
 }
 
+/**
+ * Keeps the frame rate smooth: measures real frame times and steps the render
+ * resolution down when a device struggles, and back up when it has headroom.
+ */
+function AdaptiveQuality({ max }: { max: number }) {
+  const { setDpr } = useThree();
+  const acc = useRef({ t: 0, n: 0, dpr: Math.min(max, typeof window !== "undefined" ? window.devicePixelRatio : 1), cool: 0 });
+  useFrame((_, dt) => {
+    const a = acc.current;
+    a.t += dt;
+    a.n += 1;
+    if (a.t < 1.2) return;
+    const fps = a.n / a.t;
+    a.t = 0;
+    a.n = 0;
+    if (a.cool > 0) {
+      a.cool -= 1;
+      return;
+    }
+    if (fps < 48 && a.dpr > 0.75) {
+      a.dpr = Math.max(0.75, a.dpr - 0.25);
+      setDpr(a.dpr);
+      a.cool = 2;
+    } else if (fps > 58 && a.dpr < max) {
+      a.dpr = Math.min(max, a.dpr + 0.25);
+      setDpr(a.dpr);
+      a.cool = 4;
+    }
+  });
+  return null;
+}
+
 function Rig() {
   const { camera } = useThree();
   useFrame((_, dt) => {
@@ -362,7 +401,8 @@ function Rig() {
 }
 
 export default function Scene({ onReady }: { onReady?: () => void }) {
-  const mobile = typeof window !== "undefined" && window.innerWidth < 760;
+  const mobile = typeof window !== "undefined" && (window.innerWidth < 760 || (window.innerWidth <= 1100 && window.innerHeight > window.innerWidth));
+  const maxDpr = mobile ? 1.75 : 2;
   useEffect(() => {
     const onMove = (e: PointerEvent) => {
       sceneState.pointer.x = (e.clientX / window.innerWidth) * 2 - 1;
@@ -374,7 +414,7 @@ export default function Scene({ onReady }: { onReady?: () => void }) {
 
   return (
     <Canvas
-      dpr={[1, mobile ? 1.75 : 2]}
+      dpr={[0.75, maxDpr]}
       camera={{ position: [0, 0, 7.2], fov: 32 }}
       gl={{ antialias: true, alpha: true, powerPreference: "high-performance" }}
       onCreated={({ gl }) => {
@@ -384,6 +424,7 @@ export default function Scene({ onReady }: { onReady?: () => void }) {
         onReady?.();
       }}
     >
+      <AdaptiveQuality max={maxDpr} />
       <Studio />
       <Rig />
       <Piece />

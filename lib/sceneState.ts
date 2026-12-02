@@ -1,7 +1,14 @@
 // Mutable state shared between the DOM (scroll, buttons) and the WebGL scene.
 // Kept outside React so scroll updates never trigger re-renders.
 
-export type Pose = { x: number; y: number; scale: number; tilt: number };
+export type Pose = {
+  x: number;
+  y: number;
+  scale: number;
+  tilt: number;
+  /** optional vertical position on phones/portrait tablets, as a fraction of screen height from centre (+ is up) */
+  my?: number;
+};
 export type Product = "bracelet" | "necklace" | "ring" | "earrings" | "box" | "none";
 
 export const sceneState = {

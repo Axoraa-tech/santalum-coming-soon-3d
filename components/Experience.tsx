@@ -11,8 +11,8 @@ import LogoLockup from "./LogoLockup";
 const Scene = dynamic(() => import("./three/Scene"), { ssr: false });
 
 function readPose(el: Element) {
-  const [x, y, scale, tilt] = (el.getAttribute("data-pose") ?? "0,0,1,0.3").split(",").map(Number);
-  return { x, y, scale, tilt };
+  const [x, y, scale, tilt, my] = (el.getAttribute("data-pose") ?? "0,0,1,0.3").split(",").map(Number);
+  return { x, y, scale, tilt, my: Number.isFinite(my) ? my : undefined };
 }
 
 /**
@@ -50,13 +50,13 @@ export default function Experience({ children }: { children: React.ReactNode }) 
   // soft gold light that follows the pointer (fine pointers only)
   useEffect(() => {
     if (!window.matchMedia("(pointer: fine)").matches) return;
-    const root = document.documentElement;
+    const light = document.querySelector<HTMLElement>(".spotlight");
+    if (!light) return;
     let raf = 0;
     const onMove = (e: PointerEvent) => {
       cancelAnimationFrame(raf);
       raf = requestAnimationFrame(() => {
-        root.style.setProperty("--mx", `${e.clientX}px`);
-        root.style.setProperty("--my", `${e.clientY}px`);
+        light.style.transform = `translate3d(${e.clientX}px, ${e.clientY}px, 0)`;
       });
     };
     window.addEventListener("pointermove", onMove, { passive: true });
@@ -81,7 +81,7 @@ export default function Experience({ children }: { children: React.ReactNode }) 
 
     gsap.registerPlugin(ScrollTrigger);
     const reduced = sceneState.reducedMotion;
-    const lenis = reduced ? null : new Lenis({ duration: 1.25, smoothWheel: true });
+    const lenis = reduced ? null : new Lenis({ lerp: 0.085, smoothWheel: true, wheelMultiplier: 0.9, touchMultiplier: 1 });
     let raf = 0;
     if (lenis) {
       lenis.on("scroll", (e: { velocity: number; progress: number }) => {
@@ -195,11 +195,15 @@ export default function Experience({ children }: { children: React.ReactNode }) 
       });
     });
 
+    ScrollTrigger.config({ ignoreMobileResize: true });
     ScrollTrigger.refresh();
+    const onOrient = () => setTimeout(() => ScrollTrigger.refresh(), 350);
+    window.addEventListener("orientationchange", onOrient);
     return () => {
       ctx.revert();
       gsap.ticker.remove(decay);
       document.removeEventListener("click", onClick);
+      window.removeEventListener("orientationchange", onOrient);
       cancelAnimationFrame(raf);
       lenis?.destroy();
       ScrollTrigger.getAll().forEach((s) => s.kill());

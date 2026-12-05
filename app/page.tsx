@@ -56,9 +56,10 @@ export default function Home() {
 
       <main id="top">
         {/* HERO: the product photo with the wordmark */}
-        <section className="hero" data-pose="0,-3.8,0.85,0.3,-0.95" data-product="bracelet" data-ring="off" data-shot="hero" aria-labelledby="hero-h">
+        <section className="hero" data-pose="0,-3.8,0.85,0.3,-0.95" data-product="bracelet" data-shot="hero" aria-labelledby="hero-h">
           <div className="hero__photo" aria-hidden>
-            <img src="/hero/photo.webp" alt="" decoding="async" fetchPriority="high" />
+            <img className="piece__layer piece__layer--white" src="/hero/bg-white.webp" alt="" decoding="async" fetchPriority="high" />
+            <img className="piece__layer piece__layer--red" src="/hero/bg-red.webp" alt="" decoding="async" />
           </div>
           <p className="hero__line">{hero.line}</p>
           <h1 id="hero-h" className="hero__word" aria-label="Santalum Aroma">
@@ -82,7 +83,7 @@ export default function Home() {
         </section>
 
         {/* INTRO */}
-        <section id="intro" className="section intro" data-pose="2.1,0,1,0.35" data-product="bracelet" data-ring="halo" data-shot="intro" data-enter-compact="0.08" aria-labelledby="intro-h">
+        <section id="intro" className="section intro" data-pose="2.1,0,1,0.35" data-product="bracelet" data-shot="intro" data-enter-compact="0.08" aria-labelledby="intro-h">
           <div className="col col--left">
             <h2 id="intro-h" className="h1" data-split>
               <Split text={intro.heading} />
@@ -107,7 +108,7 @@ export default function Home() {
         <WoodCompare />
 
         {/* WRITTEN INTO PRAYER */}
-        <section id="scriptures" className="band scriptures" data-pose="0,0,0.6,0.3,0.2" data-product="none" data-ring="frame" data-shot="scriptures" aria-labelledby="scriptures-h">
+        <section id="scriptures" className="band scriptures" data-pose="0,0,0.6,0.3,0.2" data-product="none" data-shot="scriptures" aria-labelledby="scriptures-h">
           <div className="band__inner">
             <header className="scriptures__head">
               <h2 id="scriptures-h" className="h1" data-split>
@@ -138,7 +139,7 @@ export default function Home() {
         </section>
 
         {/* COLLECTIONS */}
-        <section id="collections" className="section collections" data-pose="-2.2,0.1,0.95,0.9" data-product="earrings" data-ring="frame" data-shot="collections" aria-labelledby="collections-h">
+        <section id="collections" className="section collections" data-pose="-2.2,0.1,0.95,0.9" data-product="earrings" data-shot="collections" aria-labelledby="collections-h">
           <div className="col col--right">
             <h2 id="collections-h" className="h1" data-split>
               <Split text={collections.heading} />
@@ -158,7 +159,7 @@ export default function Home() {
         </section>
 
         {/* MATERIAL · CRAFT · RESTRAINT, and how a piece is made */}
-        <section id="craft" className="section craft" data-pose="2.1,-0.1,0.9,0.2" data-product="ring" data-ring="frame" data-shot="craft" aria-labelledby="craft-h">
+        <section id="craft" className="section craft" data-pose="2.1,-0.1,0.9,0.2" data-product="ring" data-shot="craft" aria-labelledby="craft-h">
           <div className="col col--left">
             <h2 id="craft-h" className="h1" data-split>
               <Split text={craft.heading} />
@@ -182,7 +183,7 @@ export default function Home() {
         </section>
 
         {/* KEEPSAKE BOX + PROVENANCE */}
-        <section id="keepsake" className="section keepsake" data-pose="-2.1,-0.1,0.95,0.3" data-product="box" data-ring="frame" data-shot="keepsake" aria-labelledby="keepsake-h">
+        <section id="keepsake" className="section keepsake" data-pose="-2.1,-0.1,0.95,0.3" data-product="box" data-shot="keepsake" aria-labelledby="keepsake-h">
           <div className="col col--right">
             <h2 id="keepsake-h" className="h1" data-split>
               <Split text={keepsake.heading} />
@@ -210,7 +211,7 @@ export default function Home() {
         </section>
 
         {/* SINCE 1985: the logo replays, with the founder's words */}
-        <section id="heritage" className="section heritage" data-pose="0,-0.4,0.6,0.6" data-product="none" data-ring="frame" data-shot="heritage" aria-labelledby="heritage-h">
+        <section id="heritage" className="section heritage" data-pose="0,-0.4,0.6,0.6" data-product="none" data-shot="heritage" aria-labelledby="heritage-h">
           <div className="heritage__inner">
             <HeritageLockup />
             <h2 id="heritage-h" className="visually-hidden">
@@ -229,7 +230,7 @@ export default function Home() {
         </section>
 
         {/* THE CIRCLE */}
-        <section id="circle" className="section circle" data-pose="-2.6,-0.15,0.62,0.4" data-product="bracelet" data-ring="halo" data-shot="circle" aria-labelledby="circle-h">
+        <section id="circle" className="section circle" data-pose="-2.6,-0.15,0.62,0.4" data-product="bracelet" data-shot="circle" aria-labelledby="circle-h">
           <div className="circle__card" data-reveal>
             <h2 id="circle-h" className="h2">
               {circle.heading}

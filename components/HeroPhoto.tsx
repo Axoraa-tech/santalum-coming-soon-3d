@@ -8,8 +8,8 @@ const ANCHORS = { white: { x: 49.32, y: 45.8 }, red: { x: 85.16, y: 57.69 } } as
 
 /**
  * The product photo: a red sanders bowl of sandalwood powder, sticks, a sandalwood bracelet
- * and oil. It is three aligned layers (the photo, the bowl cut out, its contents cut out) so
- * each wood can be lit in turn, with a label drawn to each.
+ * and oil, cut out of its background. Each wood has its own baked look (Sandalwood lights the
+ * contents, Red Sanders lights the bowl); a label is drawn to each.
  */
 export default function HeroPhoto() {
   const frame = useRef<HTMLDivElement>(null);
@@ -62,8 +62,9 @@ export default function HeroPhoto() {
 
   return (
     <div className="piece" ref={frame}>
-      <img className="piece__layer piece__bowl" src="/hero/bowl.webp" alt="" decoding="async" fetchPriority="high" />
-      <img className="piece__layer piece__contents" src="/hero/contents.webp" alt="" decoding="async" fetchPriority="high" />
+      {/* the two looks are baked (scripts/bake-hero.py); switching wood just crossfades them */}
+      <img className="piece__layer piece__layer--white" src="/hero/fg-white.webp" alt="" decoding="async" fetchPriority="high" />
+      <img className="piece__layer piece__layer--red" src="/hero/fg-red.webp" alt="" decoding="async" />
       <div className="piece__notes">
         <svg className="callouts" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden>
           <path className="callout callout--white" d="" />

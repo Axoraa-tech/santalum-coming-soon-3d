@@ -5,9 +5,8 @@ import { useEffect, useState } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import Lenis from "lenis";
-import { onWoodChange, sceneState, setWood, type Anchor, type Product, type RingMode } from "@/lib/sceneState";
+import { onWoodChange, sceneState, setWood, type Anchor, type Product } from "@/lib/sceneState";
 import LogoLockup from "./LogoLockup";
-import SanskritRing from "./SanskritRing";
 
 const Scene = dynamic(() => import("./three/Scene"), { ssr: false });
 
@@ -36,7 +35,6 @@ function measureAnchors() {
       to,
       pose: readPose(el),
       product: (el.getAttribute("data-product") as Product) ?? "bracelet",
-      ring: (el.getAttribute("data-ring") as RingMode) ?? "off",
       id: el.getAttribute("data-shot") || el.id || "hero",
     };
   });
@@ -57,30 +55,45 @@ function measureAnchors() {
 
 const THEME_COLOR = { white: "#EADFCB", red: "#EFDAD3" };
 
-/** Change the page's wood. A tap (or the one-time preview) wipes the new colour in as a circle. */
+type VT = { ready: Promise<void>; finished: Promise<void>; skipTransition: () => void };
+let running: VT | null = null;
+
+/**
+ * Change the page's wood. A tap (or the one-time preview) wipes the finished colours in as a circle
+ * from that point; anything else (scrolling through "Two woods") lets the palette ease across.
+ */
 function applyWood(next: "white" | "red", origin?: { x: number; y: number }) {
   const root = document.documentElement;
   if (root.dataset.wood === next) return;
-  const set = () => {
-    root.dataset.wood = next;
-    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", THEME_COLOR[next]);
-  };
-  const doc = document as Document & { startViewTransition?: (cb: () => void) => { ready: Promise<void> } };
+  const meta = () => document.querySelector('meta[name="theme-color"]')?.setAttribute("content", THEME_COLOR[next]);
+  const doc = document as Document & { startViewTransition?: (cb: () => void) => VT };
   if (!origin || !doc.startViewTransition || sceneState.reducedMotion) {
-    set();
+    root.dataset.wood = next;
+    meta();
     return;
   }
+  running?.skipTransition();
   const { x, y } = origin;
   const r = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
-  const vt = doc.startViewTransition(set);
+  const vt = doc.startViewTransition(() => {
+    // no fades inside the new view, so the circle reveals the final colours
+    root.classList.add("wood-swap");
+    root.dataset.wood = next;
+    meta();
+  });
+  running = vt;
   vt.ready
     .then(() => {
       root.animate(
         { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${r}px at ${x}px ${y}px)`] },
-        { duration: 1000, easing: "cubic-bezier(.7,0,.2,1)", pseudoElement: "::view-transition-new(root)" },
+        { duration: 1100, easing: "cubic-bezier(.65,0,.35,1)", pseudoElement: "::view-transition-new(root)" },
       );
     })
     .catch(() => {});
+  vt.finished.finally(() => {
+    if (running === vt) running = null;
+    requestAnimationFrame(() => root.classList.remove("wood-swap"));
+  });
 }
 
 /**
@@ -302,7 +315,6 @@ export default function Experience({ children }: { children: React.ReactNode }) 
       <div className="stage" aria-hidden>
         {webgl ? <Scene onReady={() => setReady(true)} /> : null}
       </div>
-      <SanskritRing />
 
       {children}
     </>

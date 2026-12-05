@@ -50,7 +50,7 @@ export default function WoodCompare() {
       ref={wrap}
       data-pose="0,-0.1,0.6,0.5,0.14"
       data-product="bracelet"
-      data-ring="frame"
+     
       data-shot="material"
       data-enter="0.04"
       aria-labelledby="compare-h"

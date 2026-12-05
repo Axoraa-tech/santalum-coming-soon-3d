@@ -43,20 +43,25 @@ contents and Red Sanders lights the bowl. The 3D wood material follows the same 
 
 The motion is driven by the scroll position, not by time: the piece rests while a section is read, and
 between sections travels with the scroll along an arc, turning once when it crosses the screen. Products
-hand over mid-way (one sinks away, the next rises in). Each section sets its piece and pose with
-`data-product` and `data-pose`, how early the piece arrives with `data-enter`, and the inscription with `data-ring`.
+hand over mid-way (one shrinks away while turning, the next grows in). Each section sets its piece and pose with
+`data-product` and `data-pose`, and how early the piece arrives with `data-enter`.
 
 ### Sanskrit inscription
 
-Classical Sanskrit lines on sandalwood (no deities), in Tiro Devanagari Sanskrit, run on one continuous path
-(`components/SanskritRing.tsx`). Around the bracelet it is a halo; scrolling on, it unrolls from the bottom into
-a border round the edge of the screen, and closes back into a halo at the sign-up.
+Classical Sanskrit lines on sandalwood (no deities), in Tiro Devanagari Sanskrit, set as one ring of words in the
+bracelet's own plane, so it tilts and turns with it (`components/three/Inscriptions.tsx`). It is tinted with the
+wood on screen and appears wherever the bracelet does.
 
 ### Hero image
 
-`public/hero/photo.webp` is the client-supplied product image with the Ganesha idol and the generator's
-watermark removed (LaMa inpainting) and a rendered sandalwood bracelet placed in the bowl.
-`bowl.webp` and `contents.webp` are cut-outs of the same frame (rembg / SAM), so each wood can be lit in turn.
+The source is the client-supplied product image with the Ganesha idol and the generator's watermark removed
+(LaMa inpainting) and a rendered sandalwood bracelet placed in the bowl (`assets/hero-src/`: the photo, and the
+bowl and its contents cut out with rembg / SAM). `scripts/bake-hero.py` bakes each wood's look from them into
+`public/hero/` (`bg-*` the faded, colour-washed table; `fg-*` the bowl with that wood's part lit), so switching
+wood only crossfades pictures.
+
+The page palette is made of registered CSS colour properties, so when the wood changes every colour moves
+together. A tap wipes the finished colours in as a circle; transitions are switched off during the wipe.
 
 All copy lives in [`lib/content.ts`](lib/content.ts).
 

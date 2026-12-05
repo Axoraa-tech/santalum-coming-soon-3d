@@ -7,6 +7,7 @@ import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment
 import { locate, sceneState, type Pose, type Product } from "@/lib/sceneState";
 import { createGoldMaterial, createSilkMaterial, createWoodMaterial, woodMaterials, type WoodMaterial } from "./woodMaterial";
 import { Earrings, KeepsakeBox, Ring } from "./Products";
+import { Inscriptions } from "./Inscriptions";
 
 const damp = THREE.MathUtils.damp;
 
@@ -260,7 +261,7 @@ function Piece() {
   const tassel = useRef<THREE.Group>(null);
   const guru = useRef<THREE.Mesh>(null);
   const swing = useRef({ x: 0, z: 0, vx: 0, vz: 0, prev: new THREE.Vector3(), init: false });
-  const { size, camera } = useThree();
+  const { size } = useThree();
   // Layout is measured from the base camera, so the piece keeps its place beside the text.
   const viewport = useMemo(() => {
     const h = 2 * Math.tan(THREE.MathUtils.degToRad(BASE_FOV / 2)) * BASE_Z;
@@ -269,12 +270,11 @@ function Piece() {
   // same rule as the CSS "compact" layout: phones, and tablets held in portrait
   const mobile = size.width < 760 || (size.width <= 1100 && size.height > size.width);
   const tmp = useMemo(() => new THREE.Vector3(), []);
-  const tmp2 = useMemo(() => new THREE.Vector3(), []);
-  const right = useMemo(() => new THREE.Vector3(), []);
 
   const wraps = useRef<Record<string, THREE.Group | null>>({});
   const presence = useRef<Record<string, number>>({ bracelet: 1, ring: 0, earrings: 0, box: 0 });
   const boxPresence = useRef(0);
+  const braceletPresence = useCallback(() => presence.current.bracelet, []);
   const started = useRef(false);
 
   /** A section's pose in world units for the current screen. */
@@ -329,26 +329,21 @@ function Piece() {
       let target = 0;
       if (A.product === B.product) target = A.product === k ? 1 : 0;
       else {
-        if (A.product === k) target = 1 - band(raw, 0.04, 0.5);
-        if (B.product === k) target = band(raw, 0.5, 0.96);
+        if (A.product === k) target = 1 - band(raw, 0.02, 0.56);
+        if (B.product === k) target = band(raw, 0.38, 0.95);
       }
       presence.current[k] = damp(presence.current[k], target, started.current ? 9 : 100, dt);
       const p = presence.current[k];
       const w = wraps.current[k];
       if (!w) continue;
-      const pe = 1 - Math.pow(1 - p, 3);
+      // solid all the way: the piece grows in from (or shrinks away into) a point while turning,
+      // so nothing ever goes see-through
+      const pe = smoother(p);
       const incoming = B.product === k && A.product !== k;
-      w.scale.setScalar(Math.max(0.0001, 0.55 + 0.45 * pe) * (p > 0.002 ? 1 : 0));
-      w.position.y = (1 - pe) * (incoming ? -0.9 : -0.6);
-      w.rotation.y = (1 - pe) * (incoming ? -1.1 : 1.1);
-      w.visible = p > 0.01;
-      w.traverse((o) => {
-        const m = (o as THREE.Mesh).material as THREE.Material | undefined;
-        if (m && "opacity" in m) {
-          m.transparent = p < 0.999;
-          m.opacity = pe;
-        }
-      });
+      w.scale.setScalar(Math.max(0.0001, pe));
+      w.position.y = (1 - pe) * (incoming ? -0.7 : 0.5);
+      w.rotation.y = (1 - pe) * (incoming ? -1.4 : 1.4);
+      w.visible = p > 0.004;
     }
     boxPresence.current = presence.current.box;
 
@@ -397,27 +392,6 @@ function Piece() {
       const idle = still ? 0 : Math.sin(time * 1.1) * 0.025;
       tassel.current.rotation.set(sw.x, 0, sw.z + idle);
     }
-
-    // where the bracelet is on screen, for the Sanskrit ring drawn over the page
-    camera.updateMatrixWorld();
-    g.getWorldPosition(tmp);
-    tmp2.copy(tmp).project(camera);
-    right.setFromMatrixColumn(camera.matrixWorld, 0);
-    const worldR = 1.66 * g.scale.x * (bw ? bw.scale.x : 1);
-    const edge = tmp.clone().addScaledVector(right, worldR).project(camera);
-    s.screen.x = ((tmp2.x + 1) / 2) * size.width;
-    s.screen.y = ((1 - tmp2.y) / 2) * size.height;
-    s.screen.r = Math.abs(edge.x - tmp2.x) * 0.5 * size.width;
-    s.screen.visible = presence.current.bracelet * (g.visible ? 1 : 0);
-
-    // the inscription: halo / border / off, blended exactly like the pose
-    const fv = (m: string) => (m === "frame" ? 1 : 0);
-    const sv = (m: string) => (m === "off" ? 0 : 1);
-    const frame = THREE.MathUtils.lerp(fv(A.ring), fv(B.ring), e);
-    const halo = 1 - frame;
-    const show = THREE.MathUtils.lerp(sv(A.ring), sv(B.ring), e) * (frame + halo * s.screen.visible);
-    s.ring.frame = damp(s.ring.frame, frame, rate, dt);
-    s.ring.show = damp(s.ring.show, show, rate, dt);
   });
 
   return (
@@ -426,6 +400,8 @@ function Piece() {
         <group ref={(el) => { wraps.current.bracelet = el; }}>
           <group ref={tilt}>
             <Bracelet guruRef={guru} />
+            {/* Sanskrit verses on sandalwood: one ring of words round the bracelet, in its own plane */}
+            <Inscriptions presence={braceletPresence} />
           </group>
           <group ref={tassel}>
             <Tassel />

@@ -10,14 +10,12 @@ export type Pose = {
   my?: number;
 };
 export type Product = "bracelet" | "ring" | "earrings" | "box" | "none";
-/** What the Sanskrit inscription does in a section: a halo round the bracelet, a border round the screen, or nothing. */
-export type RingMode = "halo" | "frame" | "off";
 
 /**
  * One stop on the scroll path. The piece rests in its pose while the scroll position is
  * between `from` and `to`, and travels to the next stop in the gap between stops.
  */
-export type Anchor = { from: number; to: number; pose: Pose; product: Product; ring: RingMode; id: string };
+export type Anchor = { from: number; to: number; pose: Pose; product: Product; id: string };
 
 export const sceneState = {
   /** 0 = red sanders wood, 1 = classic sandalwood (what the scene eases towards) */
@@ -36,10 +34,6 @@ export const sceneState = {
   reducedMotion: false,
   /** where the piece is in the world, written by the scene each frame; the camera frames it */
   focus: { x: 2.1, y: -4, z: 0 },
-  /** the bracelet on screen (CSS px), written by the scene for the inscription ring */
-  screen: { x: 0, y: 0, r: 0, visible: 0 },
-  /** 0 = halo, 1 = border, and how visible the inscription is (0..1); eased by the scene */
-  ring: { frame: 0, show: 0 },
 };
 
 type WoodOptions = { origin?: { x: number; y: number }; source?: "user" | "auto" | "scroll" };

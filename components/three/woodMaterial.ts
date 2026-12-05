@@ -60,15 +60,15 @@ vec4 sandalwood(vec3 q){
   vec3 rMid   = vec3(0.12, 0.016, 0.01);
   vec3 rLight = vec3(0.24, 0.04, 0.02);
   // Classic Sandalwood: pale honey to golden tan, very even
-  vec3 cDark  = vec3(0.058, 0.021, 0.004);
-  vec3 cMid   = vec3(0.15, 0.058, 0.011);
-  vec3 cLight = vec3(0.27, 0.115, 0.021);
+  vec3 cDark  = vec3(0.05, 0.018, 0.004);
+  vec3 cMid   = vec3(0.17, 0.07, 0.014);
+  vec3 cLight = vec3(0.32, 0.15, 0.032);
 
-  float figure = mix(band * 0.85 + rings * 0.3, band * 0.45 + rings * 0.25, uMix);
+  float figure = mix(band * 0.85 + rings * 0.3, band * 0.7 + rings * 0.45, uMix);
   vec3 red = mix(mix(rDark, rMid, drift), rLight, figure * 0.65);
-  vec3 cls = mix(mix(cDark, cMid, 0.5 + drift * 0.5), cLight, figure * 0.5);
+  vec3 cls = mix(mix(cDark, cMid, 0.35 + drift * 0.65), cLight, figure * 0.7);
   vec3 col = mix(red, cls, uMix);
-  col *= 0.72 + fib * 0.4 + fineFib * 0.12;
+  col *= 0.62 + fib * 0.55 + fineFib * 0.16;
   col *= 1.0 - pore * mix(0.35, 0.2, uMix);
   float h = fib * 0.5 + fineFib * 0.2 - pore * 0.4;
   return vec4(col, h);
@@ -99,11 +99,11 @@ export function createWoodMaterial(opts: { offset?: THREE.Vector3; scale?: numbe
   };
   const m = new THREE.MeshPhysicalMaterial({
     color: 0xffffff,
-    roughness: 0.38,
+    roughness: 0.44,
     metalness: 0,
-    clearcoat: 0.7, // hand-rubbed oil finish
-    clearcoatRoughness: 0.18,
-    sheen: 0.18,
+    clearcoat: 0.55, // hand-rubbed oil finish
+    clearcoatRoughness: 0.1,
+    sheen: 0.08,
     sheenRoughness: 0.6,
     sheenColor: new THREE.Color(0.6, 0.35, 0.25),
     envMapIntensity: 0.65,

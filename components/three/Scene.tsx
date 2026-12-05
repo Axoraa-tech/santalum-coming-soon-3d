@@ -132,7 +132,7 @@ function Tassel() {
   const gold = useMemo(() => createGoldMaterial(), []);
   const silk = useMemo(() => createSilkMaterial(), []);
   const silkRed = useMemo(() => new THREE.Color("#4a0f0c"), []);
-  const silkClassic = useMemo(() => new THREE.Color("#8a5a1c"), []);
+  const silkClassic = useMemo(() => new THREE.Color("#4e2c0f"), []);
   useFrame(() => silk.color.lerpColors(silkRed, silkClassic, sceneState.mix));
   return (
     <group position={[0, -0.03, 0]}>
@@ -267,8 +267,7 @@ function Piece() {
   const wraps = useRef<Record<string, THREE.Group | null>>({});
   const presence = useRef<Record<string, number>>({ bracelet: 1, ring: 0, earrings: 0, box: 0 });
   const boxPresence = useRef(0);
-  const roundPresence = useCallback(() => Math.max(presence.current.bracelet, presence.current.ring), []);
-  const anyPresence = useCallback(() => Math.max(...Object.values(presence.current)), []);
+  const braceletPresence = useCallback(() => presence.current.bracelet, []);
 
   useFrame((state, dt) => {
     const s = sceneState;
@@ -354,12 +353,11 @@ function Piece() {
 
   return (
     <group ref={root} position={[3, -1, 0]} scale={0.7}>
-      <Backdrop presence={anyPresence} />
-      {/* Sanskrit verses on sandalwood: a turning halo for the round pieces (bracelet, band) only */}
-      <Inscriptions presence={roundPresence} />
       <group ref={(el) => { wraps.current.bracelet = el; }}>
         <group ref={tilt}>
           <Bracelet guruRef={guru} />
+          {/* Sanskrit verses on sandalwood: one ring of words orbiting the bracelet, in its own plane */}
+          <Inscriptions presence={braceletPresence} />
         </group>
         <group ref={tassel}>
           <Tassel />
@@ -419,19 +417,19 @@ type Shot = { yaw: number; pitch: number; dist: number; fov: number; roll: numbe
  * lens. Each section opens with a move (push in, pull back, arc, rise, crane) that settles.
  */
 const SHOTS: Record<string, Shot> = {
-  hero: { yaw: 0.18, pitch: 0.04, dist: 7.0, fov: 32, roll: -0.01, move: "push" }, // establishing, slow push in
-  intro: { yaw: -0.42, pitch: 0.08, dist: 5.7, fov: 30, roll: 0.015, move: "arcL" }, // close detail from the left
-  faiths: { yaw: 0.22, pitch: -0.22, dist: 6.5, fov: 32, roll: 0.02, move: "rise" }, // reverent low angle
-  manifesto: { yaw: 0.45, pitch: 0.06, dist: 6.8, fov: 32, roll: -0.015, move: "arcR" }, // lateral track
-  principles: { yaw: -0.28, pitch: 0.12, dist: 5.7, fov: 29, roll: 0.01, move: "push" }, // macro on the band
-  collections: { yaw: 0.1, pitch: 0.05, dist: 6.0, fov: 30, roll: 0, move: "arcL", orbit: 0.5 }, // slow orbit
-  philosophy: { yaw: 0, pitch: 0.02, dist: 8.0, fov: 33, roll: 0, move: "pull" }, // pull back, reveal
-  making: { yaw: 0.15, pitch: 0.48, dist: 7.4, fov: 32, roll: 0, move: "crane" }, // overhead crane
-  packaging: { yaw: -0.18, pitch: 0.3, dist: 6.3, fov: 30, roll: 0.01, move: "push" }, // push into the open box
-  provenance: { yaw: 0.34, pitch: 0.14, dist: 5.9, fov: 30, roll: -0.02, move: "arcR" }, // inspect
-  heritage: { yaw: 0, pitch: 0, dist: 8.2, fov: 32, roll: 0, move: "pull" }, // wide, logo moment
-  founder: { yaw: -0.22, pitch: 0.04, dist: 5.4, fov: 28, roll: 0.012, move: "push" }, // portrait close
-  circle: { yaw: 0.24, pitch: 0.06, dist: 7.9, fov: 32, roll: 0, move: "pull", orbit: 0.25 }, // final pull back
+  hero: { yaw: 0.1, pitch: 0.03, dist: 7.2, fov: 32, roll: -0.006, move: "push" }, // establishing, slow push in
+  intro: { yaw: -0.22, pitch: 0.06, dist: 6.6, fov: 31, roll: 0.008, move: "arcL" }, // close detail from the left
+  faiths: { yaw: 0.14, pitch: -0.12, dist: 7.0, fov: 32, roll: 0.01, move: "rise" }, // reverent low angle
+  manifesto: { yaw: 0.24, pitch: 0.05, dist: 7.1, fov: 32, roll: -0.008, move: "arcR" }, // lateral track
+  principles: { yaw: -0.18, pitch: 0.08, dist: 6.6, fov: 31, roll: 0.006, move: "push" }, // macro on the band
+  collections: { yaw: 0.06, pitch: 0.04, dist: 6.8, fov: 31, roll: 0, move: "arcL", orbit: 0.22 }, // slow orbit
+  philosophy: { yaw: 0, pitch: 0.02, dist: 7.6, fov: 32, roll: 0, move: "pull" }, // pull back, reveal
+  making: { yaw: 0.08, pitch: 0.3, dist: 7.4, fov: 32, roll: 0, move: "crane" }, // overhead crane
+  packaging: { yaw: -0.12, pitch: 0.18, dist: 7.0, fov: 32, roll: 0.006, move: "push" }, // push into the open box
+  provenance: { yaw: 0.2, pitch: 0.1, dist: 6.9, fov: 31, roll: -0.01, move: "arcR" }, // inspect
+  heritage: { yaw: 0, pitch: 0, dist: 7.8, fov: 32, roll: 0, move: "pull" }, // wide, logo moment
+  founder: { yaw: -0.14, pitch: 0.04, dist: 6.6, fov: 31, roll: 0.006, move: "push" }, // portrait close
+  circle: { yaw: 0.12, pitch: 0.04, dist: 7.6, fov: 32, roll: 0, move: "pull", orbit: 0.12 }, // final pull back
 };
 
 /**
@@ -452,36 +450,36 @@ function CameraDirector() {
     const shot = SHOTS[s.shot] ?? SHOTS.hero;
     const age = performance.now() / 1000 - s.shotAt;
     // the opening move of a shot: strong at first, settling over ~2.4 s
-    const e = still ? 0 : 1 - THREE.MathUtils.smoothstep(age, 0, 2.4);
+    const e = still ? 0 : 1 - THREE.MathUtils.smoothstep(age, 0, 3.4);
     const amp = compact ? 0.6 : 1;
 
     let yaw = shot.yaw * amp;
     let pitch = shot.pitch;
     let dist = shot.dist + (compact ? 0.6 : 0);
     let roll = shot.roll;
-    if (shot.move === "push") dist += 1.9 * e;
-    if (shot.move === "pull") dist -= 1.3 * e;
-    if (shot.move === "arcL") yaw -= 0.6 * e * amp;
-    if (shot.move === "arcR") yaw += 0.6 * e * amp;
-    if (shot.move === "rise") pitch -= 0.3 * e;
-    if (shot.move === "crane") pitch -= 0.45 * e;
+    if (shot.move === "push") dist += 0.9 * e;
+    if (shot.move === "pull") dist -= 0.6 * e;
+    if (shot.move === "arcL") yaw -= 0.26 * e * amp;
+    if (shot.move === "arcR") yaw += 0.26 * e * amp;
+    if (shot.move === "rise") pitch -= 0.14 * e;
+    if (shot.move === "crane") pitch -= 0.22 * e;
     if (!still) {
       if (shot.orbit) yaw += Math.sin(t * 0.22) * shot.orbit * amp;
       // handheld float on a gimbal: tiny, slow, never shaky
-      yaw += Math.sin(t * 0.31) * 0.018 + s.pointer.x * 0.07;
-      pitch += Math.sin(t * 0.23) * 0.014 + s.pointer.y * 0.045;
+      yaw += Math.sin(t * 0.31) * 0.012 + s.pointer.x * 0.04;
+      pitch += Math.sin(t * 0.23) * 0.01 + s.pointer.y * 0.025;
       roll += Math.sin(t * 0.19) * 0.005;
       // a fast scroll eases the lens back a touch, like an operator keeping up
-      dist += Math.min(Math.abs(s.velocity), 3) * 0.08;
+      dist += Math.min(Math.abs(s.velocity), 3) * 0.05;
     }
 
     const c = cur.current;
-    if (!c.ready) Object.assign(c, { yaw, pitch, dist: dist + (still ? 0 : 2.4), fov: shot.fov, roll, ready: true });
-    c.yaw = damp(c.yaw, yaw, 1.9, dt);
-    c.pitch = damp(c.pitch, pitch, 1.9, dt);
-    c.dist = damp(c.dist, dist, 1.5, dt);
-    c.fov = damp(c.fov, shot.fov, 1.5, dt);
-    c.roll = damp(c.roll, roll, 1.6, dt);
+    if (!c.ready) Object.assign(c, { yaw, pitch, dist: dist + (still ? 0 : 1.2), fov: shot.fov, roll, ready: true });
+    c.yaw = damp(c.yaw, yaw, 1.2, dt);
+    c.pitch = damp(c.pitch, pitch, 1.2, dt);
+    c.dist = damp(c.dist, dist, 1.1, dt);
+    c.fov = damp(c.fov, shot.fov, 1.1, dt);
+    c.roll = damp(c.roll, roll, 1.2, dt);
 
     const f = s.focus;
     const cp = Math.cos(c.pitch);
@@ -499,36 +497,6 @@ function CameraDirector() {
     cam.updateProjectionMatrix();
   });
   return null;
-}
-
-/** A soft sepia pool of shadow behind the piece, so it stands out from the beige page. */
-function Backdrop({ presence }: { presence: () => number }) {
-  const mesh = useRef<THREE.Mesh>(null);
-  const tex = useMemo(() => {
-    const c = document.createElement("canvas");
-    c.width = c.height = 256;
-    const g = c.getContext("2d")!;
-    const r = g.createRadialGradient(128, 128, 0, 128, 128, 128);
-    r.addColorStop(0, "rgba(92, 52, 30, 0.55)");
-    r.addColorStop(0.45, "rgba(92, 52, 30, 0.22)");
-    r.addColorStop(1, "rgba(92, 52, 30, 0)");
-    g.fillStyle = r;
-    g.fillRect(0, 0, 256, 256);
-    const t = new THREE.CanvasTexture(c);
-    t.colorSpace = THREE.SRGBColorSpace;
-    return t;
-  }, []);
-  useFrame(() => {
-    const m = mesh.current;
-    if (!m) return;
-    (m.material as THREE.MeshBasicMaterial).opacity = 0.32 * presence();
-  });
-  return (
-    <mesh ref={mesh} position={[0, -0.1, -1.4]} renderOrder={-2}>
-      <planeGeometry args={[7.5, 7.5]} />
-      <meshBasicMaterial map={tex} transparent opacity={0} depthWrite={false} toneMapped={false} />
-    </mesh>
-  );
 }
 
 export default function Scene({ onReady }: { onReady?: () => void }) {

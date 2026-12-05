@@ -25,13 +25,13 @@ const LINES = {
   white: "श्वेतचन्दनम्", // white (classic) sandalwood
 };
 
+// One ring of words just outside the beads (the bracelet's radius is ~1.64 in its own units).
 const RINGS = [
-  { r: 2.2, band: 0.3, speed: 0.035, text: [LINES.cool, LINES.company] },
-  { r: 2.72, band: 0.26, speed: -0.024, text: [LINES.rubbed, LINES.essence, LINES.malaya, LINES.white, LINES.red] },
+  { r: 2.3, band: 0.36, speed: -0.06, text: [LINES.cool, LINES.essence, LINES.company, LINES.white, LINES.rubbed, LINES.malaya] },
 ];
 
-const INK = "rgba(92, 52, 30, 1)";
-const OPACITY = 0.34;
+const INK = "rgba(84, 46, 24, 1)";
+const OPACITY = 0.55;
 const FONT = '"Tiro Devanagari Sanskrit", "Noto Serif Devanagari", serif';
 
 /** A flat ring facing the viewer (XY plane); the texture runs around it, letters upright outward. */
@@ -60,31 +60,51 @@ function ringGeometry(r: number, band: number, segments = 256) {
 }
 
 async function ringTexture(r: number, band: number, parts: string[]) {
-  const W = 4096;
+  const W = 8192;
   const H = Math.max(48, Math.round(W / ((Math.PI * 2 * r) / band)));
-  const font = `400 ${Math.round(H * 0.62)}px ${FONT}`;
-  try {
-    await document.fonts.load(font, "चन्दनम्");
-  } catch {
-    /* fall back to whatever the system has */
-  }
+  let px = Math.round(H * 0.6);
   const c = document.createElement("canvas");
   c.width = W;
   c.height = H;
   const ctx = c.getContext("2d")!;
-  ctx.font = font;
+  const setFont = async () => {
+    const font = `400 ${px}px ${FONT}`;
+    try {
+      await document.fonts.load(font, "चन्दनम्");
+    } catch {
+      /* fall back to whatever the system has */
+    }
+    ctx.font = font;
+  };
+  await setFont();
+  // The verses fill the whole circle once, evenly spaced, with a ॥ between each line.
+  const minGap = px * 1.6;
+  let widths = parts.map((t) => ctx.measureText(t).width);
+  let total = widths.reduce((x, y) => x + y, 0);
+  if (total + minGap * parts.length > W) {
+    px = Math.floor(px * (W / (total + minGap * parts.length)) * 0.98);
+    await setFont();
+    widths = parts.map((t) => ctx.measureText(t).width);
+    total = widths.reduce((x, y) => x + y, 0);
+  }
+  const gap = (W - total) / parts.length;
   ctx.fillStyle = INK;
   ctx.textBaseline = "middle";
-  const sep = "   ॥   ";
-  const line = parts.join(sep) + sep;
-  const lw = ctx.measureText(line).width;
-  // Repeat the verse until the circle is full, spacing the copies evenly.
-  const copies = Math.max(1, Math.floor(W / lw));
-  const step = W / copies;
-  for (let k = 0; k < copies; k++) ctx.fillText(line, k * step + (step - lw) / 2, H * 0.55);
+  ctx.textAlign = "left";
+  let x = gap / 2;
+  parts.forEach((t, i) => {
+    ctx.fillText(t, x, H * 0.55);
+    x += widths[i];
+    ctx.textAlign = "center";
+    ctx.fillText("॥", x + gap / 2, H * 0.55);
+    ctx.textAlign = "left";
+    x += gap;
+  });
   const tex = new THREE.CanvasTexture(c);
   tex.colorSpace = THREE.SRGBColorSpace;
-  tex.anisotropy = 8;
+  tex.anisotropy = 16;
+  tex.generateMipmaps = true;
+  tex.minFilter = THREE.LinearMipmapLinearFilter;
   tex.wrapS = THREE.RepeatWrapping;
   return tex;
 }
@@ -125,10 +145,10 @@ export function Inscriptions({ presence }: { presence: () => number }) {
     g.visible = v > 0.01;
     if (!g.visible) return;
     const ease = 1 - Math.pow(1 - v, 3);
-    g.scale.setScalar(0.55 + 0.45 * ease);
+    g.scale.setScalar(0.8 + 0.2 * ease);
     const fade = Math.min(1, state.clock.elapsedTime / 3);
     g.children.forEach((m, i) => {
-      const spinUp = (1 - ease) * 2.2 * Math.sign(rings[i].speed);
+      const spinUp = (1 - ease) * 1.6 * Math.sign(rings[i].speed);
       if (!sceneState.reducedMotion) m.rotation.z += delta * (rings[i].speed + spinUp);
       ((m as THREE.Mesh).material as THREE.MeshBasicMaterial).opacity = OPACITY * fade * ease;
     });
@@ -136,7 +156,7 @@ export function Inscriptions({ presence }: { presence: () => number }) {
 
   if (!rings) return null;
   return (
-    <group ref={group} position-z={-0.6}>
+    <group ref={group}>
       {rings.map((r, i) => (
         <mesh key={i} geometry={r.geo} renderOrder={-1}>
           <meshBasicMaterial map={r.tex} transparent opacity={0} depthWrite={false} side={THREE.DoubleSide} toneMapped={false} />

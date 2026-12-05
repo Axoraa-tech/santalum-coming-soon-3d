@@ -208,6 +208,53 @@ export default function Experience({ children }: { children: React.ReactNode }) 
       );
     }
 
+    // the 3D piece blurs and fades to a light ghost while it sits behind text, and comes back
+    // sharp when it is clear of it
+    const stage = document.querySelector<HTMLElement>(".stage");
+    const TEXT =
+      ".hero__line, .hero__foot, .col > *, .compare__head > *, .wood.is-active, .heritage__inner > *, .circle__card, .footer";
+    let blocks: HTMLElement[] = [];
+    const collect = () => {
+      blocks = [...document.querySelectorAll<HTMLElement>(TEXT)];
+    };
+    collect();
+    let hide = 0;
+    let lastFilter = "";
+    let softRaf = 0;
+    let lastT = performance.now();
+    const soften = (now: number) => {
+      softRaf = requestAnimationFrame(soften);
+      const dt = Math.min(0.05, (now - lastT) / 1000);
+      lastT = now;
+      const { x, y, r, on } = sceneState.screen;
+      let target = 0;
+      if (on > 0.05 && r > 4) {
+        const margin = Math.max(18, r * 0.12);
+        for (const el of blocks) {
+          const b = el.getBoundingClientRect();
+          if (b.bottom < 0 || b.top > innerHeight || !b.width || !b.height) continue;
+          if (el.classList.contains("wood") && getComputedStyle(el).opacity === "0") continue;
+          // how far the piece reaches into the block (negative: still that far away)
+          const dx = Math.max(b.left - x, 0, x - b.right);
+          const dy = Math.max(b.top - y, 0, y - b.bottom);
+          const reach = r - Math.hypot(dx, dy);
+          const t = Math.min(1, Math.max(0, (reach + margin) / (margin + r * 0.3)));
+          target = Math.max(target, t * t * (3 - 2 * t));
+          if (target >= 1) break;
+        }
+      }
+      hide += (target - hide) * (1 - Math.exp(-dt * 7));
+      if (!stage) return;
+      const blur = Math.round(hide * (innerWidth < 760 ? 10 : 14) * 2) / 2;
+      const filter = blur >= 0.5 ? `blur(${blur}px)` : "none";
+      if (filter !== lastFilter) {
+        stage.style.filter = filter;
+        lastFilter = filter;
+      }
+      stage.style.opacity = String(1 - hide * 0.84);
+    };
+    softRaf = requestAnimationFrame(soften);
+
     const ctx = gsap.context(() => {
       // hero entrance: the line, then the word letter by letter, then the bowl rises
       const tl = gsap.timeline({ delay: 0.1 });
@@ -281,6 +328,7 @@ export default function Experience({ children }: { children: React.ReactNode }) 
 
     ScrollTrigger.config({ ignoreMobileResize: true });
     ScrollTrigger.addEventListener("refresh", measureAnchors);
+    ScrollTrigger.addEventListener("refresh", collect);
     ScrollTrigger.refresh();
     measureAnchors();
     const onOrient = () => setTimeout(() => ScrollTrigger.refresh(), 350);
@@ -300,6 +348,8 @@ export default function Experience({ children }: { children: React.ReactNode }) 
       window.removeEventListener("scroll", onNativeScroll);
       window.removeEventListener("load", onLoad);
       ScrollTrigger.removeEventListener("refresh", measureAnchors);
+      ScrollTrigger.removeEventListener("refresh", collect);
+      cancelAnimationFrame(softRaf);
       cancelAnimationFrame(raf);
       lenis?.destroy();
       ScrollTrigger.getAll().forEach((s) => s.kill());

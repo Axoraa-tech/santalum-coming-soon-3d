@@ -247,6 +247,8 @@ const smoother = (t: number) => t * t * t * (t * (t * 6 - 15) + 10);
 const clamp01 = (t: number) => Math.min(1, Math.max(0, t));
 const band = (t: number, a: number, b: number) => smoother(clamp01((t - a) / (b - a)));
 const keys: Exclude<Product, "none">[] = ["bracelet", "ring", "earrings", "box"];
+/** roughly how far each piece reaches from its centre, in the piece's own units */
+const RADIUS: Record<Exclude<Product, "none">, number> = { bracelet: 1.95, ring: 1.45, earrings: 1.55, box: 1.6 };
 
 /**
  * The piece on show. Everything is driven by the scroll position, not by time: between two
@@ -261,7 +263,7 @@ function Piece() {
   const tassel = useRef<THREE.Group>(null);
   const guru = useRef<THREE.Mesh>(null);
   const swing = useRef({ x: 0, z: 0, vx: 0, vz: 0, prev: new THREE.Vector3(), init: false });
-  const { size } = useThree();
+  const { size, camera } = useThree();
   // Layout is measured from the base camera, so the piece keeps its place beside the text.
   const viewport = useMemo(() => {
     const h = 2 * Math.tan(THREE.MathUtils.degToRad(BASE_FOV / 2)) * BASE_Z;
@@ -270,6 +272,9 @@ function Piece() {
   // same rule as the CSS "compact" layout: phones, and tablets held in portrait
   const mobile = size.width < 760 || (size.width <= 1100 && size.height > size.width);
   const tmp = useMemo(() => new THREE.Vector3(), []);
+  const ndc = useMemo(() => new THREE.Vector3(), []);
+  const edge = useMemo(() => new THREE.Vector3(), []);
+  const right = useMemo(() => new THREE.Vector3(), []);
 
   const wraps = useRef<Record<string, THREE.Group | null>>({});
   const presence = useRef<Record<string, number>>({ bracelet: 1, ring: 0, earrings: 0, box: 0 });
@@ -392,6 +397,23 @@ function Piece() {
       const idle = still ? 0 : Math.sin(time * 1.1) * 0.025;
       tassel.current.rotation.set(sw.x, 0, sw.z + idle);
     }
+
+    // where the piece is on screen, so the page can soften it while it sits behind text
+    let wsum = 0;
+    let rsum = 0;
+    for (const k of keys) {
+      wsum += presence.current[k];
+      rsum += presence.current[k] * RADIUS[k];
+    }
+    camera.updateMatrixWorld();
+    g.getWorldPosition(tmp);
+    ndc.copy(tmp).project(camera);
+    right.setFromMatrixColumn(camera.matrixWorld, 0);
+    edge.copy(tmp).addScaledVector(right, (wsum > 0 ? rsum / wsum : 1.6) * g.scale.x).project(camera);
+    s.screen.x = ((ndc.x + 1) / 2) * size.width;
+    s.screen.y = ((1 - ndc.y) / 2) * size.height;
+    s.screen.r = Math.abs(edge.x - ndc.x) * 0.5 * size.width;
+    s.screen.on = g.visible ? Math.min(1, wsum) : 0;
   });
 
   return (

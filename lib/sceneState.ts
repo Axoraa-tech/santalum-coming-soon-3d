@@ -34,6 +34,8 @@ export const sceneState = {
   reducedMotion: false,
   /** where the piece is in the world, written by the scene each frame; the camera frames it */
   focus: { x: 2.1, y: -4, z: 0 },
+  /** the piece on screen (CSS px): centre, radius, and whether one is showing; used to soften it behind text */
+  screen: { x: 0, y: 0, r: 0, on: 0 },
 };
 
 type WoodOptions = { origin?: { x: number; y: number }; source?: "user" | "auto" | "scroll" };

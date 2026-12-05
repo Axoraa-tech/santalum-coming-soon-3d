@@ -35,6 +35,8 @@ New sections from the brand building document: **Why we exist / Mission / Core p
 
 Each section picks its piece with `data-product` (and position with `data-pose`) in `app/page.tsx`. All pieces share the same wood material, so the Red ↔ Classic switch applies to every one.
 
+**Theme and inscriptions:** the page is a light beige theme (ink text on warm beige, ivory panels, deep gold). Behind the 3D piece, two faint rings of Devanagari turn slowly in opposite directions: classical Sanskrit lines on sandalwood (no deities), set in Tiro Devanagari Sanskrit (`components/three/Inscriptions.tsx`).
+
 Also: the hero carries **"From the Land of Toys, Channapatna"**, and a **Sacred across faiths** section explains why sandalwood is precious in Hindu, Muslim, Christian, Buddhist and Jain traditions. Classic Sandalwood leads throughout; red sandalwood is called **Red Sanders Wood**.
 
 All copy lives in [`lib/content.ts`](lib/content.ts).

@@ -7,6 +7,7 @@ import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment
 import { sceneState } from "@/lib/sceneState";
 import { createGoldMaterial, createSilkMaterial, createWoodMaterial, woodMaterials, type WoodMaterial } from "./woodMaterial";
 import { Earrings, KeepsakeBox, Ring } from "./Products";
+import { Inscriptions } from "./Inscriptions";
 import type { Product } from "@/lib/sceneState";
 
 const damp = THREE.MathUtils.damp;
@@ -198,7 +199,7 @@ function Motes({ count }: { count: number }) {
     const m = new THREE.ShaderMaterial({
       transparent: true,
       depthWrite: false,
-      blending: THREE.AdditiveBlending,
+      blending: THREE.NormalBlending,
       toneMapped: false,
       uniforms: { uTime: { value: 0 }, uMix: { value: 0 }, uPixel: { value: 1 } },
       vertexShader: /* glsl */ `
@@ -219,9 +220,10 @@ function Motes({ count }: { count: number }) {
         uniform float uMix; varying float vA; varying float vSeed;
         void main(){
           float a = smoothstep(0.5, 0.0, length(gl_PointCoord - 0.5));
-          vec3 red = mix(vec3(0.8, 0.35, 0.22), vec3(0.95, 0.7, 0.5), vSeed);
-          vec3 cls = mix(vec3(1.0, 0.9, 0.72), vec3(0.9, 0.75, 0.5), vSeed);
-          gl_FragColor = vec4(mix(red, cls, uMix), a * vA * 0.35);
+          // sepia dust that reads on the beige page
+          vec3 red = mix(vec3(0.45, 0.16, 0.09), vec3(0.6, 0.3, 0.18), vSeed);
+          vec3 cls = mix(vec3(0.55, 0.38, 0.18), vec3(0.42, 0.28, 0.14), vSeed);
+          gl_FragColor = vec4(mix(red, cls, uMix), a * vA * 0.45);
         }`,
     });
     return { geometry: g, material: m };
@@ -335,6 +337,8 @@ function Piece() {
 
   return (
     <group ref={root} position={[3, -1, 0]} scale={0.7}>
+      {/* Sanskrit verses on sandalwood, turning as a halo behind whichever piece is on show */}
+      <Inscriptions />
       <group ref={(el) => { wraps.current.bracelet = el; }}>
         <group ref={tilt}>
           <Bracelet guruRef={guru} />

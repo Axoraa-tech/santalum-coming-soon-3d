@@ -13,9 +13,9 @@ export type Product = "bracelet" | "necklace" | "ring" | "earrings" | "box" | "n
 
 export const sceneState = {
   /** 0 = red sandalwood, 1 = white sandalwood (what the scene eases towards) */
-  targetMix: 0,
+  targetMix: 1,
   /** eased value, written by the scene each frame */
-  mix: 0,
+  mix: 1,
   /** where the object should sit for the current section */
   pose: { x: 2.1, y: 0, scale: 1, tilt: 0.35 } as Pose,
   /** which piece of jewellery is on show for the current section */

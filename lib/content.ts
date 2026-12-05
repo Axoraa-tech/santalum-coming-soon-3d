@@ -15,9 +15,9 @@ export const brand = {
 export const site = {
   name: "Santalum Aroma",
   descriptor: "Sandalwood Jewellery · Objects · Gifting · India",
-  title: "Santalum Aroma — Red & Classic Sandalwood Jewellery from India",
+  title: "Santalum Aroma — Classic & Red Sandalwood Jewellery from India",
   description:
-    "Santalum Aroma is an Indian house of sandalwood jewellery, established 1985. Fine jewellery, beads and objects hand-finished from red sandalwood (Pterocarpus santalinus) and classic sandalwood (Santalum album). Opening soon.",
+    "Santalum Aroma is an Indian house of sandalwood jewellery, established 1985. Fine jewellery, beads and objects hand-finished from classic sandalwood (Santalum album) and red sandalwood (Pterocarpus santalinus). Opening soon.",
   // ISO date such as "2027-02-14T10:00:00+05:30". Leave empty to hide the countdown.
   launchDate: process.env.NEXT_PUBLIC_LAUNCH_DATE ?? "",
   contact: {
@@ -32,7 +32,7 @@ export const site = {
 export const hero = {
   eyebrow: "The Wood Jeweller · Estd. 1985",
   headline: ["Jewellery Time", "Cannot Repeat."],
-  sub: "Contemporary jewellery and objects shaped from the deep red heartwood of Pterocarpus santalinus. All pieces individually numbered and registered.",
+  sub: "Contemporary jewellery and objects shaped from classic sandalwood, Santalum album, and the deep red heartwood of Pterocarpus santalinus. All pieces individually numbered and registered.",
   status: "Santalum Aroma opens soon",
   cta: "Join the Circle",
   secondary: "Meet the Material",
@@ -60,21 +60,8 @@ export type Wood = {
 export const woods: { heading: string; intro: string; items: [Wood, Wood]; note: string } = {
   heading: "Two Woods. One Name.",
   intro:
-    "They share a word, not a family. Red and classic sandalwood are botanically unrelated, and each brings something different to the piece you wear.",
+    "They share a word, not a family. Classic and red sandalwood are botanically unrelated, and each brings something different to the piece you wear.",
   items: [
-    {
-      key: "red",
-      label: "Red Sandalwood",
-      botanical: "Pterocarpus santalinus",
-      family: "Fabaceae · the legume family",
-      line: "Valued for its dense heartwood and characteristic deep red colour.",
-      facts: [
-        { k: "Origin", v: "Endemic to India, closely associated with the Eastern Ghats of Andhra Pradesh." },
-        { k: "Character", v: "Dense heartwood in deep red and warm brown, with a distinctive grain." },
-        { k: "Tradition", v: "From carving and instruments to colour and luxury objects." },
-        { k: "Status", v: "Regulated internationally under CITES Appendix II." },
-      ],
-    },
     {
       key: "white",
       label: "Classic Sandalwood",
@@ -88,6 +75,19 @@ export const woods: { heading: string; intro: string; items: [Wood, Wood]; note:
         { k: "Status", v: "Slow-growing and assessed as Vulnerable; harvest and trade are closely controlled." },
       ],
     },
+    {
+      key: "red",
+      label: "Red Sandalwood",
+      botanical: "Pterocarpus santalinus",
+      family: "Fabaceae · the legume family",
+      line: "Valued for its dense heartwood and characteristic deep red colour.",
+      facts: [
+        { k: "Origin", v: "Endemic to India, closely associated with the Eastern Ghats of Andhra Pradesh." },
+        { k: "Character", v: "Dense heartwood in deep red and warm brown, with a distinctive grain." },
+        { k: "Tradition", v: "From carving and instruments to colour and luxury objects." },
+        { k: "Status", v: "Regulated internationally under CITES Appendix II." },
+      ],
+    }
   ],
   note: "Scroll to move between the two.",
 };

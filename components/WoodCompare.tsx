@@ -14,7 +14,7 @@ import Split from "./Split";
 export default function WoodCompare() {
   const wrap = useRef<HTMLDivElement>(null);
   const bar = useRef<HTMLSpanElement>(null);
-  const [active, setActive] = useState<"red" | "white">("red");
+  const [active, setActive] = useState<"red" | "white">("white");
 
   useEffect(() => onWoodChange((m) => setActive(m > 0.5 ? "white" : "red")), []);
 
@@ -25,12 +25,13 @@ export default function WoodCompare() {
       start: "top top",
       end: "bottom bottom",
       onUpdate: (self) => {
+        // starts on Classic, moves to Red as you scroll
         const m = gsap.utils.clamp(0, 1, (self.progress - 0.35) / 0.3);
-        setWood(m);
+        setWood(1 - m);
         if (bar.current) bar.current.style.transform = `scaleX(${self.progress})`;
       },
-      onLeave: () => setWood(0),
-      onLeaveBack: () => setWood(0),
+      onLeave: () => setWood(1),
+      onLeaveBack: () => setWood(1),
     });
     return () => st.kill();
   }, []);
@@ -68,11 +69,11 @@ export default function WoodCompare() {
         </div>
 
         <div className="compare__progress" aria-hidden>
-          <span className="compare__end">Red</span>
+          <span className="compare__end">Classic</span>
           <span className="compare__rail">
             <span ref={bar} />
           </span>
-          <span className="compare__end">Classic</span>
+          <span className="compare__end">Red</span>
         </div>
       </div>
     </section>

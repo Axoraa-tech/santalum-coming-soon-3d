@@ -2150,3 +2150,29 @@ body {
     padding-bottom: 12px;
   }
 }
+
+/* =========================================================
+   Classic Sandalwood first (client meeting): Classic on the left, Red on the right
+   ========================================================= */
+.toggle__thumb--white { transform: none; }
+.toggle__thumb--red { transform: translateX(100%); }
+.wood--white { grid-column: 1; transform: translateX(-10px); }
+.wood--red { grid-column: 3; transform: translateX(10px); }
+.wood.is-active { transform: none; }
+.compare__rail span {
+  background: linear-gradient(90deg, var(--white-wood), var(--red-wood));
+}
+@media (max-width: 960px) {
+  .wood--white { grid-column: 1; }
+  .wood--red { grid-column: 2; }
+}
+@media (max-height: 560px) and (orientation: landscape) {
+  .wood--white { grid-column: 1; }
+  .wood--red { grid-column: 2; }
+}
+@media (max-width: 760px), (max-width: 1100px) and (orientation: portrait) {
+  .wood,
+  .wood--red,
+  .wood--white { grid-column: 1; grid-row: 1; transform: translateY(16px); }
+  .wood.is-active { transform: none; }
+}

@@ -1,15 +1,20 @@
 "use client";
 
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
-import { useEffect, useMemo, useRef } from "react";
+import { useCallback, useEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import { sceneState } from "@/lib/sceneState";
 import { createGoldMaterial, createSilkMaterial, createWoodMaterial, woodMaterials, type WoodMaterial } from "./woodMaterial";
 import { Earrings, KeepsakeBox, Ring } from "./Products";
+import { Inscriptions } from "./Inscriptions";
 import type { Product } from "@/lib/sceneState";
 
 const damp = THREE.MathUtils.damp;
+
+/** Base camera: the layout is designed for this lens and distance. */
+const BASE_Z = 7.2;
+const BASE_FOV = 32;
 
 /** Soft studio lighting: a neutral room environment for reflections, plus warm key and rim lights. */
 function Studio() {
@@ -18,7 +23,7 @@ function Studio() {
     const pmrem = new THREE.PMREMGenerator(gl);
     const env = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
     scene.environment = env;
-    scene.environmentIntensity = 0.7;
+    scene.environmentIntensity = 0.5;
     return () => {
       env.dispose();
       pmrem.dispose();
@@ -26,8 +31,10 @@ function Studio() {
   }, [gl, scene]);
   return (
     <>
-      <directionalLight position={[4, 5, 6]} intensity={2.2} color="#ffe2bf" />
+      <directionalLight position={[4, 5, 6]} intensity={2.9} color="#ffe2bf" />
       <directionalLight position={[-6, 2, -4]} intensity={1.6} color="#ffd1a8" />
+      {/* warm rim from behind: carves the piece out of the beige page */}
+      <directionalLight position={[-2, 4, -7]} intensity={2.6} color="#ffcf9a" />
       <directionalLight position={[0, -4, 3]} intensity={0.25} color="#a0b4ff" />
     </>
   );
@@ -125,7 +132,7 @@ function Tassel() {
   const gold = useMemo(() => createGoldMaterial(), []);
   const silk = useMemo(() => createSilkMaterial(), []);
   const silkRed = useMemo(() => new THREE.Color("#4a0f0c"), []);
-  const silkClassic = useMemo(() => new THREE.Color("#8a5a1c"), []);
+  const silkClassic = useMemo(() => new THREE.Color("#4e2c0f"), []);
   useFrame(() => silk.color.lerpColors(silkRed, silkClassic, sceneState.mix));
   return (
     <group position={[0, -0.03, 0]}>
@@ -198,7 +205,7 @@ function Motes({ count }: { count: number }) {
     const m = new THREE.ShaderMaterial({
       transparent: true,
       depthWrite: false,
-      blending: THREE.AdditiveBlending,
+      blending: THREE.NormalBlending,
       toneMapped: false,
       uniforms: { uTime: { value: 0 }, uMix: { value: 0 }, uPixel: { value: 1 } },
       vertexShader: /* glsl */ `
@@ -219,9 +226,10 @@ function Motes({ count }: { count: number }) {
         uniform float uMix; varying float vA; varying float vSeed;
         void main(){
           float a = smoothstep(0.5, 0.0, length(gl_PointCoord - 0.5));
-          vec3 red = mix(vec3(0.8, 0.35, 0.22), vec3(0.95, 0.7, 0.5), vSeed);
-          vec3 cls = mix(vec3(1.0, 0.9, 0.72), vec3(0.9, 0.75, 0.5), vSeed);
-          gl_FragColor = vec4(mix(red, cls, uMix), a * vA * 0.35);
+          // sepia dust that reads on the beige page
+          vec3 red = mix(vec3(0.45, 0.16, 0.09), vec3(0.6, 0.3, 0.18), vSeed);
+          vec3 cls = mix(vec3(0.55, 0.38, 0.18), vec3(0.42, 0.28, 0.14), vSeed);
+          gl_FragColor = vec4(mix(red, cls, uMix), a * vA * 0.45);
         }`,
     });
     return { geometry: g, material: m };
@@ -242,7 +250,13 @@ function Piece() {
   const tassel = useRef<THREE.Group>(null);
   const guru = useRef<THREE.Mesh>(null);
   const swing = useRef({ x: 0, z: 0, vx: 0, vz: 0, prev: new THREE.Vector3(), init: false });
-  const { viewport, size } = useThree();
+  const { size } = useThree();
+  // Layout is measured from the base camera, not the moving one, so the piece keeps its place
+  // beside the text however the camera moves.
+  const viewport = useMemo(() => {
+    const h = 2 * Math.tan(THREE.MathUtils.degToRad(BASE_FOV / 2)) * BASE_Z;
+    return { width: h * (size.width / size.height), height: h };
+  }, [size.width, size.height]);
   // same rule as the CSS "compact" layout: phones, and tablets held in portrait
   const mobile = size.width < 760 || (size.width <= 1100 && size.height > size.width);
   const intro = useRef(0);
@@ -253,6 +267,7 @@ function Piece() {
   const wraps = useRef<Record<string, THREE.Group | null>>({});
   const presence = useRef<Record<string, number>>({ bracelet: 1, ring: 0, earrings: 0, box: 0 });
   const boxPresence = useRef(0);
+  const braceletPresence = useCallback(() => presence.current.bracelet, []);
 
   useFrame((state, dt) => {
     const s = sceneState;
@@ -294,6 +309,9 @@ function Piece() {
     const sc = (mobile ? compactScale : 0.66 * fit) * s.pose.scale * hideHere * (0.7 + intro.current * 0.3);
     g.position.x = damp(g.position.x, tx, 2.2, dt);
     g.position.y = damp(g.position.y, ty + (1 - intro.current) * -0.8, 2.2, dt);
+    s.focus.x = g.position.x;
+    s.focus.y = g.position.y;
+    s.focus.z = g.position.z;
     g.scale.setScalar(damp(g.scale.x, sc, 2.2, dt));
     g.visible = g.scale.x > 0.01;
 
@@ -338,6 +356,8 @@ function Piece() {
       <group ref={(el) => { wraps.current.bracelet = el; }}>
         <group ref={tilt}>
           <Bracelet guruRef={guru} />
+          {/* Sanskrit verses on sandalwood: one ring of words orbiting the bracelet, in its own plane */}
+          <Inscriptions presence={braceletPresence} />
         </group>
         <group ref={tassel}>
           <Tassel />
@@ -388,12 +408,93 @@ function AdaptiveQuality({ max }: { max: number }) {
   return null;
 }
 
-function Rig() {
-  const { camera } = useThree();
-  useFrame((_, dt) => {
-    camera.position.x = damp(camera.position.x, sceneState.pointer.x * 0.2, 2, dt);
-    camera.position.y = damp(camera.position.y, sceneState.pointer.y * 0.15, 2, dt);
-    camera.lookAt(0, 0, 0);
+type Move = "push" | "pull" | "arcL" | "arcR" | "rise" | "crane" | "none";
+type Shot = { yaw: number; pitch: number; dist: number; fov: number; roll: number; move: Move; orbit?: number };
+
+/**
+ * The shot list, section by section, as a cinematographer would plan it. Angles are around
+ * the piece (yaw: + from the right; pitch: + from above), dist is the dolly distance, fov the
+ * lens. Each section opens with a move (push in, pull back, arc, rise, crane) that settles.
+ */
+const SHOTS: Record<string, Shot> = {
+  hero: { yaw: 0.1, pitch: 0.03, dist: 7.2, fov: 32, roll: -0.006, move: "push" }, // establishing, slow push in
+  intro: { yaw: -0.22, pitch: 0.06, dist: 6.6, fov: 31, roll: 0.008, move: "arcL" }, // close detail from the left
+  faiths: { yaw: 0.14, pitch: -0.12, dist: 7.0, fov: 32, roll: 0.01, move: "rise" }, // reverent low angle
+  manifesto: { yaw: 0.24, pitch: 0.05, dist: 7.1, fov: 32, roll: -0.008, move: "arcR" }, // lateral track
+  principles: { yaw: -0.18, pitch: 0.08, dist: 6.6, fov: 31, roll: 0.006, move: "push" }, // macro on the band
+  collections: { yaw: 0.06, pitch: 0.04, dist: 6.8, fov: 31, roll: 0, move: "arcL", orbit: 0.22 }, // slow orbit
+  philosophy: { yaw: 0, pitch: 0.02, dist: 7.6, fov: 32, roll: 0, move: "pull" }, // pull back, reveal
+  making: { yaw: 0.08, pitch: 0.3, dist: 7.4, fov: 32, roll: 0, move: "crane" }, // overhead crane
+  packaging: { yaw: -0.12, pitch: 0.18, dist: 7.0, fov: 32, roll: 0.006, move: "push" }, // push into the open box
+  provenance: { yaw: 0.2, pitch: 0.1, dist: 6.9, fov: 31, roll: -0.01, move: "arcR" }, // inspect
+  heritage: { yaw: 0, pitch: 0, dist: 7.8, fov: 32, roll: 0, move: "pull" }, // wide, logo moment
+  founder: { yaw: -0.14, pitch: 0.04, dist: 6.6, fov: 31, roll: 0.006, move: "push" }, // portrait close
+  circle: { yaw: 0.12, pitch: 0.04, dist: 7.6, fov: 32, roll: 0, move: "pull", orbit: 0.12 }, // final pull back
+};
+
+/**
+ * A stabilised camera (like a gimbal): it orbits and dollies around the piece for each
+ * section's shot, eases into every move, floats very slightly, and uses lens shift so the
+ * piece stays exactly where the layout puts it beside the text.
+ */
+function CameraDirector() {
+  const { camera, size } = useThree();
+  const cur = useRef({ yaw: 0.18, pitch: 0.04, dist: 9.4, fov: 32, roll: 0, ready: false });
+  useFrame((state, delta) => {
+    const s = sceneState;
+    const cam = camera as THREE.PerspectiveCamera;
+    const dt = Math.min(delta, 0.05);
+    const t = state.clock.elapsedTime;
+    const still = s.reducedMotion;
+    const compact = size.width < 760 || (size.width <= 1100 && size.height > size.width);
+    const shot = SHOTS[s.shot] ?? SHOTS.hero;
+    const age = performance.now() / 1000 - s.shotAt;
+    // the opening move of a shot: strong at first, settling over ~2.4 s
+    const e = still ? 0 : 1 - THREE.MathUtils.smoothstep(age, 0, 3.4);
+    const amp = compact ? 0.6 : 1;
+
+    let yaw = shot.yaw * amp;
+    let pitch = shot.pitch;
+    let dist = shot.dist + (compact ? 0.6 : 0);
+    let roll = shot.roll;
+    if (shot.move === "push") dist += 0.9 * e;
+    if (shot.move === "pull") dist -= 0.6 * e;
+    if (shot.move === "arcL") yaw -= 0.26 * e * amp;
+    if (shot.move === "arcR") yaw += 0.26 * e * amp;
+    if (shot.move === "rise") pitch -= 0.14 * e;
+    if (shot.move === "crane") pitch -= 0.22 * e;
+    if (!still) {
+      if (shot.orbit) yaw += Math.sin(t * 0.22) * shot.orbit * amp;
+      // handheld float on a gimbal: tiny, slow, never shaky
+      yaw += Math.sin(t * 0.31) * 0.012 + s.pointer.x * 0.04;
+      pitch += Math.sin(t * 0.23) * 0.01 + s.pointer.y * 0.025;
+      roll += Math.sin(t * 0.19) * 0.005;
+      // a fast scroll eases the lens back a touch, like an operator keeping up
+      dist += Math.min(Math.abs(s.velocity), 3) * 0.05;
+    }
+
+    const c = cur.current;
+    if (!c.ready) Object.assign(c, { yaw, pitch, dist: dist + (still ? 0 : 1.2), fov: shot.fov, roll, ready: true });
+    c.yaw = damp(c.yaw, yaw, 1.2, dt);
+    c.pitch = damp(c.pitch, pitch, 1.2, dt);
+    c.dist = damp(c.dist, dist, 1.1, dt);
+    c.fov = damp(c.fov, shot.fov, 1.1, dt);
+    c.roll = damp(c.roll, roll, 1.2, dt);
+
+    const f = s.focus;
+    const cp = Math.cos(c.pitch);
+    cam.position.set(f.x + Math.sin(c.yaw) * cp * c.dist, f.y + Math.sin(c.pitch) * c.dist, f.z + Math.cos(c.yaw) * cp * c.dist);
+    cam.lookAt(f.x, f.y, f.z);
+    cam.rotateZ(c.roll);
+    cam.fov = c.fov;
+
+    // Lens shift: put the piece where the base camera shows it, its place in the layout.
+    const tanH = Math.tan(THREE.MathUtils.degToRad(BASE_FOV / 2));
+    const aspect = size.width / size.height;
+    const nx = f.x / (tanH * aspect * BASE_Z);
+    const ny = f.y / (tanH * BASE_Z);
+    cam.setViewOffset(size.width, size.height, (-nx * size.width) / 2, (ny * size.height) / 2, size.width, size.height);
+    cam.updateProjectionMatrix();
   });
   return null;
 }
@@ -417,14 +518,14 @@ export default function Scene({ onReady }: { onReady?: () => void }) {
       gl={{ antialias: true, alpha: true, powerPreference: "high-performance" }}
       onCreated={({ gl }) => {
         gl.toneMapping = THREE.ACESFilmicToneMapping;
-        gl.toneMappingExposure = 1.05;
+        gl.toneMappingExposure = 1.0;
         gl.outputColorSpace = THREE.SRGBColorSpace;
         onReady?.();
       }}
     >
       <AdaptiveQuality max={maxDpr} />
       <Studio />
-      <Rig />
+      <CameraDirector />
       <Piece />
       <Motes count={mobile ? 180 : 420} />
     </Canvas>

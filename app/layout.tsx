@@ -6,6 +6,7 @@ import "@fontsource/cormorant-garamond/400.css";
 import "@fontsource/cormorant-garamond/300-italic.css";
 import "@fontsource/cormorant-garamond/400-italic.css";
 import "@fontsource-variable/source-sans-3";
+import "@fontsource/tiro-devanagari-sanskrit/400.css";
 import "./globals.css";
 import { site } from "@/lib/content";
 
@@ -36,7 +37,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#1C1410",
+  themeColor: "#EFE7DA",
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",

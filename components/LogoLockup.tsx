@@ -14,13 +14,13 @@ export default function LogoLockup({ playing = true, className = "", id }: { pla
       <svg className="lockup__emblem" viewBox={EMBLEM_VIEWBOX} aria-hidden>
         <defs>
           <linearGradient id={gid} x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stopColor="#F3D9A0" />
-            <stop offset="0.45" stopColor="#D4A85E" />
-            <stop offset="1" stopColor="#9C6F33" />
+            <stop offset="0" stopColor="#9A6A36" />
+            <stop offset="0.45" stopColor="#7D5427" />
+            <stop offset="1" stopColor="#5F3D1C" />
           </linearGradient>
           <linearGradient id={`${gid}-shine`} x1="0" y1="0" x2="1" y2="0.3">
             <stop offset="0" stopColor="#fff" stopOpacity="0" />
-            <stop offset="0.5" stopColor="#FFF6DD" stopOpacity="0.85" />
+            <stop offset="0.5" stopColor="#FFF6DD" stopOpacity="0.4" />
             <stop offset="1" stopColor="#fff" stopOpacity="0" />
           </linearGradient>
           <clipPath id={`${gid}-clip`}>

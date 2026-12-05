@@ -9,7 +9,7 @@ export type Pose = {
   /** optional vertical position on phones/portrait tablets, as a fraction of screen height from centre (+ is up) */
   my?: number;
 };
-export type Product = "bracelet" | "ring" | "earrings" | "box" | "none";
+export type Product = string; // a key of `slots` in lib/gallery.ts, or "none"
 
 export const sceneState = {
   /** 0 = red sanders wood, 1 = classic sandalwood (what the scene eases towards) */
@@ -19,7 +19,7 @@ export const sceneState = {
   /** where the object should sit for the current section */
   pose: { x: 2.1, y: 0, scale: 1, tilt: 0.35 } as Pose,
   /** which piece of jewellery is on show for the current section */
-  product: "bracelet" as Product,
+  product: "hero" as Product,
   /** overall page scroll progress 0..1 */
   progress: 0,
   /** scroll velocity, used for a subtle spin boost */

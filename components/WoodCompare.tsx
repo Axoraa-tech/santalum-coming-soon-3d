@@ -48,7 +48,7 @@ export default function WoodCompare() {
       id="material"
       className="compare"
       ref={wrap}
-      data-pose="0,-0.1,0.6,0.5,0.14"
+      data-pose="0,-0.1,0.54,0.5,0.16"
       data-product="bracelet"
      
       data-shot="material"

@@ -229,7 +229,6 @@ export default function Experience({ children }: { children: React.ReactNode }) 
       const { x, y, r, on } = sceneState.screen;
       let target = 0;
       if (on > 0.05 && r > 4) {
-        const margin = Math.max(18, r * 0.12);
         for (const el of blocks) {
           const b = el.getBoundingClientRect();
           if (b.bottom < 0 || b.top > innerHeight || !b.width || !b.height) continue;
@@ -238,7 +237,8 @@ export default function Experience({ children }: { children: React.ReactNode }) 
           const dx = Math.max(b.left - x, 0, x - b.right);
           const dy = Math.max(b.top - y, 0, y - b.bottom);
           const reach = r - Math.hypot(dx, dy);
-          const t = Math.min(1, Math.max(0, (reach + margin) / (margin + r * 0.3)));
+          // a light touch (the tassel tip) stays sharp; a real overlap goes all the way to a ghost
+          const t = Math.min(1, Math.max(0, (reach - r * 0.06) / (r * 0.2)));
           target = Math.max(target, t * t * (3 - 2 * t));
           if (target >= 1) break;
         }

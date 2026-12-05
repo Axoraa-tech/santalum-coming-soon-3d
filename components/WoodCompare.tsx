@@ -9,7 +9,7 @@ import Split from "./Split";
 
 /**
  * A tall section with a sticky panel. Scrolling through it moves the 3D heartwood
- * from classic sandalwood to red sanders heartwood; the copy follows.
+ * from classic sandalwood to red sanders wood; the copy follows.
  */
 export default function WoodCompare() {
   const wrap = useRef<HTMLDivElement>(null);

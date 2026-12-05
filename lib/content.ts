@@ -4,6 +4,9 @@
 // Lines NOT from those documents (please have the client confirm):
 //   - hero eyebrow "The Wood Jeweller · Estd. 1985" and the "Coming Soon" heading
 //   - woods.intro and the Classic Sandalwood facts (general botanical facts)
+//   - Classic Sandalwood now leads (client meeting): intro first line, "Why We Began", collections and
+//     provenance mention classic sandalwood first; the founder quote says "sandalwood" (client doc said
+//     "red sandalwood") — please confirm the quote wording with the founder.
 
 export const brand = {
   name: "Santalum Aroma",
@@ -14,10 +17,10 @@ export const brand = {
 
 export const site = {
   name: "Santalum Aroma",
-  descriptor: "Sandalwood Jewellery · Objects · Gifting · India",
-  title: "Santalum Aroma — Classic Sandalwood & Red Sanders Heartwood Jewellery from India",
+  descriptor: "Sandalwood Jewellery · Objects · Gifting · From the Land of Toys, Channapatna",
+  title: "Santalum Aroma — Classic Sandalwood & Red Sanders Wood Jewellery from India",
   description:
-    "Santalum Aroma is an Indian house of sandalwood jewellery, established 1985. Fine jewellery, beads and objects hand-finished from classic sandalwood (Santalum album) and red sanders heartwood (Pterocarpus santalinus). Opening soon.",
+    "Santalum Aroma is an Indian house of sandalwood jewellery, established 1985. Fine jewellery, beads and objects hand-finished from classic sandalwood (Santalum album) and red sanders wood (Pterocarpus santalinus). Opening soon.",
   // ISO date such as "2027-02-14T10:00:00+05:30". Leave empty to hide the countdown.
   launchDate: process.env.NEXT_PUBLIC_LAUNCH_DATE ?? "",
   contact: {
@@ -30,9 +33,10 @@ export const site = {
 };
 
 export const hero = {
+  origin: "From the Land of Toys, Channapatna",
   eyebrow: "The Wood Jeweller · Estd. 1985",
   headline: ["Jewellery Time", "Cannot Repeat."],
-  sub: "Contemporary jewellery and objects shaped from classic sandalwood, Santalum album, and the deep red heartwood of Pterocarpus santalinus. All pieces individually numbered and registered.",
+  sub: "Contemporary jewellery and objects shaped from classic sandalwood, Santalum album, and red sanders wood, Pterocarpus santalinus. All pieces individually numbered and registered.",
   status: "Santalum Aroma opens soon",
   cta: "Join the Circle",
   secondary: "Meet the Material",
@@ -42,8 +46,8 @@ export const intro = {
   kicker: "Four thousand years found its way to you.",
   heading: "From the Heartwood.",
   body: [
-    "Red sanders heartwood has a presence of its own. Dense. Deeply coloured. Distinctive in grain.",
-    "We work with this remarkable Indian wood to create contemporary objects for everyday rituals, thoughtful gifting and personal collections.",
+    "Classic sandalwood has a presence of its own. Golden. Fragrant. Slow to form. Beside it, red sanders wood: dense, deeply coloured, distinctive in grain.",
+    "We work with these remarkable Indian woods to create contemporary objects for everyday rituals, thoughtful gifting and personal collections.",
   ],
   coda: ["Made in small, considered steps.", "Presented without excess."],
 };
@@ -60,7 +64,7 @@ export type Wood = {
 export const woods: { heading: string; intro: string; items: [Wood, Wood]; note: string } = {
   heading: "Two Woods. One Name.",
   intro:
-    "They share a word, not a family. Classic sandalwood and red sanders heartwood are botanically unrelated, and each brings something different to the piece you wear.",
+    "They share a word, not a family. Classic sandalwood and red sanders wood are botanically unrelated, and each brings something different to the piece you wear.",
   items: [
     {
       key: "white",
@@ -77,7 +81,7 @@ export const woods: { heading: string; intro: string; items: [Wood, Wood]; note:
     },
     {
       key: "red",
-      label: "Red Sanders Heartwood",
+      label: "Red Sanders Wood",
       botanical: "Pterocarpus santalinus",
       family: "Fabaceae · the legume family",
       line: "Valued for its dense heartwood and characteristic deep red colour.",
@@ -123,8 +127,8 @@ export const collections = {
   items: [
     { title: "Jewellery", body: "Contemporary pieces developed around the natural character of the wood." },
     { title: "Beads & Malas", body: "Quiet objects for personal ritual." },
-    { title: "Everyday Objects", body: "Keychains, coasters, desk objects and small pieces made from red sanders heartwood." },
-    { title: "Powder & Material", body: "Carefully prepared red sanders heartwood products, with clear information about their origin and intended use." },
+    { title: "Everyday Objects", body: "Keychains, coasters, desk objects and small pieces made from classic sandalwood and red sanders wood." },
+    { title: "Powder & Material", body: "Carefully prepared classic sandalwood and red sanders wood products, with clear information about their origin and intended use." },
     { title: "Gifting", body: "Considered objects for personal and corporate occasions." },
   ],
 };
@@ -141,7 +145,7 @@ export const provenance = {
   records: ["Material", "Source", "Batch", "Processing", "Certification"],
   science: ["If there is evidence, we show it.", "If there isn't, we don't invent it."],
   responsibility:
-    "Red sanders heartwood is not an ordinary commodity. That responsibility shapes how we think about sourcing, documentation, processing and trade.",
+    "Classic sandalwood and red sanders wood are not ordinary commodities. That responsibility shapes how we think about sourcing, documentation, processing and trade.",
 };
 
 export const circle = {
@@ -153,19 +157,50 @@ export const circle = {
 };
 
 export const founder = {
-  quote: "We don't want to make red sanders heartwood fashionable. We want to make people understand why it matters.",
+  quote: "We don't want to make sandalwood fashionable. We want to make people understand why it matters.",
   name: "Sarfaraz",
   role: "Founder, Santalum Aroma",
 };
 
 export const heritage = {
-  eyebrow: "Since 1985",
+  eyebrow: "Since 1985 · Channapatna, the Land of Toys",
   heading: "Why We Began.",
   body: [
     "We began with a simple observation. A remarkable Indian material deserved better than being treated merely as a commodity.",
-    "Santalum Aroma is our attempt to bring red sanders heartwood into contemporary life through thoughtful design, honest documentation and objects made to be lived with.",
+    "Santalum Aroma is our attempt to bring classic sandalwood and red sanders wood into contemporary life through thoughtful design, honest documentation and objects made to be lived with.",
   ],
   coda: ["Not to imitate the past.", "To carry it forward."],
+};
+
+// Why sandalwood is precious across faiths (written for this page; please have the client review).
+export const faiths = {
+  eyebrow: "Sacred across faiths",
+  heading: "One Fragrance. Many Prayers.",
+  intro:
+    "Few materials are welcomed in so many places of prayer. For centuries, sandalwood has been part of how people worship, remember and celebrate. Its beads are counted in japa, tasbih and the rosary alike.",
+  items: [
+    {
+      faith: "Hindu",
+      title: "Chandan",
+      body: "Sandalwood paste is offered to the deities in puja and abhishekam, worn as a tilak on the forehead, and its beads are counted in japa. Its cool fragrance is held to calm the mind for prayer.",
+    },
+    {
+      faith: "Muslim",
+      title: "Attar & the Sandal",
+      body: "Fragrance holds an honoured place in Islamic tradition, and alcohol-free sandalwood attar is worn for prayer. At dargahs across India, the sandal ceremony of the Urs anoints the shrine with sandalwood paste, and tasbih beads are turned in remembrance.",
+    },
+    {
+      faith: "Christian",
+      title: "Rosary & Incense",
+      body: "Sandalwood rosaries and crosses are carried in prayer, and its fragrance rises with incense in worship. Some scholars identify the precious almug wood of Solomon's temple with red sanders wood.",
+    },
+    {
+      faith: "Buddhist & Jain",
+      title: "Offering & Meditation",
+      body: "Sandalwood incense and malas accompany meditation, and in Jain worship sandalwood paste is offered in the chandan puja, an emblem of calm and purity.",
+    },
+  ],
+  coda: ["Many paths.", "One precious wood."],
 };
 
 // From the client's "Santulam Sandalwood Brand Building" document ("maison" → "house").

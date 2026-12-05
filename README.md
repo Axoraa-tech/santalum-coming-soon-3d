@@ -28,13 +28,14 @@ New sections from the brand building document: **Why we exist / Mission / Core p
 
 | Section | Piece |
 | --- | --- |
-| Hero, intro, Two Woods, making, sign-up | Bead bracelet with guru bead and silk tassel |
-| Vision & mission, design philosophy | Sandalwood drop pendant on a gold chain |
+| Hero, intro, Two Woods, vision & mission, design philosophy, making, sign-up | Bead bracelet with guru bead and silk tassel |
 | Principles, founder | Sandalwood band with gold inlay and liner |
 | Collections | Pair of drop earrings |
 | Packaging, provenance | Keepsake box (lid opens to show velvet lining and beads) |
 
 Each section picks its piece with `data-product` (and position with `data-pose`) in `app/page.tsx`. All pieces share the same wood material, so the Red ↔ Classic switch applies to every one.
+
+Also: the hero carries **"From the Land of Toys, Channapatna"**, and a **Sacred across faiths** section explains why sandalwood is precious in Hindu, Muslim, Christian, Buddhist and Jain traditions. Classic Sandalwood leads throughout; red sandalwood is called **Red Sanders Wood**.
 
 All copy lives in [`lib/content.ts`](lib/content.ts).
 

@@ -9,10 +9,10 @@ export type Pose = {
   /** optional vertical position on phones/portrait tablets, as a fraction of screen height from centre (+ is up) */
   my?: number;
 };
-export type Product = "bracelet" | "necklace" | "ring" | "earrings" | "box" | "none";
+export type Product = "bracelet" | "ring" | "earrings" | "box" | "none";
 
 export const sceneState = {
-  /** 0 = red sanders heartwood, 1 = classic sandalwood (what the scene eases towards) */
+  /** 0 = red sanders wood, 1 = classic sandalwood (what the scene eases towards) */
   targetMix: 1,
   /** eased value, written by the scene each frame */
   mix: 1,

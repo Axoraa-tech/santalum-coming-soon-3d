@@ -15,6 +15,7 @@ import {
   heritage,
   brandWords,
   manifesto,
+  faiths,
   philosophy,
   packaging,
   hero,
@@ -64,6 +65,10 @@ export default function Home() {
         {/* HERO */}
         <section className="hero" data-pose="2.1,0,1,0.35" data-product="bracelet" aria-labelledby="hero-h">
           <div className="hero__inner" data-hero>
+            <p className="origin-line">
+              <span className="origin-line__rule" aria-hidden />
+              {hero.origin}
+            </p>
             <p className="eyebrow">{hero.eyebrow}</p>
             <p className="soon" aria-label="Coming soon">
               <span className="soon__word">Coming</span> <span className="soon__word">Soon</span>
@@ -123,8 +128,37 @@ export default function Home() {
         {/* RED vs WHITE */}
         <WoodCompare />
 
+        {/* SACRED ACROSS FAITHS */}
+        <section className="section faiths" data-pose="2.2,0,0.8,0.3" data-product="bracelet" aria-labelledby="faiths-h">
+          <div className="col col--left col--wide">
+            <p className="eyebrow" data-reveal>
+              {faiths.eyebrow}
+            </p>
+            <h2 id="faiths-h" className="display" data-split>
+              <Split text={faiths.heading} />
+            </h2>
+            <p className="body body--lead" data-reveal>
+              {faiths.intro}
+            </p>
+            <ul className="faith-grid">
+              {faiths.items.map((f, i) => (
+                <li key={f.faith} className="faith" data-reveal data-delay={i * 0.07}>
+                  <span className="faith__name">{f.faith}</span>
+                  <span className="faith__title">{f.title}</span>
+                  <span className="faith__body">{f.body}</span>
+                </li>
+              ))}
+            </ul>
+            <p className="coda" data-reveal>
+              {faiths.coda.map((l) => (
+                <span key={l}>{l}</span>
+              ))}
+            </p>
+          </div>
+        </section>
+
         {/* VISION · MISSION · CORE PRINCIPLES (brand building document) */}
-        <section className="section manifesto" data-pose="-2.15,0,0.95,0.3" data-product="necklace" aria-labelledby="vision-h">
+        <section className="section manifesto" data-pose="-2.2,0,0.78,0.3" data-product="bracelet" aria-labelledby="vision-h">
           <div className="col col--right col--wide">
             <p className="eyebrow" data-reveal>
               {manifesto.visionLabel}
@@ -222,7 +256,7 @@ export default function Home() {
         </section>
 
         {/* DESIGN PHILOSOPHY + PRODUCT ARCHITECTURE */}
-        <section className="section philosophy" data-pose="2.15,0,0.95,0.3" data-product="necklace" aria-labelledby="philo-h">
+        <section className="section philosophy" data-pose="2.2,0,0.78,0.3" data-product="bracelet" aria-labelledby="philo-h">
           <div className="col col--left col--wide">
             <p className="eyebrow" data-reveal>
               {philosophy.label}

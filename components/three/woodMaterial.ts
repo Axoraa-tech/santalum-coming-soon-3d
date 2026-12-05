@@ -3,7 +3,7 @@ import * as THREE from "three";
 // Physically based sandalwood. Built on MeshPhysicalMaterial (real lighting, studio
 // reflections, an oiled clear-coat) with a solid procedural grain injected into the shader:
 // the pattern comes from object-space position, so turned beads show continuous grain with
-// no UV seams. uMix blends Red Sanders heartwood (0) → Classic Sandalwood (1).
+// no UV seams. uMix blends Red Sanders wood (0) → Classic Sandalwood (1).
 
 const NOISE = /* glsl */ `
 vec3 mod289(vec3 x){return x-floor(x*(1.0/289.0))*289.0;}
@@ -55,7 +55,7 @@ vec4 sandalwood(vec3 q){
   float pore = smoothstep(0.78, 0.95, snoise(vec3(p.x * 30.0, p.y * 2.5, p.z * 30.0)));
   float drift = snoise(p * 0.18 + 7.0) * 0.5 + 0.5;
 
-  // Red Sanders heartwood: deep oxblood to near-black maroon, lighter ribbon stripes
+  // Red Sanders wood: deep oxblood to near-black maroon, lighter ribbon stripes
   vec3 rDark  = vec3(0.045, 0.006, 0.005);
   vec3 rMid   = vec3(0.12, 0.016, 0.01);
   vec3 rLight = vec3(0.24, 0.04, 0.02);

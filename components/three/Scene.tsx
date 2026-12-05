@@ -6,7 +6,7 @@ import * as THREE from "three";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import { sceneState } from "@/lib/sceneState";
 import { createGoldMaterial, createSilkMaterial, createWoodMaterial, woodMaterials, type WoodMaterial } from "./woodMaterial";
-import { Earrings, KeepsakeBox, Necklace, Ring } from "./Products";
+import { Earrings, KeepsakeBox, Ring } from "./Products";
 import type { Product } from "@/lib/sceneState";
 
 const damp = THREE.MathUtils.damp;
@@ -249,9 +249,9 @@ function Piece() {
   const tmp = useMemo(() => new THREE.Vector3(), []);
 
   // one wrapper per product; `presence` eases 0 → 1 as a product becomes the one on show
-  const keys: Exclude<Product, "none">[] = ["bracelet", "necklace", "ring", "earrings", "box"];
+  const keys: Exclude<Product, "none">[] = ["bracelet", "ring", "earrings", "box"];
   const wraps = useRef<Record<string, THREE.Group | null>>({});
-  const presence = useRef<Record<string, number>>({ bracelet: 1, necklace: 0, ring: 0, earrings: 0, box: 0 });
+  const presence = useRef<Record<string, number>>({ bracelet: 1, ring: 0, earrings: 0, box: 0 });
   const boxPresence = useRef(0);
 
   useFrame((state, dt) => {
@@ -301,7 +301,8 @@ function Piece() {
     const still = s.reducedMotion;
     // the bracelet floats at an angle, turned toward the light
     t.rotation.x = damp(t.rotation.x, -1.0 + s.pose.tilt * 0.5 + s.pointer.y * 0.12 + (still ? 0 : Math.sin(time * 0.35) * 0.05), 2.5, dt);
-    t.rotation.y = damp(t.rotation.y, 0.4 + s.pointer.x * 0.18 + s.progress * 1.0, 2.5, dt);
+    // turns gently with the scroll but always stays facing the viewer
+    t.rotation.y = damp(t.rotation.y, 0.4 + s.pointer.x * 0.18 + Math.sin(s.progress * Math.PI * 4) * 0.35, 2.5, dt);
     t.rotation.z = damp(t.rotation.z, -0.2 + (still ? 0 : Math.sin(time * 0.27) * 0.04), 2.5, dt);
 
     // the tassel is pinned to the guru bead and hangs under gravity like a pendulum
@@ -341,9 +342,6 @@ function Piece() {
         <group ref={tassel}>
           <Tassel />
         </group>
-      </group>
-      <group ref={(el) => { wraps.current.necklace = el; }} visible={false}>
-        <Necklace />
       </group>
       <group ref={(el) => { wraps.current.ring = el; }} visible={false}>
         <Ring />

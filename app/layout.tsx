@@ -3,6 +3,8 @@ import "@fontsource/gloock/400.css";
 import "@fontsource-variable/jost/wght.css";
 import "@fontsource-variable/jost/wght-italic.css";
 import "@fontsource/tiro-devanagari-sanskrit/400.css";
+import "@fontsource/eb-garamond/400-italic.css";
+import "@fontsource/eb-garamond/500-italic.css";
 import "./globals.css";
 import { site } from "@/lib/content";
 

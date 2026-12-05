@@ -1,7 +1,7 @@
 // All visible copy lives here so the client can edit wording without touching layout code.
 // Sources: the client's website content drafts, brand vocabulary and brand building documents.
 // Lines written for this page (please have the client confirm):
-//   - intro facts row, the "Written into prayer" section, collections heading
+//   - intro facts row, the "Sandalwood in scripture" section, collections and material copy
 //   - the founder quote says "sandalwood" (client doc said "red sandalwood")
 
 export const brand = {
@@ -55,7 +55,7 @@ export const intro = {
   facts: [
     { figure: "1985", label: "Founded in Channapatna, the Land of Toys" },
     { figure: "2", label: "Woods, botanically unrelated, one name" },
-    { figure: "Every", label: "Piece individually numbered and registered" },
+    { figure: "№ 001", label: "Every piece numbered and registered" },
   ],
 };
 
@@ -89,7 +89,7 @@ export const woods: { heading: string; intro: string; items: [Wood, Wood] } = {
       label: "Red Sanders Wood",
       botanical: "Pterocarpus santalinus",
       family: "Fabaceae, the legume family",
-      line: "Valued for its dense heartwood and deep red colour, not for scent.",
+      line: "Prized for its density and deep red colour. It has little scent of its own.",
       facts: [
         { k: "Origin", v: "Endemic to India, in the Eastern Ghats of Andhra Pradesh." },
         { k: "Character", v: "Dense heartwood in deep red and warm brown, with a distinctive grain." },
@@ -103,7 +103,7 @@ export const woods: { heading: string; intro: string; items: [Wood, Wood] } = {
 // keep it that way if the wording changes. (The Bhagavad Gita and the Quran do not name
 // sandalwood, so they are not quoted.)
 export const scriptures = {
-  heading: "Written into prayer.",
+  heading: "Sandalwood in scripture.",
   intro:
     "Few materials are named in so many holy texts and rites. A few of the places sandalwood appears, in the words of each tradition.",
   items: [
@@ -145,16 +145,48 @@ export const scriptures = {
   ],
 };
 
+/** The first pieces: the client's own photographs, shown in arch frames (no captions). */
 export const collections = {
-  heading: "Made to be worn, and kept.",
+  heading: "Carvings, malas and jewellery.",
   intro:
-    "Not everything precious belongs behind glass. Some things belong on your wrist, on your desk, or in the hands of someone you want to remember.",
-  items: [
-    { title: "Jewellery", body: "Contemporary pieces shaped around the natural character of the wood." },
-    { title: "Beads & malas", body: "Quiet objects for personal ritual." },
-    { title: "Everyday objects", body: "Keychains, coasters and desk pieces in both woods." },
-    { title: "Powder & material", body: "Prepared with clear information about origin and intended use." },
-    { title: "Gifting", body: "Considered objects for personal and corporate occasions." },
+    "A first look at pieces from the workshop: carved by hand in classic sandalwood, turned in red sanders, strung bead by bead.",
+  categories: ["Jewellery", "Beads & malas", "Carvings", "Everyday objects", "Powder & material", "Gifting"],
+  pieces: [
+    { key: "orchid", alt: "Hand-carved sandalwood orchid with a butterfly resting on a leaf", w: 897, h: 1200 },
+    { key: "bracelet", alt: "Sandalwood bead bracelet, each bead carved with a meander pattern", w: 1080, h: 720 },
+    { key: "hairpin", alt: "Sandalwood hairpin carved as a plum blossom, with amethyst drops", w: 973, h: 1200 },
+    { key: "landscape", alt: "Carved sandalwood landscape with a pavilion, a pine and scholars, held in two hands", w: 1200, h: 730 },
+    { key: "mala", alt: "Mala of barrel-cut sandalwood beads resting in an open palm", w: 940, h: 950 },
+    { key: "peony", alt: "Close view of a carved sandalwood peony and leaves", w: 832, h: 1200 },
+    { key: "vessel", alt: "Small bottle-shaped vessel turned from red sanders, on the lathe bench", w: 676, h: 1020 },
+  ],
+};
+
+/** The raw material, near the end: each wood as grain, as cut wood and as powder. */
+export const material = {
+  heading: "Heartwood, block and powder.",
+  intro: "Before anything is carved, this is what arrives at the workshop.",
+  woods: [
+    {
+      key: "white" as const,
+      label: "Sandalwood",
+      botanical: "Santalum album",
+      body: "Pale golden heartwood with a fine, even grain. Offcuts are milled into powder for paste and incense.",
+      thumbs: [
+        { src: "/material/logs-white.webp", alt: "Billets of classic sandalwood" },
+        { src: "/material/powder-white.webp", alt: "Classic sandalwood powder" },
+      ],
+    },
+    {
+      key: "red" as const,
+      label: "Red Sanders",
+      botanical: "Pterocarpus santalinus",
+      body: "Dense heartwood in deep red, with an interlocked grain. Turned into vessels and beads; the powder is a traditional dye.",
+      thumbs: [
+        { src: "/material/blocks-red.webp", alt: "Cut blocks of red sanders" },
+        { src: "/material/powder-red.webp", alt: "Red sanders powder" },
+      ],
+    },
   ],
 };
 

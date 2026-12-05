@@ -66,7 +66,10 @@ export default function WoodCompare() {
         <div className="compare__cols">
           {woods.items.map((w) => (
             <article key={w.key} className={`wood wood--${w.key} ${active === w.key ? "is-active" : ""}`}>
-              <p className="wood__label">{w.label}</p>
+              <p className="wood__label">
+                <img className="wood__swatch" src={`/material/swatch-${w.key}.webp`} alt="" width={160} height={160} />
+                {w.label}
+              </p>
               <p className="wood__botanical">
                 <em>{w.botanical}</em> · {w.family}
               </p>

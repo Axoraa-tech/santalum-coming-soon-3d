@@ -15,14 +15,17 @@ Built with Next.js 16, React 19, Three.js / React Three Fiber, GSAP ScrollTrigge
    *Santalum album* (the contents) and *Pterocarpus santalinus* (the bowl)
 3. From the heartwood: introduction with three facts
 4. Two woods, one name: sticky section; scrolling moves the bracelet and the whole page from sandalwood to red sanders
-5. Written into prayer: where sandalwood appears in scripture and rite (a Sanskrit subhashita, 1 Kings 10:11–12,
+5. Sandalwood in scripture: where sandalwood appears in scripture and rite (a Sanskrit subhashita, 1 Kings 10:11–12,
    Dhammapada 54, the Urs sandal ceremony, the Jain ashtaprakari puja)
-6. Made to be worn, and kept: the collections
+6. Carvings, malas and jewellery: a first look at the client's pieces, in their own photographs (`public/pieces/`),
+   in arch-topped frames, with no captions
 7. Material, craft, restraint: principles and the five making steps
-8. Keep the box forever: keepsake box and the provenance record
-9. Since 1985: the logo replays, with the founder's quote
-10. Stay close to the material: "Join the Circle" sign-up form
-11. Footer
+8. Heartwood, block and powder: both woods full height (grain, cut wood, powder; `public/material/`). The panel of
+   the wood on show is wider; tapping a panel switches the page to that wood
+9. Keep the box forever: keepsake box and the provenance record
+10. Since 1985: the logo replays, with the founder's quote
+11. Stay close to the material: "Join the Circle" sign-up form, in an arch-topped card
+12. Footer
 
 ### The two woods (theme)
 
@@ -37,7 +40,6 @@ contents and Red Sanders lights the bowl. The 3D wood material follows the same 
 | Section | Piece |
 | --- | --- |
 | Intro, Two woods, sign-up | Bead bracelet with guru bead and silk tassel |
-| Collections | Pair of drop earrings |
 | Craft | Sandalwood band with gold inlay |
 | Keepsake | Keepsake box (lid opens) |
 
@@ -46,11 +48,25 @@ between sections travels with the scroll along an arc, turning once when it cros
 hand over mid-way (one shrinks away while turning, the next grows in). Each section sets its piece and pose with
 `data-product` and `data-pose`, and how early the piece arrives with `data-enter`.
 
+The earrings model is still in `components/three/Products.tsx` but no longer on the page: the gallery shows the
+client's real pieces instead.
+
+### Type and shape
+
+Gloock for display, Jost for text, EB Garamond italic for scripture, quotes and botanical names, Tiro Devanagari
+Sanskrit for the inscription. Rectangles are sharp; portrait photographs and the sign-up card are arch-topped
+(after the client's carved pendants and the temple arch); pills are kept for controls and buttons.
+
 ### Sanskrit inscription
 
 Classical Sanskrit lines on sandalwood (no deities), in Tiro Devanagari Sanskrit, set as one ring of words in the
 bracelet's own plane, so it tilts and turns with it (`components/three/Inscriptions.tsx`). It is tinted with the
 wood on screen and appears wherever the bracelet does.
+
+### Photographs
+
+`public/pieces/` and `public/material/` are the client's product photographs, cropped and exported to WebP
+(a 640px and a 1200px size). The tag on the mala photograph was removed by inpainting.
 
 ### Hero image
 

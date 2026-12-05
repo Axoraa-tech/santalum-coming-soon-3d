@@ -7,9 +7,10 @@ import Countdown from "@/components/Countdown";
 import CircleForm from "@/components/CircleForm";
 import HeritageLockup from "@/components/HeritageLockup";
 import HeroPhoto from "@/components/HeroPhoto";
+import Gallery from "@/components/Gallery";
+import MaterialBand from "@/components/MaterialBand";
 import {
   circle,
-  collections,
   craft,
   footer,
   founder,
@@ -88,8 +89,8 @@ export default function Home() {
             <h2 id="intro-h" className="h1" data-split>
               <Split text={intro.heading} />
             </h2>
-            {intro.body.map((p) => (
-              <p key={p} className="body" data-reveal>
+            {intro.body.map((p, i) => (
+              <p key={p} className={i === 0 ? "lede" : "body"}>
                 {p}
               </p>
             ))}
@@ -138,25 +139,8 @@ export default function Home() {
           </div>
         </section>
 
-        {/* COLLECTIONS */}
-        <section id="collections" className="section collections" data-pose="-2.2,0.1,0.95,0.9" data-product="earrings" data-shot="collections" aria-labelledby="collections-h">
-          <div className="col col--right">
-            <h2 id="collections-h" className="h1" data-split>
-              <Split text={collections.heading} />
-            </h2>
-            <p className="body" data-reveal>
-              {collections.intro}
-            </p>
-            <ul className="list">
-              {collections.items.map((c, i) => (
-                <li key={c.title} data-reveal data-delay={i * 0.05}>
-                  <span className="list__title">{c.title}</span>
-                  <span className="list__body">{c.body}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </section>
+        {/* THE FIRST PIECES: the client's own photographs */}
+        <Gallery />
 
         {/* MATERIAL · CRAFT · RESTRAINT, and how a piece is made */}
         <section id="craft" className="section craft" data-pose="2.1,-0.1,0.9,0.2" data-product="ring" data-shot="craft" aria-labelledby="craft-h">
@@ -181,6 +165,9 @@ export default function Home() {
             </ol>
           </div>
         </section>
+
+        {/* THE RAW MATERIAL: both grains, the cut wood and the powder */}
+        <MaterialBand />
 
         {/* KEEPSAKE BOX + PROVENANCE */}
         <section id="keepsake" className="section keepsake" data-pose="-2.1,-0.1,0.95,0.3" data-product="box" data-shot="keepsake" aria-labelledby="keepsake-h">

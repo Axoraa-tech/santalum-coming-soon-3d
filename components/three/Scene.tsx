@@ -484,6 +484,7 @@ const SHOTS: Record<string, Shot> = {
   material: { yaw: 0, pitch: 0.02, dist: 7.2 },
   scriptures: { yaw: 0.16, pitch: -0.06, dist: 7.2 },
   collections: { yaw: 0.08, pitch: 0.04, dist: 7.0 },
+  matter: { yaw: 0, pitch: 0.04, dist: 7.4 },
   craft: { yaw: -0.16, pitch: 0.1, dist: 6.9 },
   keepsake: { yaw: -0.1, pitch: 0.2, dist: 7.1 },
   heritage: { yaw: 0, pitch: 0, dist: 7.8 },

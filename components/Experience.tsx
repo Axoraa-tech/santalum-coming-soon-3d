@@ -291,18 +291,6 @@ export default function Experience({ children }: { children: React.ReactNode }) 
         });
       });
 
-      // general fade-up reveals
-      document.querySelectorAll<HTMLElement>("[data-reveal]").forEach((el) => {
-        gsap.from(el, {
-          y: reduced ? 0 : 28,
-          opacity: 0,
-          duration: 1.2,
-          ease: "expo.out",
-          delay: Number(el.dataset.delay ?? 0),
-          scrollTrigger: { trigger: el, start: "top 88%" },
-        });
-      });
-
       // hairlines draw in
       document.querySelectorAll<HTMLElement>("[data-line]").forEach((el) => {
         gsap.from(el, {

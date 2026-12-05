@@ -4,7 +4,10 @@
   PICTURE the product photo (a red sanders bowl of sandalwood) under the SANTALUM wordmark,
           then the 3D pieces travelling with the scroll, inside a running Sanskrit border
   COLOUR  per wood: a pale ground of that wood, a deep heartwood band, one accent of the wood
-  TYPE    Gloock (display) + Jost (text) + Tiro Devanagari Sanskrit (inscriptions)
+  TYPE    Gloock (display) + Jost (text) + EB Garamond italic (scripture, quotes, botanical
+          names) + Tiro Devanagari Sanskrit (inscriptions)
+  SHAPE   sharp rectangles; arch tops (the client's carved pendants, the temple arch) for
+          portrait photographs and the sign-up; pills only for controls
   LAYOUT  hero: line, wordmark, photo centred; sections: text column opposite the 3D piece;
           phones: piece in the top of the screen, text below on a soft panel
 */
@@ -13,10 +16,12 @@
   --font-display: "Gloock", "Bodoni 72", Didot, Georgia, serif;
   --font-sans: "Jost Variable", "Jost", Futura, "Avenir Next", system-ui, sans-serif;
   --font-deva: "Tiro Devanagari Sanskrit", "Noto Serif Devanagari", serif;
+  --font-italic: "EB Garamond", Garamond, "Times New Roman", serif;
   --ease: cubic-bezier(0.16, 1, 0.3, 1);
   --gutter: max(20px, 5vw, env(safe-area-inset-left, 0px));
   --maxw: 1240px;
-  --radius: 4px;
+  --radius: 0px;
+  --arch: 9999px 9999px 0 0; /* a full semicircle on top, whatever the width */
   color-scheme: light;
 }
 
@@ -490,6 +495,19 @@ a {
   max-width: 33em;
   color: var(--ink-2);
 }
+.lede {
+  margin: 0 0 1em;
+  max-width: 28em;
+  font-weight: 300;
+  font-size: clamp(20px, 1.6vw, 24px);
+  line-height: 1.48;
+  letter-spacing: -0.005em;
+  color: var(--ink);
+}
+.it {
+  font-family: var(--font-italic);
+  font-style: italic;
+}
 .link-arrow {
   color: var(--ink);
   font-weight: 500;
@@ -506,10 +524,10 @@ a {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-height: 48px;
-  padding: 0 26px;
+  min-height: 50px;
+  padding: 0 30px;
   border: 0;
-  border-radius: var(--radius);
+  border-radius: 999px;
   background: var(--ink);
   color: var(--bg);
   font: 500 16px/1 var(--font-sans);
@@ -519,6 +537,9 @@ a {
 .btn:hover {
   background: var(--accent);
   color: #fff;
+}
+.btn:active {
+  transform: translateY(1px) scale(0.99);
 }
 .btn:disabled {
   opacity: 0.6;
@@ -671,7 +692,7 @@ html[data-wood="red"] .dot--red {
   transition: opacity 0.8s var(--ease), transform 0.8s var(--ease);
 }
 .tag em {
-  font: italic 500 clamp(14px, 1.1vw, 17px) / 1.2 var(--font-sans);
+  font: italic 500 clamp(16px, 1.25vw, 19px) / 1.15 var(--font-italic);
   color: var(--ink);
   white-space: nowrap;
 }
@@ -771,23 +792,29 @@ main {
   margin-right: max(0px, calc((100vw - var(--maxw)) / 2 - var(--gutter)));
 }
 
-/* intro facts */
+/* intro facts: large figures divided by hairlines */
 .facts {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 18px;
-  margin: 34px 0 0;
-  padding-top: 20px;
-  border-top: 1px solid var(--line);
+  margin: 40px 0 0;
+}
+.facts div {
+  padding: 4px 18px 4px 0;
+}
+.facts div + div {
+  padding-left: 18px;
+  border-left: 1px solid var(--line);
 }
 .facts dt {
   font-family: var(--font-display);
-  font-size: clamp(28px, 2.6vw, 38px);
+  font-size: clamp(34px, 3.4vw, 52px);
   line-height: 1;
+  letter-spacing: -0.02em;
   color: var(--accent);
+  white-space: nowrap;
 }
 .facts dd {
-  margin: 8px 0 0;
+  margin: 10px 0 0;
   font-size: 14px;
   line-height: 1.4;
   color: var(--muted);
@@ -840,16 +867,31 @@ main {
   justify-self: end;
 }
 .wood__label {
+  display: flex;
+  align-items: center;
+  gap: 12px;
   margin: 0;
   font-family: var(--font-display);
   font-size: clamp(26px, 2.4vw, 36px);
   line-height: 1.05;
   color: var(--ink);
 }
+.wood__swatch {
+  flex: none;
+  width: 0.9em;
+  height: 0.9em;
+  border-radius: 50%;
+  object-fit: cover;
+  box-shadow: 0 0 0 1px var(--line);
+}
 .wood__botanical {
   margin: 6px 0 14px;
   font-size: 14px;
   color: var(--muted);
+}
+.wood__botanical em {
+  font: italic 400 18px/1.2 var(--font-italic);
+  color: var(--ink-2);
 }
 .wood__line {
   margin: 0 0 16px;
@@ -960,7 +1002,7 @@ main {
 }
 .text__quote {
   margin: 0;
-  font: italic 350 clamp(18px, 1.5vw, 21px) / 1.5 var(--font-sans);
+  font: italic 400 clamp(20px, 1.75vw, 26px) / 1.42 var(--font-italic);
   color: var(--on-deep);
   max-width: 34em;
 }
@@ -970,51 +1012,218 @@ main {
   color: var(--on-deep-2);
 }
 
-/* ---------- Collections ---------- */
-.list {
-  list-style: none;
+/* ---------- The first pieces (client photographs) ---------- */
+.gallery {
+  position: relative;
+  z-index: 1;
+  background: var(--bg);
+  padding: clamp(110px, 16vh, 180px) var(--gutter) clamp(90px, 14vh, 160px);
+}
+.gallery__head {
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  gap: 24px clamp(32px, 5vw, 80px);
+  align-items: end;
+  max-width: var(--maxw);
+  margin: 0 auto;
+}
+.gallery__head .h1 {
+  margin: 0;
+  max-width: 9em;
+}
+.gallery__aside .lede {
+  margin: 0;
+}
+.gallery__cats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0 18px;
   margin: 26px 0 0;
   padding: 0;
-}
-.list li {
-  display: grid;
-  grid-template-columns: minmax(0, 11em) minmax(0, 1fr);
-  gap: 18px;
-  align-items: baseline;
-  padding: 14px 0;
-  border-top: 1px solid var(--line);
-}
-.list li:last-child {
-  border-bottom: 1px solid var(--line);
-}
-.list__title {
-  font-family: var(--font-display);
-  font-size: 22px;
-  line-height: 1.2;
+  list-style: none;
+  font-size: 14px;
   color: var(--ink);
 }
-.list__body {
-  font-size: 15px;
-  line-height: 1.45;
-  color: var(--muted);
+.gallery__cats li {
+  padding: 9px 0;
+  border-top: 1px solid var(--line);
+}
+.gallery__grid {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  grid-template-rows: clamp(190px, 19vw, 280px) clamp(190px, 19vw, 280px) clamp(240px, 25vw, 370px);
+  grid-template-areas:
+    "o o o o b b b b b h h h"
+    "o o o o l l l l l h h h"
+    "m m m m p p p p p v v v";
+  gap: clamp(10px, 1.3vw, 18px);
+  max-width: var(--maxw);
+  margin: clamp(44px, 6vh, 72px) auto 0;
+}
+.frame {
+  position: relative;
+  margin: 0;
+  overflow: hidden;
+  background: var(--bg-2);
+}
+.frame img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 1.1s var(--ease);
+}
+@media (hover: hover) {
+  .frame:hover img {
+    transform: scale(1.03);
+  }
+}
+.frame--orchid { grid-area: o; border-radius: var(--arch); }
+.frame--bracelet { grid-area: b; }
+.frame--hairpin { grid-area: h; border-radius: var(--arch); }
+.frame--landscape { grid-area: l; }
+.frame--mala { grid-area: m; }
+.frame--peony { grid-area: p; }
+.frame--vessel { grid-area: v; border-radius: var(--arch); }
+.frame--orchid img { object-position: 50% 30%; }
+.frame--hairpin img { object-position: 40% 50%; }
+.frame--landscape img { object-position: 50% 45%; }
+.frame--mala img { object-position: 55% 45%; }
+.frame--peony img { object-position: 50% 30%; }
+.frame--vessel img { object-position: 50% 40%; }
+
+/* ---------- The raw material: two grains, full height ---------- */
+.matter {
+  position: relative;
+  z-index: 1;
+  background: var(--bg);
+  padding-top: clamp(100px, 15vh, 170px);
+}
+.matter__head {
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  gap: 24px clamp(32px, 5vw, 80px);
+  align-items: end;
+  max-width: var(--maxw);
+  margin: 0 auto clamp(40px, 6vh, 64px);
+  padding: 0 var(--gutter);
+  box-sizing: content-box;
+}
+.matter__head .h1 {
+  margin: 0;
+}
+.matter__head .lede {
+  margin: 0;
+}
+.matter__panels {
+  display: flex;
+  height: min(100svh, 920px);
+  min-height: 560px;
+}
+.slab {
+  position: relative;
+  flex: 1 1 0;
+  min-width: 0;
+  overflow: hidden;
+  isolation: isolate;
+  transition: flex-grow 1.1s var(--ease);
+}
+html[data-wood="white"] .slab--white,
+html[data-wood="red"] .slab--red {
+  flex-grow: 1.6;
+}
+.slab__grain {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 1.4s var(--ease);
+}
+@media (hover: hover) {
+  .slab:hover .slab__grain {
+    transform: scale(1.03);
+  }
+}
+.slab::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(180deg, rgba(18, 9, 5, 0) 34%, rgba(18, 9, 5, 0.74) 100%);
+}
+.slab__text {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: min(100%, 540px);
+  padding: clamp(24px, 3.4vw, 52px);
+  color: #f7ede2;
+}
+.slab__name {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(36px, 3.8vw, 60px);
+  line-height: 1;
+  letter-spacing: -0.02em;
+  color: #fff;
+}
+.slab__botanical {
+  margin: 6px 0 14px;
+  font: italic 400 clamp(19px, 1.5vw, 23px) / 1.2 var(--font-italic);
+  color: rgba(255, 241, 228, 0.88);
+}
+.slab__body {
+  margin: 0 0 22px;
+  max-width: 30em;
+  font-size: 16px;
+  line-height: 1.55;
+  color: rgba(255, 244, 233, 0.92);
+}
+.slab__thumbs {
+  display: flex;
+  gap: 12px;
+}
+.slab__thumbs img {
+  width: clamp(70px, 6.6vw, 104px);
+  height: auto;
+  aspect-ratio: 3 / 4;
+  object-fit: cover;
+  border-radius: var(--arch);
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.3);
+}
+.slab__pick {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+.slab__pick:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: -8px;
 }
 
 /* ---------- Material, craft, restraint ---------- */
 .principles {
-  margin: 8px 0 0;
+  margin: 10px 0 0;
 }
 .principles div {
-  padding: 16px 0;
+  display: grid;
+  grid-template-columns: minmax(0, 8.5em) minmax(0, 1fr);
+  gap: 18px;
+  align-items: baseline;
+  padding: 18px 0;
   border-top: 1px solid var(--line);
 }
 .principles dt {
-  font-family: var(--font-display);
-  font-size: 24px;
-  line-height: 1.15;
-  color: var(--ink);
+  font: italic 500 clamp(26px, 2.3vw, 34px) / 1 var(--font-italic);
+  color: var(--accent);
 }
 .principles dd {
-  margin: 6px 0 0;
+  margin: 0;
   color: var(--ink-2);
 }
 .steps {
@@ -1069,9 +1278,7 @@ main {
 }
 .pull {
   margin: 30px 0 0;
-  font-family: var(--font-display);
-  font-size: clamp(22px, 2vw, 28px);
-  line-height: 1.2;
+  font: italic 500 clamp(24px, 2.2vw, 32px) / 1.2 var(--font-italic);
   color: var(--accent);
 }
 .pull span {
@@ -1101,9 +1308,7 @@ main {
 }
 .founder blockquote {
   margin: 0;
-  font-family: var(--font-display);
-  font-size: clamp(26px, 2.8vw, 40px);
-  line-height: 1.18;
+  font: italic 500 clamp(30px, 3.3vw, 50px) / 1.14 var(--font-italic);
   letter-spacing: -0.01em;
   color: var(--ink);
   text-wrap: balance;
@@ -1125,9 +1330,10 @@ main {
 .circle__card {
   width: min(500px, 100%);
   margin-right: max(0px, calc((100vw - var(--maxw)) / 2 - var(--gutter)));
-  padding: clamp(28px, 3.4vw, 44px);
+  padding: clamp(96px, 9vw, 128px) clamp(28px, 3.4vw, 48px) clamp(32px, 3.4vw, 48px);
   border: 1px solid var(--line);
-  border-radius: var(--radius);
+  border-radius: 50% 50% 0 0 / 150px 150px 0 0;
+  text-align: center;
   background: color-mix(in srgb, var(--surface) 94%, transparent);
 }
 .circle__coda {
@@ -1169,8 +1375,11 @@ main {
   outline: none;
   border-color: var(--accent);
 }
+.form {
+  text-align: left;
+}
 .form .btn {
-  justify-self: start;
+  justify-self: stretch;
   margin-top: 6px;
 }
 .hp {
@@ -1317,6 +1526,30 @@ main {
   .scriptures__head {
     position: static;
   }
+  .gallery__head,
+  .matter__head {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .gallery__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: 74vw 52vw 60vw 50vw 62vw;
+    grid-template-areas:
+      "o h"
+      "b b"
+      "m v"
+      "l l"
+      "p p";
+  }
+  .matter__panels {
+    flex-direction: column;
+    height: auto;
+    min-height: 0;
+  }
+  .slab {
+    flex: none;
+    height: 82svh;
+    min-height: 520px;
+  }
 }
 
 /* the compact layout: the 3D piece sits in the top of the screen, text below on a soft panel */
@@ -1439,9 +1672,16 @@ main {
   .facts {
     gap: 12px;
   }
-  .list li {
+  .gallery__cats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .principles div {
     grid-template-columns: minmax(0, 1fr);
-    gap: 2px;
+    gap: 4px;
+  }
+  .circle__card {
+    border-radius: 50% 50% 0 0 / 110px 110px 0 0;
+    padding-top: 90px;
   }
   .text__src {
     font-size: 21px;

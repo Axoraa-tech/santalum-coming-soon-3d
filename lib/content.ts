@@ -15,9 +15,9 @@ export const brand = {
 export const site = {
   name: "Santalum Aroma",
   descriptor: "Sandalwood Jewellery · Objects · Gifting · India",
-  title: "Santalum Aroma — Classic & Red Sandalwood Jewellery from India",
+  title: "Santalum Aroma — Classic Sandalwood & Red Sanders Heartwood Jewellery from India",
   description:
-    "Santalum Aroma is an Indian house of sandalwood jewellery, established 1985. Fine jewellery, beads and objects hand-finished from classic sandalwood (Santalum album) and red sandalwood (Pterocarpus santalinus). Opening soon.",
+    "Santalum Aroma is an Indian house of sandalwood jewellery, established 1985. Fine jewellery, beads and objects hand-finished from classic sandalwood (Santalum album) and red sanders heartwood (Pterocarpus santalinus). Opening soon.",
   // ISO date such as "2027-02-14T10:00:00+05:30". Leave empty to hide the countdown.
   launchDate: process.env.NEXT_PUBLIC_LAUNCH_DATE ?? "",
   contact: {
@@ -42,7 +42,7 @@ export const intro = {
   kicker: "Four thousand years found its way to you.",
   heading: "From the Heartwood.",
   body: [
-    "Red sandalwood has a presence of its own. Dense. Deeply coloured. Distinctive in grain.",
+    "Red sanders heartwood has a presence of its own. Dense. Deeply coloured. Distinctive in grain.",
     "We work with this remarkable Indian wood to create contemporary objects for everyday rituals, thoughtful gifting and personal collections.",
   ],
   coda: ["Made in small, considered steps.", "Presented without excess."],
@@ -60,7 +60,7 @@ export type Wood = {
 export const woods: { heading: string; intro: string; items: [Wood, Wood]; note: string } = {
   heading: "Two Woods. One Name.",
   intro:
-    "They share a word, not a family. Classic and red sandalwood are botanically unrelated, and each brings something different to the piece you wear.",
+    "They share a word, not a family. Classic sandalwood and red sanders heartwood are botanically unrelated, and each brings something different to the piece you wear.",
   items: [
     {
       key: "white",
@@ -77,7 +77,7 @@ export const woods: { heading: string; intro: string; items: [Wood, Wood]; note:
     },
     {
       key: "red",
-      label: "Red Sandalwood",
+      label: "Red Sanders Heartwood",
       botanical: "Pterocarpus santalinus",
       family: "Fabaceae · the legume family",
       line: "Valued for its dense heartwood and characteristic deep red colour.",
@@ -123,8 +123,8 @@ export const collections = {
   items: [
     { title: "Jewellery", body: "Contemporary pieces developed around the natural character of the wood." },
     { title: "Beads & Malas", body: "Quiet objects for personal ritual." },
-    { title: "Everyday Objects", body: "Keychains, coasters, desk objects and small pieces made from red sandalwood." },
-    { title: "Powder & Material", body: "Carefully prepared red sandalwood products, with clear information about their origin and intended use." },
+    { title: "Everyday Objects", body: "Keychains, coasters, desk objects and small pieces made from red sanders heartwood." },
+    { title: "Powder & Material", body: "Carefully prepared red sanders heartwood products, with clear information about their origin and intended use." },
     { title: "Gifting", body: "Considered objects for personal and corporate occasions." },
   ],
 };
@@ -141,7 +141,7 @@ export const provenance = {
   records: ["Material", "Source", "Batch", "Processing", "Certification"],
   science: ["If there is evidence, we show it.", "If there isn't, we don't invent it."],
   responsibility:
-    "Red sandalwood is not an ordinary commodity. That responsibility shapes how we think about sourcing, documentation, processing and trade.",
+    "Red sanders heartwood is not an ordinary commodity. That responsibility shapes how we think about sourcing, documentation, processing and trade.",
 };
 
 export const circle = {
@@ -153,7 +153,7 @@ export const circle = {
 };
 
 export const founder = {
-  quote: "We don't want to make red sandalwood fashionable. We want to make people understand why it matters.",
+  quote: "We don't want to make red sanders heartwood fashionable. We want to make people understand why it matters.",
   name: "Sarfaraz",
   role: "Founder, Santalum Aroma",
 };
@@ -163,7 +163,7 @@ export const heritage = {
   heading: "Why We Began.",
   body: [
     "We began with a simple observation. A remarkable Indian material deserved better than being treated merely as a commodity.",
-    "Santalum Aroma is our attempt to bring red sandalwood into contemporary life through thoughtful design, honest documentation and objects made to be lived with.",
+    "Santalum Aroma is our attempt to bring red sanders heartwood into contemporary life through thoughtful design, honest documentation and objects made to be lived with.",
   ],
   coda: ["Not to imitate the past.", "To carry it forward."],
 };

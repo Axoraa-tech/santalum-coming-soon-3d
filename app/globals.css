@@ -2176,3 +2176,11 @@ body {
   .wood--white { grid-column: 1; grid-row: 1; transform: translateY(16px); }
   .wood.is-active { transform: none; }
 }
+
+.compare__end {
+  white-space: nowrap;
+}
+@media (max-width: 400px) {
+  .compare__progress { gap: 10px; }
+  .compare__rail { width: 34vw; }
+}

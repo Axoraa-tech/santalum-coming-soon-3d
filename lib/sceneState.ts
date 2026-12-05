@@ -12,7 +12,7 @@ export type Pose = {
 export type Product = "bracelet" | "necklace" | "ring" | "earrings" | "box" | "none";
 
 export const sceneState = {
-  /** 0 = red sandalwood, 1 = white sandalwood (what the scene eases towards) */
+  /** 0 = red sanders heartwood, 1 = classic sandalwood (what the scene eases towards) */
   targetMix: 1,
   /** eased value, written by the scene each frame */
   mix: 1,

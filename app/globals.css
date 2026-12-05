@@ -1540,6 +1540,10 @@ html[data-wood="red"] .slab--red {
       "l l"
       "p p";
   }
+  /* in the two-column layout the mala sits beside the vessel: both arch-topped */
+  .frame--mala {
+    border-radius: var(--arch);
+  }
   .matter__panels {
     flex-direction: column;
     height: auto;

@@ -60,9 +60,9 @@ vec4 sandalwood(vec3 q){
   vec3 rMid   = vec3(0.12, 0.016, 0.01);
   vec3 rLight = vec3(0.24, 0.04, 0.02);
   // Classic Sandalwood: pale honey to golden tan, very even
-  vec3 cDark  = vec3(0.08, 0.032, 0.006);
-  vec3 cMid   = vec3(0.15, 0.068, 0.014);
-  vec3 cLight = vec3(0.22, 0.11, 0.028);
+  vec3 cDark  = vec3(0.058, 0.021, 0.004);
+  vec3 cMid   = vec3(0.15, 0.058, 0.011);
+  vec3 cLight = vec3(0.27, 0.115, 0.021);
 
   float figure = mix(band * 0.85 + rings * 0.3, band * 0.45 + rings * 0.25, uMix);
   vec3 red = mix(mix(rDark, rMid, drift), rLight, figure * 0.65);
@@ -103,10 +103,10 @@ export function createWoodMaterial(opts: { offset?: THREE.Vector3; scale?: numbe
     metalness: 0,
     clearcoat: 0.7, // hand-rubbed oil finish
     clearcoatRoughness: 0.18,
-    sheen: 0.25,
+    sheen: 0.18,
     sheenRoughness: 0.6,
     sheenColor: new THREE.Color(0.6, 0.35, 0.25),
-    envMapIntensity: 0.9,
+    envMapIntensity: 0.65,
   }) as WoodMaterial;
   m.userData.uniforms = uniforms;
 

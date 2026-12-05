@@ -31,7 +31,7 @@ const RINGS = [
 ];
 
 const INK = "rgba(92, 52, 30, 1)";
-const OPACITY = 0.2;
+const OPACITY = 0.34;
 const FONT = '"Tiro Devanagari Sanskrit", "Noto Serif Devanagari", serif';
 
 /** A flat ring facing the viewer (XY plane); the texture runs around it, letters upright outward. */
@@ -91,7 +91,7 @@ async function ringTexture(r: number, band: number, parts: string[]) {
 
 type Ring = { geo: THREE.BufferGeometry; tex: THREE.CanvasTexture; speed: number };
 
-export function Inscriptions() {
+export function Inscriptions({ presence }: { presence: () => number }) {
   const group = useRef<THREE.Group>(null);
   const [rings, setRings] = useState<Ring[] | null>(null);
 
@@ -119,10 +119,18 @@ export function Inscriptions() {
   useFrame((state, delta) => {
     const g = group.current;
     if (!g || !rings) return;
+    // Round pieces only: the halo spins in and grows as the bracelet or band arrives,
+    // and spins away as it leaves.
+    const v = presence();
+    g.visible = v > 0.01;
+    if (!g.visible) return;
+    const ease = 1 - Math.pow(1 - v, 3);
+    g.scale.setScalar(0.55 + 0.45 * ease);
     const fade = Math.min(1, state.clock.elapsedTime / 3);
     g.children.forEach((m, i) => {
-      if (!sceneState.reducedMotion) m.rotation.z += delta * rings[i].speed;
-      ((m as THREE.Mesh).material as THREE.MeshBasicMaterial).opacity = OPACITY * fade;
+      const spinUp = (1 - ease) * 2.2 * Math.sign(rings[i].speed);
+      if (!sceneState.reducedMotion) m.rotation.z += delta * (rings[i].speed + spinUp);
+      ((m as THREE.Mesh).material as THREE.MeshBasicMaterial).opacity = OPACITY * fade * ease;
     });
   });
 

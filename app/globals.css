@@ -4,16 +4,16 @@
   --night-2: #e2d6c1;
   --amber: #8b5e3c; /* brand "Amber Maison" */
   --ink: #1c1410; /* Santalum Night, now used for text */
-  --gold: #94652f; /* Dust Gold, deepened to read on beige */
+  --gold: #805a2a; /* Dust Gold, deepened to read as text on beige (4.7:1) */
   --brass: #8d6a37; /* Antique Brass, deepened */
   --linen: #1c1410; /* headings: Santalum Night ink on beige */
   --pale: #4a3a2d; /* body and captions: walnut ink */
-  --stone: #6f6457; /* Stone Grey, deepened */
+  --stone: #5f5446; /* Stone Grey, deepened (5.6:1) */
   --red-wood: #9a3b26;
-  --white-wood: #a67b3e;
+  --white-wood: #8c5f2c;
 
   --accent: var(--red-wood);
-  --accent-soft: rgba(168, 69, 47, 0.18);
+  --accent-soft: rgba(154, 59, 38, 0.16);
 
   --serif: "Cormorant Garamond", "Cormorant", Garamond, "Times New Roman", serif;
   --sans: Optima, Candara, "Source Sans 3 Variable", "Gill Sans", "Segoe UI", system-ui, sans-serif;
@@ -25,7 +25,7 @@
 
 html[data-wood="white"] {
   --accent: var(--white-wood);
-  --accent-soft: rgba(217, 183, 126, 0.16);
+  --accent-soft: rgba(140, 95, 44, 0.14);
 }
 
 *,
@@ -211,6 +211,9 @@ main,
   font-size: 19px;
   letter-spacing: 0.24em;
   color: var(--linen);
+  background: linear-gradient(180deg, #7a4f24, #5f3d1c);
+  -webkit-background-clip: text;
+  background-clip: text;
 }
 .site-header__right {
   display: flex;
@@ -580,7 +583,7 @@ main,
 }
 .wood {
   grid-row: 1;
-  opacity: 0.28;
+  opacity: 0.45;
   filter: blur(0.4px);
   transition: opacity 1s var(--ease), transform 1s var(--ease), filter 1s;
 }
@@ -802,7 +805,7 @@ main,
 .record {
   margin: 40px 0 0;
   padding: 28px 30px 18px;
-  border: 1px solid rgba(196, 151, 90, 0.35);
+  border: 1px solid rgba(148, 101, 47, 0.35);
   border-radius: 2px;
   background: linear-gradient(160deg, rgba(226, 214, 195, 0.85), rgba(233, 223, 205, 0.6));
   backdrop-filter: blur(6px);
@@ -882,7 +885,7 @@ main,
   width: 100%;
   max-width: 560px;
   padding: clamp(34px, 5vw, 56px);
-  border: 1px solid rgba(196, 151, 90, 0.28);
+  border: 1px solid rgba(148, 101, 47, 0.28);
   background: rgba(233, 223, 205, 0.72);
   backdrop-filter: blur(18px);
   -webkit-backdrop-filter: blur(18px);
@@ -1186,7 +1189,7 @@ main,
 
 /* ---------- Animated logo lockup (Santalum Aroma · Estd. 1985) ---------- */
 .lockup {
-  --gold-grad: linear-gradient(180deg, #c79a52 0%, #8f6230 48%, #5f3d1c 100%);
+  --gold-grad: linear-gradient(180deg, #9a6a36 0%, #7a4f24 50%, #5f3d1c 100%);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -1197,7 +1200,7 @@ main,
   width: 36%;
   height: auto;
   overflow: visible;
-  filter: drop-shadow(0 0 28px rgba(220, 179, 106, 0.18));
+  filter: drop-shadow(0 0 28px rgba(148, 101, 47, 0.18));
 }
 .lockup__stroke {
   stroke-dasharray: 1;
@@ -1266,12 +1269,12 @@ main,
 .lockup__rule {
   flex: 1;
   height: 1px;
-  background: linear-gradient(90deg, transparent, #c4975a);
+  background: linear-gradient(90deg, transparent, #94652f);
   transform: scaleX(0);
   transform-origin: right center;
 }
 .lockup__rule + span + .lockup__rule {
-  background: linear-gradient(90deg, #c4975a, transparent);
+  background: linear-gradient(90deg, #94652f, transparent);
   transform-origin: left center;
 }
 .lockup__rule--short {
@@ -1339,7 +1342,7 @@ main,
   font-family: "Cinzel", var(--serif);
   font-size: 16px;
   letter-spacing: 0.16em;
-  background: linear-gradient(180deg, #c79a52, #c4975a);
+  background: linear-gradient(180deg, #c79a52, #94652f);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -1440,7 +1443,7 @@ main,
   letter-spacing: 0.02em;
   text-transform: uppercase; /* part of the launch lockup, like the logo */
   white-space: nowrap;
-  background: linear-gradient(100deg, #7a4f24 0%, #8f6230 22%, #c9a15e 34%, #8f6230 46%, #5f3d1c 70%, #9c6f33 100%);
+  background: linear-gradient(100deg, #7a4f24 0%, #8f6230 22%, #9a6a36 34%, #8f6230 46%, #5f3d1c 70%, #7d5427 100%);
   background-size: 250% 100%;
   -webkit-background-clip: text;
   background-clip: text;
@@ -1528,7 +1531,7 @@ body {
   background:
     radial-gradient(1200px 800px at 85% 10%, rgba(139, 94, 60, 0.16), transparent 60%),
     radial-gradient(1000px 900px at 0% 60%, rgba(120, 30, 20, 0.12), transparent 60%),
-    radial-gradient(900px 700px at 60% 110%, rgba(196, 151, 90, 0.08), transparent 60%),
+    radial-gradient(900px 700px at 60% 110%, rgba(148, 101, 47, 0.08), transparent 60%),
     var(--night);
   background-attachment: fixed;
 }
@@ -1552,21 +1555,21 @@ body::before {
   inset: 0;
   z-index: 1;
   pointer-events: none;
-  background: radial-gradient(520px circle at var(--mx, 70%) var(--my, 40%), rgba(220, 179, 106, 0.075), transparent 60%);
+  background: radial-gradient(520px circle at var(--mx, 70%) var(--my, 40%), rgba(255, 249, 238, 0.55), transparent 60%);
   transition: background 0.2s linear;
 }
 
 /* gold-gradient accents */
 .display[data-split] > span:last-child .w > span,
 .display--hero .line:nth-child(2) {
-  background: linear-gradient(180deg, #b5864a 0%, #7a4f24 60%, #9a6a36 100%);
+  background: linear-gradient(180deg, #9a6a36 0%, #7a4f24 60%, #8c5f2c 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
 }
 .kicker,
 .quote__name {
-  background: linear-gradient(90deg, #a77432, #6b4520);
+  background: linear-gradient(90deg, #7a4f24, #5f3d1c);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -1582,8 +1585,8 @@ body::before {
   z-index: 2;
   overflow: hidden;
   padding: 26px 0;
-  border-top: 1px solid rgba(196, 151, 90, 0.18);
-  border-bottom: 1px solid rgba(196, 151, 90, 0.18);
+  border-top: 1px solid rgba(148, 101, 47, 0.18);
+  border-bottom: 1px solid rgba(148, 101, 47, 0.18);
   background: linear-gradient(90deg, rgba(233, 223, 205, 0.9), rgba(226, 214, 195, 0.55), rgba(233, 223, 205, 0.9));
   -webkit-mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent);
   mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent);
@@ -1648,7 +1651,7 @@ body::before {
   gap: 8px;
   min-height: 150px;
   padding: 22px 22px 20px;
-  border: 1px solid rgba(196, 151, 90, 0.2);
+  border: 1px solid rgba(148, 101, 47, 0.2);
   border-radius: 4px;
   background:
     linear-gradient(160deg, rgba(28, 20, 16, 0.05), rgba(28, 20, 16, 0) 50%),
@@ -1662,13 +1665,13 @@ body::before {
   content: "";
   position: absolute;
   inset: 0;
-  background: radial-gradient(240px circle at 85% 0%, rgba(220, 179, 106, 0.16), transparent 70%);
+  background: radial-gradient(240px circle at 85% 0%, rgba(148, 101, 47, 0.16), transparent 70%);
   opacity: 0;
   transition: opacity 0.6s var(--ease);
   pointer-events: none;
 }
 .card:hover {
-  border-color: rgba(220, 179, 106, 0.55);
+  border-color: rgba(148, 101, 47, 0.55);
   transform: translateY(-3px);
   box-shadow: 0 18px 40px rgba(60, 35, 15, 0.14);
 }
@@ -1678,9 +1681,9 @@ body::before {
 .card--feature {
   grid-column: 1 / -1;
   min-height: 130px;
-  border-color: rgba(220, 179, 106, 0.4);
+  border-color: rgba(148, 101, 47, 0.4);
   background:
-    linear-gradient(120deg, rgba(168, 69, 47, 0.22), rgba(196, 151, 90, 0.08) 60%, transparent),
+    linear-gradient(120deg, rgba(168, 69, 47, 0.22), rgba(148, 101, 47, 0.08) 60%, transparent),
     rgba(233, 223, 205, 0.62);
 }
 .card__no {
@@ -1708,7 +1711,7 @@ body::before {
   font-size: 11px;
   letter-spacing: 0.3em;
   font-variant: all-small-caps;
-  color: rgba(220, 179, 106, 0.75);
+  color: rgba(148, 101, 47, 0.75);
 }
 
 /* founder quote */
@@ -1734,10 +1737,10 @@ body::before {
 /* refined circle card */
 .circle__card {
   border-radius: 6px;
-  border-color: rgba(220, 179, 106, 0.35);
+  border-color: rgba(148, 101, 47, 0.35);
   box-shadow: 0 30px 80px rgba(60, 35, 15, 0.14), inset 0 1px 0 rgba(255, 248, 236, 0.5);
   background:
-    radial-gradient(400px circle at 100% 0%, rgba(196, 151, 90, 0.12), transparent 60%),
+    radial-gradient(400px circle at 100% 0%, rgba(148, 101, 47, 0.12), transparent 60%),
     rgba(233, 223, 205, 0.75);
 }
 
@@ -1789,7 +1792,7 @@ body::before {
 }
 .pillar {
   padding: 22px 22px 18px;
-  border: 1px solid rgba(196, 151, 90, 0.2);
+  border: 1px solid rgba(148, 101, 47, 0.2);
   border-radius: 4px;
   background: linear-gradient(160deg, rgba(28, 20, 16, 0.045), transparent 55%), rgba(233, 223, 205, 0.6);
   backdrop-filter: blur(10px);
@@ -1797,8 +1800,8 @@ body::before {
 }
 .pillar:first-child {
   grid-column: 1 / -1;
-  border-color: rgba(220, 179, 106, 0.38);
-  background: linear-gradient(120deg, rgba(168, 69, 47, 0.2), rgba(196, 151, 90, 0.06) 60%, transparent), rgba(233, 223, 205, 0.6);
+  border-color: rgba(148, 101, 47, 0.38);
+  background: linear-gradient(120deg, rgba(168, 69, 47, 0.2), rgba(148, 101, 47, 0.06) 60%, transparent), rgba(233, 223, 205, 0.6);
 }
 .pillar__label {
   margin: 0 0 10px;
@@ -1860,7 +1863,7 @@ body::before {
 .ladder {
   margin-top: 44px;
   padding: 26px 26px 22px;
-  border: 1px solid rgba(196, 151, 90, 0.22);
+  border: 1px solid rgba(148, 101, 47, 0.22);
   border-radius: 4px;
   background: rgba(233, 223, 205, 0.62);
   backdrop-filter: blur(10px);
@@ -1890,8 +1893,8 @@ body::before {
   /* each level rises a little higher, like a staircase */
   min-height: calc(62px + var(--lv) * 22px);
   padding: 12px 10px;
-  border-top: 2px solid rgba(220, 179, 106, calc(0.35 + var(--lv) * 0.15));
-  background: linear-gradient(180deg, rgba(196, 151, 90, calc(0.06 + var(--lv) * 0.035)), transparent);
+  border-top: 2px solid rgba(148, 101, 47, calc(0.35 + var(--lv) * 0.15));
+  background: linear-gradient(180deg, rgba(148, 101, 47, calc(0.06 + var(--lv) * 0.035)), transparent);
 }
 .ladder__lv {
   font-size: 11px;
@@ -1917,12 +1920,12 @@ body::before {
 }
 .chips li {
   padding: 9px 16px;
-  border: 1px solid rgba(220, 179, 106, 0.4);
+  border: 1px solid rgba(148, 101, 47, 0.4);
   border-radius: 999px;
   font-size: 14px;
   letter-spacing: 0.04em;
   color: var(--linen);
-  background: rgba(196, 151, 90, 0.08);
+  background: rgba(148, 101, 47, 0.08);
 }
 .chips--soft li {
   border-color: rgba(28, 20, 16, 0.14);
@@ -1968,7 +1971,7 @@ body {
   background:
     radial-gradient(1200px 800px at 85% 10%, rgba(139, 94, 60, 0.16), transparent 60%),
     radial-gradient(1000px 900px at 0% 60%, rgba(120, 30, 20, 0.12), transparent 60%),
-    radial-gradient(900px 700px at 60% 110%, rgba(196, 151, 90, 0.08), transparent 60%);
+    radial-gradient(900px 700px at 60% 110%, rgba(148, 101, 47, 0.08), transparent 60%);
 }
 .stage canvas {
   touch-action: pan-y;
@@ -1993,7 +1996,7 @@ body {
 }
 .circle__card {
   background:
-    radial-gradient(400px circle at 100% 0%, rgba(196, 151, 90, 0.12), transparent 60%),
+    radial-gradient(400px circle at 100% 0%, rgba(148, 101, 47, 0.12), transparent 60%),
     rgba(246, 240, 229, 0.9);
 }
 .toggle__track {
@@ -2011,7 +2014,7 @@ body {
   width: 1040px;
   height: 1040px;
   margin: -520px 0 0 -520px;
-  background: radial-gradient(circle, rgba(220, 179, 106, 0.075), transparent 60%);
+  background: radial-gradient(circle, rgba(255, 249, 238, 0.55), transparent 60%);
   transform: translate3d(70vw, 40vh, 0);
   will-change: transform;
   transition: none;
@@ -2198,7 +2201,7 @@ body {
   font-size: clamp(13px, 1.15vw, 17px);
   letter-spacing: 0.22em;
   text-transform: uppercase; /* client asked for this line in capitals */
-  background: linear-gradient(90deg, #9c6f33, #6b4520);
+  background: linear-gradient(90deg, #7a4f24, #5f3d1c);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -2207,7 +2210,7 @@ body {
   flex: none;
   width: 42px;
   height: 1px;
-  background: linear-gradient(90deg, transparent, #c4975a);
+  background: linear-gradient(90deg, transparent, #94652f);
 }
 .hero__inner .eyebrow {
   margin-bottom: 18px;
@@ -2227,7 +2230,7 @@ body {
   flex-direction: column;
   gap: 6px;
   padding: 22px 22px 20px;
-  border: 1px solid rgba(196, 151, 90, 0.22);
+  border: 1px solid rgba(148, 101, 47, 0.22);
   border-radius: 4px;
   background:
     linear-gradient(160deg, rgba(28, 20, 16, 0.05), transparent 55%),
@@ -2235,7 +2238,7 @@ body {
   transition: border-color 0.6s var(--ease), transform 0.6s var(--ease);
 }
 .faith:hover {
-  border-color: rgba(220, 179, 106, 0.5);
+  border-color: rgba(148, 101, 47, 0.5);
   transform: translateY(-3px);
 }
 .faith__name {
@@ -2276,15 +2279,15 @@ body {
   gap: clamp(14px, 2vw, 28px);
   margin: 0 0 18px;
   padding-bottom: 34px;
-  border-bottom: 1px solid rgba(196, 151, 90, 0.16);
+  border-bottom: 1px solid rgba(148, 101, 47, 0.16);
 }
 .footer__origin-rule {
   flex: 1;
   height: 1px;
-  background: linear-gradient(90deg, transparent, rgba(196, 151, 90, 0.7));
+  background: linear-gradient(90deg, transparent, rgba(148, 101, 47, 0.7));
 }
 .footer__origin-rule + .footer__origin-text + .footer__origin-rule {
-  background: linear-gradient(90deg, rgba(196, 151, 90, 0.7), transparent);
+  background: linear-gradient(90deg, rgba(148, 101, 47, 0.7), transparent);
 }
 .footer__origin-text {
   flex: none;
@@ -2293,7 +2296,7 @@ body {
   letter-spacing: 0.18em;
   text-transform: uppercase; /* client asked for this line in capitals */
   text-align: center;
-  background: linear-gradient(180deg, #c79a52 0%, #8f6230 55%, #5f3d1c 100%);
+  background: linear-gradient(180deg, #7d5427 0%, #6b4520 55%, #4a2f16 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -2314,4 +2317,72 @@ body {
   .footer__origin-text strong { display: block; }
   .footer__origin-dot { display: none; }
   .footer__origin-rule { display: none; }
+}
+
+/* ---------- Beige theme: contrast fixes from the review ---------- */
+::selection { background: var(--red-wood); color: #f3e9d6; }
+html[data-wood="white"] ::selection { background: #7a4f24; color: #f3e9d6; }
+:focus-visible { outline: 2px solid #7a4f24; outline-offset: 3px; }
+.field input { border-bottom: 1px solid rgba(28, 20, 16, 0.5); }
+.field input:focus { outline: none; border-color: #94652f; box-shadow: 0 1px 0 0 #94652f; }
+.field input:-webkit-autofill {
+  -webkit-text-fill-color: #1c1410;
+  caret-color: #1c1410;
+  box-shadow: 0 0 0 1000px #f5eee3 inset;
+  transition: background-color 9999s;
+}
+.field em { opacity: 1; color: var(--stone); }
+.btn--ghost { border-color: rgba(28, 20, 16, 0.5); }
+.btn--ghost:hover, .footer__links a:hover { color: #7a4f24; border-color: #7a4f24; }
+.btn:disabled { opacity: 0.8; }
+
+/* wood switch: readable labels and a visible thumb on the beige track */
+.toggle__track { border-color: rgba(28, 20, 16, 0.32); }
+.toggle button { color: var(--pale); }
+.toggle__thumb { background: rgba(246, 240, 229, 0.95); border: 1px solid rgba(28, 20, 16, 0.55); }
+
+/* header glass: solid enough to read over the wood and the copy scrolling under it */
+.site-header { background: rgba(246, 240, 229, 0.82); }
+.site-header__status { color: #5a4d40; }
+
+/* lockup on beige */
+.lockup__tag, .lockup__estd, .lockup__reg { color: #7a4f24; }
+.lockup__emblem { filter: drop-shadow(0 1px 0 rgba(255, 248, 236, 0.5)) drop-shadow(0 6px 18px rgba(95, 61, 28, 0.12)); }
+
+/* small gold text that needs 4.5:1 */
+.card__soon { color: #7d5427; }
+.coda--center { color: #7a4f24; }
+.wood--white .wood__line { color: #7a4f24; }
+.marquee__item:nth-child(even) .marquee__word { color: #7a4f24; }
+.marquee { border-top: 1px solid rgba(148, 101, 47, 0.35); border-bottom: 1px solid rgba(148, 101, 47, 0.35); }
+.marquee__mark { opacity: 1; }
+
+/* feature card and first pillar: a warm tint on ivory instead of the dark-theme red glow */
+.card--feature, .pillar:first-child {
+  background: linear-gradient(120deg, rgba(154, 59, 38, 0.1), rgba(148, 101, 47, 0.05) 60%, transparent), rgba(246, 240, 229, 0.82);
+}
+.card, .pillar, .ladder, .faith { border-color: rgba(148, 101, 47, 0.38); }
+.card:hover, .faith:hover { border-color: rgba(148, 101, 47, 0.65); }
+.ladder__steps li { border-top-color: rgba(148, 101, 47, 0.6); }
+
+/* swatches and the compare rail */
+.swatch { box-shadow: inset 0 0 0 1px rgba(28, 20, 16, 0.25); }
+.swatch--white { background: radial-gradient(circle at 35% 35%, #c99a5a, #7a5428); }
+.compare__rail { background: rgba(28, 20, 16, 0.28); }
+
+/* no-WebGL fallback on beige */
+.stage__fallback { background: radial-gradient(circle at 70% 50%, rgba(154, 59, 38, 0.12), rgba(148, 101, 47, 0.06) 30%, transparent 45%); }
+
+@media (max-width: 760px), (max-width: 1100px) and (orientation: portrait) {
+  .site-header { background: rgba(240, 233, 220, 0.86); }
+}
+@media (max-height: 560px) and (orientation: landscape) {
+  .section .col, .hero__inner { position: relative; }
+  .section .col::before, .hero__inner::before {
+    content: "";
+    position: absolute;
+    inset: -24px -16px;
+    z-index: -1;
+    background: rgba(233, 223, 205, 0.82);
+  }
 }

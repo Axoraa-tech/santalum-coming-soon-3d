@@ -26,6 +26,11 @@ export const sceneState = {
   velocity: 0,
   pointer: { x: 0, y: 0 },
   reducedMotion: false,
+  /** the camera shot for the current section (section id or class), and when it began (seconds) */
+  shot: "hero",
+  shotAt: 0,
+  /** where the piece is in the world, written by the scene each frame; the camera frames it */
+  focus: { x: 2.1, y: 0, z: 0 },
 };
 
 const listeners = new Set<(mix: number) => void>();

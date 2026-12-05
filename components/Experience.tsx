@@ -133,6 +133,12 @@ export default function Experience({ children }: { children: React.ReactNode }) 
             if (self.isActive) {
               sceneState.pose = readPose(el);
               sceneState.product = (el.getAttribute("data-product") as Product) ?? sceneState.product;
+              // the camera's shot for this section: data-shot, else the section's id or class
+              const shot = el.getAttribute("data-shot") || el.id || [...el.classList].find((c) => c !== "section") || "hero";
+              if (shot !== sceneState.shot) {
+                sceneState.shot = shot;
+                sceneState.shotAt = performance.now() / 1000;
+              }
             }
           },
         });

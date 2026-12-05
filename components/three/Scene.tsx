@@ -7,7 +7,7 @@ import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 import { sceneState } from "@/lib/sceneState";
 import { createGoldMaterial, createWoodMaterial, woodMaterials } from "./woodMaterial";
-import { slots } from "@/lib/gallery";
+import { slots, type Cutout } from "@/lib/gallery";
 
 const damp = THREE.MathUtils.damp;
 
@@ -105,6 +105,104 @@ function PhotoFrame({ classic, red, frameWood, gold }: { classic: THREE.Texture;
       <mesh material={photo} position={[0, 0, 0.083]}>
         <planeGeometry args={[PHOTO_W, PHOTO_H]} />
       </mesh>
+    </group>
+  );
+}
+
+/**
+ * A cut-out product (transparent PNG/WebP) turned into a shallow 3D relief: the depth map pushes
+ * the surface forward (real geometry, so tilting shows parallax), the lighting follows the pointer
+ * so polished beads catch moving highlights, and a soft shadow falls behind it. No frame.
+ */
+function CutoutRelief({ cutout }: { cutout: Cutout }) {
+  const { gl } = useThree();
+  const H = 4.1; // no frame, so a little larger than the framed photos
+  const W = H * cutout.aspect;
+  const { color, depth } = useMemo(() => {
+    const loader = new THREE.TextureLoader();
+    const color = loader.load(cutout.src);
+    color.colorSpace = THREE.SRGBColorSpace;
+    color.anisotropy = Math.min(8, gl.capabilities.getMaxAnisotropy());
+    const depth = loader.load(cutout.depth);
+    depth.colorSpace = THREE.NoColorSpace;
+    return { color, depth };
+  }, [cutout, gl]);
+  const geo = useMemo(() => new THREE.PlaneGeometry(W, H, 180, Math.round(180 / cutout.aspect)), [W, cutout.aspect]);
+
+  const relief = useMemo(
+    () =>
+      new THREE.ShaderMaterial({
+        transparent: true,
+        toneMapped: false,
+        uniforms: {
+          uMap: { value: color },
+          uDepth: { value: depth },
+          uDisp: { value: 0.42 },
+          uLight: { value: new THREE.Vector3(0.4, 0.6, 1) },
+          uTexel: { value: new THREE.Vector2(1 / 1009, 1 / 1400) },
+        },
+        vertexShader: /* glsl */ `
+          uniform sampler2D uDepth; uniform float uDisp;
+          varying vec2 vUv;
+          void main(){
+            vUv = uv;
+            vec3 p = position;
+            p.z += texture2D(uDepth, uv).r * uDisp;
+            gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.0);
+          }`,
+        fragmentShader: /* glsl */ `
+          uniform sampler2D uMap; uniform sampler2D uDepth; uniform vec3 uLight; uniform vec2 uTexel;
+          varying vec2 vUv;
+          float h(vec2 o){ return texture2D(uDepth, vUv + o).r; }
+          void main(){
+            vec4 tex = texture2D(uMap, vUv);
+            if (tex.a < 0.02) discard;
+            // surface normal from the depth map
+            float dx = h(vec2(uTexel.x * 2.0, 0.0)) - h(vec2(-uTexel.x * 2.0, 0.0));
+            float dy = h(vec2(0.0, uTexel.y * 2.0)) - h(vec2(0.0, -uTexel.y * 2.0));
+            vec3 n = normalize(vec3(-dx * 9.0, -dy * 9.0, 1.0));
+            vec3 L = normalize(uLight);
+            float diff = 0.72 + 0.4 * max(dot(n, L), 0.0);
+            vec3 H = normalize(L + vec3(0.0, 0.0, 1.0));
+            float spec = pow(max(dot(n, H), 0.0), 38.0) * 0.32;
+            float d = h(vec2(0.0));
+            vec3 col = tex.rgb * diff * mix(0.78, 1.04, d) + spec * vec3(1.0, 0.9, 0.75);
+            gl_FragColor = vec4(col, tex.a);
+            #include <colorspace_fragment>
+          }`,
+      }),
+    [color, depth],
+  );
+
+  const shadow = useMemo(
+    () =>
+      new THREE.ShaderMaterial({
+        transparent: true,
+        depthWrite: false,
+        uniforms: { uMap: { value: color } },
+        vertexShader: /* glsl */ `varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+        fragmentShader: /* glsl */ `
+          uniform sampler2D uMap; varying vec2 vUv;
+          void main(){
+            float a = 0.0;
+            for (int i = -2; i <= 2; i++) for (int j = -2; j <= 2; j++)
+              a += texture2D(uMap, vUv + vec2(float(i), float(j)) * 0.012).a;
+            gl_FragColor = vec4(0.0, 0.0, 0.0, a / 25.0 * 0.55);
+          }`,
+      }),
+    [color],
+  );
+
+  useFrame(() => {
+    relief.uniforms.uLight.value.set(0.35 + sceneState.pointer.x * 0.9, 0.55 + sceneState.pointer.y * 0.9, 1.0);
+  });
+
+  return (
+    <group>
+      <mesh material={shadow} position={[0.2, -0.28, -0.55]} scale={1.04}>
+        <planeGeometry args={[W, H]} />
+      </mesh>
+      <mesh geometry={geo} material={relief} />
     </group>
   );
 }
@@ -264,7 +362,11 @@ function Piece() {
     <group ref={root} position={[3, -1, 0]} scale={0.7}>
       {keys.map((k) => (
         <group key={k} ref={(el) => { wraps.current[k] = el; }} visible={k === "hero"}>
-          <PhotoFrame classic={textures[k].classic} red={textures[k].red} frameWood={frameWood} gold={gold} />
+          {slots[k].cutout ? (
+            <CutoutRelief cutout={slots[k].cutout!} />
+          ) : (
+            <PhotoFrame classic={textures[k].classic} red={textures[k].red} frameWood={frameWood} gold={gold} />
+          )}
         </group>
       ))}
     </group>

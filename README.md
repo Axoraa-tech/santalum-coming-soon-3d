@@ -28,6 +28,8 @@ New sections from the brand building document: **Why we exist / Mission / Core p
 
 The 3D visuals are the client's own product photos, each in a floating sandalwood frame with a gold lip that tilts with the pointer and turns as you scroll. Photos live in `public/products/` (cropped to 4:5) and are assigned to sections in [`lib/gallery.ts`](lib/gallery.ts): each section has a Classic photo and, optionally, a Red Sanders photo that the wood switch cross-fades to. The "Sacred across faiths" section also shows the Buddha carving, the Dharma-wheel pendant and prayer beads.
 
+**Cut-outs (best 3D look):** a product photo with its background removed (transparent PNG/WebP) plus a depth map is shown as a floating 3D relief with moving highlights and a soft shadow, no frame. Put both in `public/products/cutouts/` and add a `cutout` entry to the section's slot in `lib/gallery.ts`. If you only have the cut-out, a depth map can be generated from its shape (as done for the carved bead bracelet).
+
 To change a photo, add a 4:5 JPEG to `public/products/` and point the section's slot at it.
 
 All copy lives in [`lib/content.ts`](lib/content.ts).

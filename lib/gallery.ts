@@ -3,7 +3,16 @@
 // switches to Red Sanders Wood (or while the Two Woods section moves to Red).
 // All images are cropped to 4:5 and live in /public/products.
 
-export type Slot = { classic: string; red?: string; alt: string };
+/** A cut-out (transparent background) with a depth map: rendered as a floating 3D relief, no frame. */
+export type Cutout = { src: string; depth: string; aspect: number };
+export type Slot = { classic: string; red?: string; alt: string; cutout?: Cutout };
+
+// Cut-outs supplied by the client. aspect = width / height of the cut-out image.
+const carvedBeads: Cutout = {
+  src: "/products/cutouts/classic-carved-beads.webp",
+  depth: "/products/cutouts/classic-carved-beads-depth.png",
+  aspect: 1009 / 1400,
+};
 
 const p = (name: string) => `/products/${name}.jpg`;
 
@@ -15,10 +24,10 @@ export const slots: Record<string, Slot> = {
   manifesto: { classic: p("classic-birds-carving"), alt: "Sandalwood carving of two birds on a fruiting branch" },
   principles: { classic: p("classic-orchid-carving"), alt: "Sandalwood orchid carving with a butterfly" },
   collections: { classic: p("classic-hairpin"), red: p("red-sanders-bracelet"), alt: "Sandalwood plum-blossom hairpin" },
-  philosophy: { classic: p("classic-carved-beads"), alt: "Hand-carved sandalwood prayer bracelet" },
+  philosophy: { classic: p("classic-carved-beads"), alt: "Hand-carved sandalwood prayer bracelet", cutout: carvedBeads },
   making: { classic: p("classic-wheat-carving"), red: p("red-sanders-billet"), alt: "Sandalwood carving" },
   packaging: { classic: p("classic-mala"), alt: "Classic sandalwood mala" },
-  provenance: { classic: p("classic-carved-beads"), red: p("red-sanders-billet"), alt: "Sandalwood beads" },
+  provenance: { classic: p("classic-carved-beads"), alt: "Hand-carved sandalwood prayer bracelet", cutout: carvedBeads },
   founder: { classic: p("classic-orchid-carving"), alt: "Sandalwood orchid carving" },
   circle: { classic: p("classic-ridged-bracelet"), red: p("red-sanders-bracelet"), alt: "Sandalwood bead bracelet" },
 };

@@ -3,16 +3,15 @@
 import { useEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { onWoodChange, setWood } from "@/lib/sceneState";
+import { onWoodChange, sceneState, setWood } from "@/lib/sceneState";
 import { woods } from "@/lib/content";
-import Split from "./Split";
 
 /**
- * A tall section with a sticky panel. Scrolling through it moves the 3D heartwood
- * from classic sandalwood to red sanders wood; the copy follows.
+ * A tall section with a sticky panel. Scrolling through it moves the bracelet, and the whole
+ * page, from classic sandalwood to red sanders; leaving it restores the wood you had chosen.
  */
 export default function WoodCompare() {
-  const wrap = useRef<HTMLDivElement>(null);
+  const wrap = useRef<HTMLElement>(null);
   const bar = useRef<HTMLSpanElement>(null);
   const [active, setActive] = useState<"red" | "white">("white");
 
@@ -20,29 +19,46 @@ export default function WoodCompare() {
 
   useEffect(() => {
     gsap.registerPlugin(ScrollTrigger);
+    let before = 1;
     const st = ScrollTrigger.create({
       trigger: wrap.current,
       start: "top top",
       end: "bottom bottom",
+      onEnter: () => {
+        before = sceneState.targetMix;
+      },
+      onEnterBack: () => {
+        before = sceneState.targetMix;
+      },
       onUpdate: (self) => {
-        // starts on Classic, moves to Red as you scroll
-        const m = gsap.utils.clamp(0, 1, (self.progress - 0.35) / 0.3);
-        setWood(1 - m);
+        if (!self.isActive) return;
+        // starts on classic, moves to red as you scroll
+        const m = gsap.utils.clamp(0, 1, (self.progress - 0.22) / 0.3);
+        setWood(1 - m, { source: "scroll" });
         if (bar.current) bar.current.style.transform = `scaleX(${self.progress})`;
       },
-      onLeave: () => setWood(1),
-      onLeaveBack: () => setWood(1),
+      onLeave: () => setWood(before, { source: "scroll" }),
+      onLeaveBack: () => setWood(before, { source: "scroll" }),
     });
     return () => st.kill();
   }, []);
 
   return (
-    <section id="material" className="compare" ref={wrap} data-pose="0,-0.15,0.62,0.5,0.13" data-product="bracelet" aria-labelledby="compare-h">
+    <section
+      id="material"
+      className="compare"
+      ref={wrap}
+      data-pose="0,-0.1,0.6,0.5,0.14"
+      data-product="bracelet"
+      data-ring="frame"
+      data-shot="material"
+      data-enter="0.04"
+      aria-labelledby="compare-h"
+    >
       <div className="compare__sticky">
         <header className="compare__head">
-          <p className="eyebrow">The material</p>
-          <h2 id="compare-h" className="display" data-split>
-            <Split text={woods.heading} />
+          <h2 id="compare-h" className="h2" data-split>
+            {woods.heading}
           </h2>
           <p className="compare__intro">{woods.intro}</p>
         </header>
@@ -50,11 +66,10 @@ export default function WoodCompare() {
         <div className="compare__cols">
           {woods.items.map((w) => (
             <article key={w.key} className={`wood wood--${w.key} ${active === w.key ? "is-active" : ""}`}>
-              <p className="wood__label">
-                <i className={`swatch swatch--${w.key}`} aria-hidden /> {w.label}
+              <p className="wood__label">{w.label}</p>
+              <p className="wood__botanical">
+                <em>{w.botanical}</em> · {w.family}
               </p>
-              <p className="wood__botanical">{w.botanical}</p>
-              <p className="wood__family">{w.family}</p>
               <p className="wood__line">{w.line}</p>
               <dl className="wood__facts">
                 {w.facts.map((f) => (
@@ -69,11 +84,11 @@ export default function WoodCompare() {
         </div>
 
         <div className="compare__progress" aria-hidden>
-          <span className="compare__end">Classic</span>
+          <span>{woods.items[0].label}</span>
           <span className="compare__rail">
             <span ref={bar} />
           </span>
-          <span className="compare__end">Red Sanders</span>
+          <span>{woods.items[1].label}</span>
         </div>
       </div>
     </section>

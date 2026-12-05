@@ -5,14 +5,82 @@ import { useEffect, useState } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import Lenis from "lenis";
-import { onWoodChange, sceneState, type Product } from "@/lib/sceneState";
+import { onWoodChange, sceneState, setWood, type Anchor, type Product, type RingMode } from "@/lib/sceneState";
 import LogoLockup from "./LogoLockup";
+import SanskritRing from "./SanskritRing";
 
 const Scene = dynamic(() => import("./three/Scene"), { ssr: false });
 
 function readPose(el: Element) {
   const [x, y, scale, tilt, my] = (el.getAttribute("data-pose") ?? "0,0,1,0.3").split(",").map(Number);
   return { x, y, scale, tilt, my: Number.isFinite(my) ? my : undefined };
+}
+
+/**
+ * Scroll stops for the 3D piece: it rests in a section's pose while that section fills the
+ * screen, and travels to the next pose in between.
+ */
+function measureAnchors() {
+  const vh = window.innerHeight;
+  const compact = window.matchMedia("(max-width: 760px), (max-width: 1100px) and (orientation: portrait)").matches;
+  const list: Anchor[] = [...document.querySelectorAll<HTMLElement>("[data-pose]")].map((el) => {
+    const top = el.getBoundingClientRect().top + window.scrollY;
+    const h = el.offsetHeight;
+    // how early the piece arrives, in screens before the section's top (data-enter, data-enter-compact)
+    const enter = Number((compact && el.dataset.enterCompact) || el.dataset.enter || 0.3);
+    let from = top - vh * enter;
+    let to = top + h - vh * 0.72;
+    if (to < from) from = to = (from + to) / 2;
+    return {
+      from,
+      to,
+      pose: readPose(el),
+      product: (el.getAttribute("data-product") as Product) ?? "bracelet",
+      ring: (el.getAttribute("data-ring") as RingMode) ?? "off",
+      id: el.getAttribute("data-shot") || el.id || "hero",
+    };
+  });
+  list.sort((a, b) => a.from - b.from);
+  for (let i = 1; i < list.length; i++) {
+    // a short gap still gets a travel of at least a third of a screen
+    const gap = list[i].from - list[i - 1].to;
+    if (gap < vh * 0.33) {
+      const need = (vh * 0.33 - gap) / 2;
+      list[i - 1].to -= need;
+      list[i].from += need;
+      if (list[i - 1].to < list[i - 1].from) list[i - 1].to = list[i - 1].from;
+      if (list[i].from > list[i].to) list[i].to = list[i].from;
+    }
+  }
+  sceneState.anchors = list;
+}
+
+const THEME_COLOR = { white: "#EADFCB", red: "#EFDAD3" };
+
+/** Change the page's wood. A tap (or the one-time preview) wipes the new colour in as a circle. */
+function applyWood(next: "white" | "red", origin?: { x: number; y: number }) {
+  const root = document.documentElement;
+  if (root.dataset.wood === next) return;
+  const set = () => {
+    root.dataset.wood = next;
+    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", THEME_COLOR[next]);
+  };
+  const doc = document as Document & { startViewTransition?: (cb: () => void) => { ready: Promise<void> } };
+  if (!origin || !doc.startViewTransition || sceneState.reducedMotion) {
+    set();
+    return;
+  }
+  const { x, y } = origin;
+  const r = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+  const vt = doc.startViewTransition(set);
+  vt.ready
+    .then(() => {
+      root.animate(
+        { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${r}px at ${x}px ${y}px)`] },
+        { duration: 1000, easing: "cubic-bezier(.7,0,.2,1)", pseudoElement: "::view-transition-new(root)" },
+      );
+    })
+    .catch(() => {});
 }
 
 /**
@@ -28,7 +96,7 @@ export default function Experience({ children }: { children: React.ReactNode }) 
   useEffect(() => {
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     sceneState.reducedMotion = reduced;
-    const t = setTimeout(() => setMinTime(true), reduced ? 600 : 4300);
+    const t = setTimeout(() => setMinTime(true), reduced ? 600 : 4200);
     // never trap the visitor behind the loader
     const failSafe = setTimeout(() => setReady(true), 7000);
     try {
@@ -47,30 +115,12 @@ export default function Experience({ children }: { children: React.ReactNode }) 
     if (!webgl) setReady(true);
   }, [webgl]);
 
-  // soft gold light that follows the pointer (fine pointers only)
-  useEffect(() => {
-    if (!window.matchMedia("(pointer: fine)").matches) return;
-    const light = document.querySelector<HTMLElement>(".spotlight");
-    if (!light) return;
-    let raf = 0;
-    const onMove = (e: PointerEvent) => {
-      cancelAnimationFrame(raf);
-      raf = requestAnimationFrame(() => {
-        light.style.transform = `translate3d(${e.clientX}px, ${e.clientY}px, 0)`;
-      });
-    };
-    window.addEventListener("pointermove", onMove, { passive: true });
-    return () => {
-      window.removeEventListener("pointermove", onMove);
-      cancelAnimationFrame(raf);
-    };
-  }, []);
-
-  // keep UI accents in step with the material on screen
+  // the page colour follows the wood; only taps and the preview get the circular wipe
   useEffect(
     () =>
-      onWoodChange((mix) => {
-        document.documentElement.dataset.wood = mix > 0.5 ? "white" : "red";
+      onWoodChange((mix, opts) => {
+        const next = mix > 0.5 ? "white" : "red";
+        applyWood(next, opts.source === "scroll" ? undefined : opts.origin);
       }),
     [],
   );
@@ -81,12 +131,16 @@ export default function Experience({ children }: { children: React.ReactNode }) 
 
     gsap.registerPlugin(ScrollTrigger);
     const reduced = sceneState.reducedMotion;
-    const lenis = reduced ? null : new Lenis({ lerp: 0.085, smoothWheel: true, wheelMultiplier: 0.9, touchMultiplier: 1 });
+    const lenis = reduced ? null : new Lenis({ lerp: 0.09, smoothWheel: true, wheelMultiplier: 0.9, touchMultiplier: 1 });
     let raf = 0;
+    const onNativeScroll = () => {
+      sceneState.scroll = window.scrollY;
+    };
     if (lenis) {
-      lenis.on("scroll", (e: { velocity: number; progress: number }) => {
+      lenis.on("scroll", (e: { velocity: number; progress: number; scroll: number }) => {
         sceneState.velocity = e.velocity;
         sceneState.progress = e.progress;
+        sceneState.scroll = e.scroll;
         ScrollTrigger.update();
       });
       const tick = (time: number) => {
@@ -94,7 +148,10 @@ export default function Experience({ children }: { children: React.ReactNode }) 
         raf = requestAnimationFrame(tick);
       };
       raf = requestAnimationFrame(tick);
+    } else {
+      window.addEventListener("scroll", onNativeScroll, { passive: true });
     }
+    sceneState.scroll = window.scrollY;
     const decay = gsap.ticker.add(() => {
       sceneState.velocity *= 0.92;
     });
@@ -106,62 +163,80 @@ export default function Experience({ children }: { children: React.ReactNode }) 
       const target = document.querySelector(a.getAttribute("href")!);
       if (!target) return;
       e.preventDefault();
-      if (lenis) lenis.scrollTo(target as HTMLElement, { offset: 0 });
+      if (lenis) lenis.scrollTo(target as HTMLElement, { offset: 0, duration: 1.6 });
       else target.scrollIntoView();
     };
     document.addEventListener("click", onClick);
 
-    const ctx = gsap.context(() => {
-      // hero entrance
-      gsap.from("[data-hero] > *", {
-        y: reduced ? 0 : 40,
-        opacity: 0,
-        duration: 1.4,
-        stagger: 0.12,
-        ease: "expo.out",
-        delay: 0.15,
-      });
-      gsap.from(".site-header", { opacity: 0, y: -16, duration: 1.2, delay: 0.5, ease: "expo.out" });
+    // a one-time preview: about five seconds in, show the other wood for three seconds, then return
+    let userPicked = false;
+    const offPick = onWoodChange((_, o) => {
+      if (o.source === "user") userPicked = true;
+    });
+    const timers: number[] = [];
+    if (!reduced) {
+      timers.push(
+        window.setTimeout(() => {
+          if (userPicked || window.scrollY > innerHeight * 0.4) return;
+          const start = sceneState.targetMix > 0.5 ? 1 : 0;
+          const btn = (w: string) => document.querySelector<HTMLElement>(`.site-header .switch button[data-wood="${w}"]`);
+          const centre = (el: HTMLElement | null) => {
+            const r = el?.getBoundingClientRect();
+            return r ? { x: r.left + r.width / 2, y: r.top + r.height / 2 } : undefined;
+          };
+          setWood(1 - start, { origin: centre(btn(start ? "red" : "white")), source: "auto" });
+          timers.push(
+            window.setTimeout(() => {
+              if (userPicked) return;
+              setWood(start, { origin: centre(btn(start ? "white" : "red")), source: "auto" });
+            }, 3000),
+          );
+        }, 5000),
+      );
+    }
 
-      // object poses per section
-      document.querySelectorAll("[data-pose]").forEach((el) => {
-        ScrollTrigger.create({
-          trigger: el,
-          start: "top 55%",
-          end: "bottom 45%",
-          onToggle: (self) => {
-            if (self.isActive) {
-              sceneState.pose = readPose(el);
-              sceneState.product = (el.getAttribute("data-product") as Product) ?? sceneState.product;
-              // the camera's shot for this section: data-shot, else the section's id or class
-              const shot = el.getAttribute("data-shot") || el.id || [...el.classList].find((c) => c !== "section") || "hero";
-              if (shot !== sceneState.shot) {
-                sceneState.shot = shot;
-                sceneState.shotAt = performance.now() / 1000;
-              }
-            }
-          },
-        });
-      });
+    const ctx = gsap.context(() => {
+      // hero entrance: the line, then the word letter by letter, then the bowl rises
+      const tl = gsap.timeline({ delay: 0.1 });
+      tl.from(".site-header", { opacity: 0, y: -14, duration: 1.1, ease: "expo.out" }, 0)
+        .from(".hero__line", { opacity: 0, y: 18, filter: "blur(6px)", duration: 1.1, ease: "expo.out" }, 0.1)
+        .from(".hero__word .ch", { yPercent: 40, opacity: 0, filter: "blur(12px)", duration: 1.3, stagger: 0.06, ease: "expo.out" }, 0.2)
+        .from(".hero .piece", { y: reduced ? 0 : innerHeight * 0.5, duration: 1.7, ease: "expo.out" }, 0.35)
+        .from(".hero__photo", { opacity: 0, duration: 1.4, ease: "power2.out" }, 1.0)
+        .from(".hero .piece__notes", { opacity: 0, duration: 0.9, ease: "power2.out" }, 1.5)
+        .from(".hero__foot > *", { opacity: 0, y: 12, duration: 0.9, stagger: 0.08, ease: "expo.out" }, 1.3);
+
+      // hero scroll: the bowl and photo lift and grow a little, the word sinks and fades
+      if (!reduced) {
+        gsap
+          .timeline({ scrollTrigger: { trigger: ".hero", start: "top top", end: "bottom top", scrub: 0.5 } })
+          .to(".hero .piece, .hero__photo", { yPercent: -14, scale: 1.06, ease: "none" }, 0)
+          .to(".hero__word", { yPercent: 30, opacity: 0.2, ease: "none" }, 0);
+        // the line, labels and footer are gone before the bracelet rises through
+        gsap
+          .timeline({ scrollTrigger: { trigger: ".hero", start: "top top", end: "40% top", scrub: 0.4 } })
+          .to(".hero__line, .hero__foot, .hero .piece__notes", { opacity: 0, y: -24, ease: "none" }, 0);
+      }
 
       // word-by-word headline reveals
       document.querySelectorAll<HTMLElement>("[data-split]").forEach((el) => {
-        gsap.from(el.querySelectorAll(".w > span"), {
-          yPercent: reduced ? 0 : 110,
-          opacity: reduced ? 0 : 1,
-          duration: 1.3,
-          stagger: 0.06,
+        const words = el.querySelectorAll(".w > span");
+        if (!words.length) return;
+        gsap.from(words, {
+          yPercent: reduced ? 0 : 105,
+          duration: 1.2,
+          stagger: 0.05,
           ease: "expo.out",
-          scrollTrigger: { trigger: el, start: "top 85%" },
+          scrollTrigger: { trigger: el, start: "top 86%" },
         });
       });
 
       // general fade-up reveals
       document.querySelectorAll<HTMLElement>("[data-reveal]").forEach((el) => {
         gsap.from(el, {
-          y: reduced ? 0 : 36,
+          y: reduced ? 0 : 28,
           opacity: 0,
-          duration: 1.3,
+          duration: 1.2,
           ease: "expo.out",
           delay: Number(el.dataset.delay ?? 0),
           scrollTrigger: { trigger: el, start: "top 88%" },
@@ -173,7 +248,7 @@ export default function Experience({ children }: { children: React.ReactNode }) 
         gsap.from(el, {
           scaleX: 0,
           transformOrigin: "left center",
-          duration: 1.6,
+          duration: 1.5,
           ease: "expo.inOut",
           scrollTrigger: { trigger: el, start: "top 90%" },
         });
@@ -183,33 +258,35 @@ export default function Experience({ children }: { children: React.ReactNode }) 
       const steps = gsap.utils.toArray<HTMLElement>("[data-step]");
       if (steps.length) {
         gsap.from(steps, {
-          opacity: 0.15,
-          y: reduced ? 0 : 20,
+          opacity: 0.2,
           stagger: 0.25,
           ease: "none",
-          scrollTrigger: { trigger: "[data-steps]", start: "top 80%", end: "bottom 50%", scrub: true },
+          scrollTrigger: { trigger: "[data-steps]", start: "top 85%", end: "bottom 55%", scrub: true },
         });
       }
-
-      // parallax on large numerals / kickers
-      document.querySelectorAll<HTMLElement>("[data-parallax]").forEach((el) => {
-        gsap.to(el, {
-          yPercent: Number(el.dataset.parallax),
-          ease: "none",
-          scrollTrigger: { trigger: el, start: "top bottom", end: "bottom top", scrub: true },
-        });
-      });
     });
 
     ScrollTrigger.config({ ignoreMobileResize: true });
+    ScrollTrigger.addEventListener("refresh", measureAnchors);
     ScrollTrigger.refresh();
+    measureAnchors();
     const onOrient = () => setTimeout(() => ScrollTrigger.refresh(), 350);
     window.addEventListener("orientationchange", onOrient);
+    // fonts and images change section heights: measure again once they are in
+    void document.fonts?.ready.then(() => ScrollTrigger.refresh());
+    const onLoad = () => ScrollTrigger.refresh();
+    window.addEventListener("load", onLoad, { once: true });
+
     return () => {
       ctx.revert();
+      offPick();
+      timers.forEach(clearTimeout);
       gsap.ticker.remove(decay);
       document.removeEventListener("click", onClick);
       window.removeEventListener("orientationchange", onOrient);
+      window.removeEventListener("scroll", onNativeScroll);
+      window.removeEventListener("load", onLoad);
+      ScrollTrigger.removeEventListener("refresh", measureAnchors);
       cancelAnimationFrame(raf);
       lenis?.destroy();
       ScrollTrigger.getAll().forEach((s) => s.kill());
@@ -222,11 +299,10 @@ export default function Experience({ children }: { children: React.ReactNode }) 
         <LogoLockup id="loader" />
       </div>
 
-      <div className="spotlight" aria-hidden />
       <div className="stage" aria-hidden>
-        {webgl ? <Scene onReady={() => setReady(true)} /> : <div className="stage__fallback" />}
-        <div className="stage__vignette" />
+        {webgl ? <Scene onReady={() => setReady(true)} /> : null}
       </div>
+      <SanskritRing />
 
       {children}
     </>

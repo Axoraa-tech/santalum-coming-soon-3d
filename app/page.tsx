@@ -7,7 +7,6 @@ import Countdown from "@/components/Countdown";
 import CircleForm from "@/components/CircleForm";
 import HeritageLockup from "@/components/HeritageLockup";
 import Marquee from "@/components/Marquee";
-import { faithPhotos } from "@/lib/gallery";
 import {
   circle,
   collections,
@@ -64,7 +63,7 @@ export default function Home() {
 
       <main id="top">
         {/* HERO */}
-        <section className="hero" data-pose="2.1,0,1,0.35" data-product="hero" aria-labelledby="hero-h">
+        <section className="hero" data-pose="2.1,0,1,0.35" data-product="bracelet" aria-labelledby="hero-h">
           <div className="hero__inner" data-hero>
             <p className="origin-line">
               <span className="origin-line__rule" aria-hidden />
@@ -104,7 +103,7 @@ export default function Home() {
         <Marquee words={brandWords} />
 
         {/* INTRO */}
-        <section className="section intro" data-pose="-1.9,0.1,0.9,0.6" data-product="intro" aria-labelledby="intro-h">
+        <section className="section intro" data-pose="-1.9,0.1,0.9,0.6" data-product="bracelet" aria-labelledby="intro-h">
           <div className="col col--right">
             <p className="kicker" data-reveal>
               {intro.kicker}
@@ -130,7 +129,7 @@ export default function Home() {
         <WoodCompare />
 
         {/* SACRED ACROSS FAITHS */}
-        <section className="section faiths" data-pose="2.2,0,0.8,0.3" data-product="faiths" aria-labelledby="faiths-h">
+        <section className="section faiths" data-pose="2.2,0,0.8,0.3" data-product="bracelet" aria-labelledby="faiths-h">
           <div className="col col--left col--wide">
             <p className="eyebrow" data-reveal>
               {faiths.eyebrow}
@@ -150,15 +149,6 @@ export default function Home() {
                 </li>
               ))}
             </ul>
-            <ul className="faith-photos">
-              {faithPhotos.map((f, i) => (
-                <li key={f.src} className="faith-photo" data-reveal data-delay={i * 0.08}>
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={f.src} alt={f.caption} loading="lazy" width={480} height={600} />
-                  <span>{f.caption}</span>
-                </li>
-              ))}
-            </ul>
             <p className="coda" data-reveal>
               {faiths.coda.map((l) => (
                 <span key={l}>{l}</span>
@@ -168,7 +158,7 @@ export default function Home() {
         </section>
 
         {/* VISION · MISSION · CORE PRINCIPLES (brand building document) */}
-        <section className="section manifesto" data-pose="-2.2,0,0.78,0.3" data-product="manifesto" aria-labelledby="vision-h">
+        <section className="section manifesto" data-pose="-2.2,0,0.78,0.3" data-product="bracelet" aria-labelledby="vision-h">
           <div className="col col--right col--wide">
             <p className="eyebrow" data-reveal>
               {manifesto.visionLabel}
@@ -215,7 +205,7 @@ export default function Home() {
         </section>
 
         {/* PRINCIPLES */}
-        <section className="section principles" data-pose="2.1,-0.1,0.9,0.2" data-product="principles" aria-labelledby="principles-h">
+        <section className="section principles" data-pose="2.1,-0.1,0.9,0.2" data-product="ring" aria-labelledby="principles-h">
           <div className="col col--left col--wide">
             <p className="eyebrow" data-reveal>
               Our principles
@@ -241,7 +231,7 @@ export default function Home() {
         </section>
 
         {/* COLLECTIONS */}
-        <section className="section collections" data-pose="-2.2,0.1,0.95,0.9" data-product="collections" aria-labelledby="collections-h">
+        <section className="section collections" data-pose="-2.2,0.1,0.95,0.9" data-product="earrings" aria-labelledby="collections-h">
           <div className="col col--right col--wide">
             <p className="eyebrow" data-reveal>
               The collections
@@ -266,7 +256,7 @@ export default function Home() {
         </section>
 
         {/* DESIGN PHILOSOPHY + PRODUCT ARCHITECTURE */}
-        <section className="section philosophy" data-pose="2.2,0,0.78,0.3" data-product="philosophy" aria-labelledby="philo-h">
+        <section className="section philosophy" data-pose="2.2,0,0.78,0.3" data-product="bracelet" aria-labelledby="philo-h">
           <div className="col col--left col--wide">
             <p className="eyebrow" data-reveal>
               {philosophy.label}
@@ -298,7 +288,7 @@ export default function Home() {
         </section>
 
         {/* MAKING */}
-        <section className="section making" data-pose="0,1.3,0.5,1.1" data-product="making" aria-labelledby="making-h">
+        <section className="section making" data-pose="0,1.3,0.5,1.1" data-product="bracelet" aria-labelledby="making-h">
           <div className="col col--center">
             <h2 id="making-h" className="display" data-split>
               <Split text={making.heading} />
@@ -318,7 +308,7 @@ export default function Home() {
         </section>
 
         {/* PACKAGING — keepsake box */}
-        <section className="section packaging" data-pose="2.1,-0.1,0.95,0.3" data-product="packaging" aria-labelledby="pack-h">
+        <section className="section packaging" data-pose="2.1,-0.1,0.95,0.3" data-product="box" aria-labelledby="pack-h">
           <div className="col col--left col--wide">
             <p className="eyebrow" data-reveal>
               {packaging.label}
@@ -346,7 +336,7 @@ export default function Home() {
         </section>
 
         {/* PROVENANCE */}
-        <section className="section provenance" data-pose="2,0,0.8,0.3" data-product="provenance" aria-labelledby="prov-h">
+        <section className="section provenance" data-pose="2,0,0.8,0.3" data-product="box" aria-labelledby="prov-h">
           <div className="col col--left col--wide">
             <p className="eyebrow" data-reveal>
               Provenance
@@ -408,7 +398,7 @@ export default function Home() {
         </section>
 
         {/* FOUNDER */}
-        <section className="section founder" data-pose="-2.1,0,0.85,0.5" data-product="founder" aria-label="A note from the founder">
+        <section className="section founder" data-pose="-2.1,0,0.85,0.5" data-product="ring" aria-label="A note from the founder">
           <figure className="col col--right" data-reveal>
             <span className="quote__mark" aria-hidden>
               “
@@ -422,7 +412,7 @@ export default function Home() {
         </section>
 
         {/* CIRCLE */}
-        <section id="circle" className="section circle" data-pose="-2.75,-0.2,0.6,0.4" data-product="circle" aria-labelledby="circle-h">
+        <section id="circle" className="section circle" data-pose="-2.75,-0.2,0.6,0.4" data-product="bracelet" aria-labelledby="circle-h">
           <div className="circle__card" data-reveal>
             <Emblem className="circle__emblem" />
             <h2 id="circle-h" className="display">

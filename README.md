@@ -24,13 +24,18 @@ Built with Next.js 16, React 19, Three.js / React Three Fiber, GSAP ScrollTrigge
 
 New sections from the brand building document: **Why we exist / Mission / Core principles / Positioning / Narrative**, **Design philosophy + Product architecture (five levels)** and **Packaging philosophy**.
 
-### 3D photo frames
+### 3D products by section
 
-The 3D visuals are the client's own product photos, each in a floating sandalwood frame with a gold lip that tilts with the pointer and turns as you scroll. Photos live in `public/products/` (cropped to 4:5) and are assigned to sections in [`lib/gallery.ts`](lib/gallery.ts): each section has a Classic photo and, optionally, a Red Sanders photo that the wood switch cross-fades to. The "Sacred across faiths" section also shows the Buddha carving, the Dharma-wheel pendant and prayer beads.
+| Section | Piece |
+| --- | --- |
+| Hero, intro, Two Woods, vision & mission, design philosophy, making, sign-up | Bead bracelet with guru bead and silk tassel |
+| Principles, founder | Sandalwood band with gold inlay and liner |
+| Collections | Pair of drop earrings |
+| Packaging, provenance | Keepsake box (lid opens to show velvet lining and beads) |
 
-**Cut-outs (best 3D look):** a product photo with its background removed (transparent PNG/WebP) plus a depth map is shown as a floating 3D relief with moving highlights and a soft shadow, no frame. Put both in `public/products/cutouts/` and add a `cutout` entry to the section's slot in `lib/gallery.ts`. If you only have the cut-out, a depth map can be generated from its shape (as done for the carved bead bracelet).
+Each section picks its piece with `data-product` (and position with `data-pose`) in `app/page.tsx`. All pieces share the same wood material, so the Red ↔ Classic switch applies to every one.
 
-To change a photo, add a 4:5 JPEG to `public/products/` and point the section's slot at it.
+Also: the hero carries **"From the Land of Toys, Channapatna"**, and a **Sacred across faiths** section explains why sandalwood is precious in Hindu, Muslim, Christian, Buddhist and Jain traditions. Classic Sandalwood leads throughout; red sandalwood is called **Red Sanders Wood**.
 
 All copy lives in [`lib/content.ts`](lib/content.ts).
 

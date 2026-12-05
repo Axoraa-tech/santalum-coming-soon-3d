@@ -17,7 +17,7 @@ export const brand = {
 
 export const site = {
   name: "Santalum Aroma",
-  descriptor: "Sandalwood Jewellery · Objects · Gifting · From the Land of Toys, Channapatna",
+  descriptor: "Sandalwood Jewellery · Objects · Gifting · India",
   title: "Santalum Aroma — Classic Sandalwood & Red Sanders Wood Jewellery from India",
   description:
     "Santalum Aroma is an Indian house of sandalwood jewellery, established 1985. Fine jewellery, beads and objects hand-finished from classic sandalwood (Santalum album) and red sanders wood (Pterocarpus santalinus). Opening soon.",

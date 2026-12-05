@@ -2265,3 +2265,50 @@ body {
   .origin-line { font-size: 11px; letter-spacing: 0.12em; }
   .origin-line__rule { display: none; }
 }
+
+/* ---------- Footer: "From the Land of Toys · Channapatna" ---------- */
+.footer__origin {
+  display: flex;
+  align-items: center;
+  gap: clamp(14px, 2vw, 28px);
+  margin: 0 0 18px;
+  padding-bottom: 34px;
+  border-bottom: 1px solid rgba(196, 151, 90, 0.16);
+}
+.footer__origin-rule {
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(196, 151, 90, 0.7));
+}
+.footer__origin-rule + .footer__origin-text + .footer__origin-rule {
+  background: linear-gradient(90deg, rgba(196, 151, 90, 0.7), transparent);
+}
+.footer__origin-text {
+  flex: none;
+  font-family: "Cinzel", var(--serif);
+  font-size: clamp(18px, 2.4vw, 36px);
+  letter-spacing: 0.18em;
+  text-transform: uppercase; /* client asked for this line in capitals */
+  text-align: center;
+  background: linear-gradient(180deg, #f6dfa6 0%, #dcb36a 55%, #a8783a 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.footer__origin-text strong {
+  font-weight: 500;
+}
+.footer__origin-dot {
+  padding: 0 0.2em;
+}
+@media (max-width: 760px), (max-width: 1100px) and (orientation: portrait) {
+  .footer__origin-text {
+    flex: 1;
+    font-size: clamp(15px, 4.6vw, 26px);
+    letter-spacing: 0.12em;
+    line-height: 1.5;
+  }
+  .footer__origin-text strong { display: block; }
+  .footer__origin-dot { display: none; }
+  .footer__origin-rule { display: none; }
+}

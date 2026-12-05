@@ -432,6 +432,13 @@ export default function Home() {
       <Marquee words={brandWords} reverse />
 
       <footer className="footer">
+        <p className="footer__origin">
+          <span className="footer__origin-rule" aria-hidden />
+          <span className="footer__origin-text">
+            From the Land of Toys <span className="footer__origin-dot">·</span> <strong>Channapatna</strong>
+          </span>
+          <span className="footer__origin-rule" aria-hidden />
+        </p>
         <div className="footer__brand">
           <Emblem className="footer__emblem" />
           <div>

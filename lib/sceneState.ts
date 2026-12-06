@@ -11,6 +11,9 @@ export type Pose = {
   /** optional scale on phones/portrait tablets, used instead of `scale` there */
   ms?: number;
 };
+/** Beads on the wrist mala: 27, a traditional quarter of the 108-bead japa mala. */
+export const MALA_BEADS = 27;
+
 export type Product = "bracelet" | "ring" | "earrings" | "box" | "none";
 
 /**

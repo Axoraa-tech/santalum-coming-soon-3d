@@ -4,7 +4,7 @@ import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { useCallback, useEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
-import { locate, sceneState, type Pose, type Product } from "@/lib/sceneState";
+import { locate, MALA_BEADS, sceneState, type Pose, type Product } from "@/lib/sceneState";
 import { createGoldMaterial, createSilkMaterial, createWoodMaterial, woodMaterials, type WoodMaterial } from "./woodMaterial";
 import { Earrings, KeepsakeBox, Ring } from "./Products";
 import { Inscriptions } from "./Inscriptions";
@@ -51,7 +51,7 @@ export const MALA_RADIUS = 1.8;
  * a gold thread, each bead streams down the ray glowing and cools into wood on the thread, and
  * the guru bead lands last as the knot is tied. Times in seconds from the start.
  */
-const SEQ = { ret: 0, retLen: 1.0, desc: 1.0, draw: 1.45, drawLen: 3.9, fall: 0.55, cool: 1.0 };
+const SEQ = { ret: 0, retLen: 1.0, desc: 1.0, draw: 1.45, drawLen: 3.6, fall: 0.6, cool: 1.0 };
 const SEQ_TIE = SEQ.draw + SEQ.drawLen;
 const SEQ_END = SEQ_TIE + 1.2;
 /** Play again only if the visitor comes back to the section after this long. */
@@ -76,7 +76,8 @@ const THREAD_FRAG = /* glsl */ `
     if (a > uArc || uAlpha < 0.003) discard; gl_FragColor = vec4(uColor, uAlpha); }`;
 
 /**
- * A japa mala: 108 hand-turned sandalwood beads, gold markers, and a gold guru bead with a silk
+ * A wrist mala: 27 hand-turned sandalwood beads (a quarter of the 108-bead japa mala), gold
+ * markers after the 9th and 18th, and a gold guru bead with a silk
  * tassel. Beads are spaced by their real arc length so they sit shoulder to shoulder.
  *
  * In the Two Woods section it is born of light: see SEQ. Everywhere else it rests, complete.
@@ -86,7 +87,7 @@ export function Bracelet({ guruRef, tasselRef }: { guruRef: React.RefObject<THRE
   const meshes = useRef<(THREE.Object3D | null)[]>([]);
   const seqRef = useRef({ start: -1, lastEnd: -1e9 });
   const beamRef = useRef<THREE.Mesh>(null);
-  const BEADS = 108;
+  const BEADS = MALA_BEADS;
   const ROND_W = 0.05;
   const GURU_R = 0.13;
   const GAP = 0.006;
@@ -96,7 +97,7 @@ export function Bracelet({ guruRef, tasselRef }: { guruRef: React.RefObject<THRE
     const seq: Kind[] = ["guru", "rondelle"];
     for (let i = 1; i <= BEADS; i++) {
       seq.push("bead");
-      if (i % 27 === 0 && i < BEADS) seq.push("rondelle");
+      if (i % 9 === 0 && i < BEADS) seq.push("rondelle");
     }
     seq.push("rondelle");
     const fixed = seq.reduce((s, k) => s + (k === "guru" ? GURU_R * 2 + GAP : k === "rondelle" ? ROND_W + GAP : 0), 0);
@@ -114,11 +115,11 @@ export function Bracelet({ guruRef, tasselRef }: { guruRef: React.RefObject<THRE
     return { items: out, BEAD_R: beadR };
   }, []);
 
-  const beadGeo = useMemo(() => new THREE.SphereGeometry(BEAD_R, 32, 24), [BEAD_R]);
+  const beadGeo = useMemo(() => new THREE.SphereGeometry(BEAD_R, 64, 48), [BEAD_R]);
   const rondGeo = useMemo(() => new THREE.TorusGeometry(0.07, 0.03, 16, 40), []);
   const guruGeo = useMemo(() => new THREE.SphereGeometry(GURU_R, 64, 48), []);
 
-  // a handful of grain variations shared round the strand (108 separate shaders would be heavy)
+  // a handful of grain variations shared round the strand
   const woodMats = useMemo<WoodMaterial[]>(
     () =>
       Array.from({ length: 9 }, (_, i) =>

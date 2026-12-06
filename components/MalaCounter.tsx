@@ -1,10 +1,10 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { sceneState } from "@/lib/sceneState";
+import { MALA_BEADS, sceneState } from "@/lib/sceneState";
 
 /**
- * "000 / 108" during the born-of-light sequence in the Two Woods section: "Returning to light",
+ * "000 / 027" during the born-of-light sequence in the Two Woods section: "Returning to light",
  * then "Born of light" as the beads are threaded, then "Tied · complete", then it fades away.
  * Plays again whenever the sequence replays. Reads shared state each frame (no re-renders).
  */
@@ -23,7 +23,7 @@ export default function MalaCounter() {
       const st = sceneState.story;
       const box = el.current;
       if (box && num.current && cap.current) {
-        const count = st.phase === "return" ? 108 : m.count;
+        const count = st.phase === "return" ? MALA_BEADS : m.count;
         if (count !== shown) {
           shown = count;
           num.current.textContent = String(count).padStart(3, "0");
@@ -46,8 +46,8 @@ export default function MalaCounter() {
   return (
     <div ref={el} className="mala-count" aria-hidden>
       <span className="mala-count__num">
-        <span ref={num}>108</span>
-        <span className="mala-count__of"> / 108</span>
+        <span ref={num}>{String(MALA_BEADS).padStart(3, "0")}</span>
+        <span className="mala-count__of"> / {String(MALA_BEADS).padStart(3, "0")}</span>
       </span>
       <span ref={cap} className="mala-count__cap">
         Born of light

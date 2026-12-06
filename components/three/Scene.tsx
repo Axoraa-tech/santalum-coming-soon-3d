@@ -4,11 +4,10 @@ import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { useCallback, useEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
-import { sceneState } from "@/lib/sceneState";
+import { locate, sceneState, type Pose, type Product } from "@/lib/sceneState";
 import { createGoldMaterial, createSilkMaterial, createWoodMaterial, woodMaterials, type WoodMaterial } from "./woodMaterial";
 import { Earrings, KeepsakeBox, Ring } from "./Products";
 import { Inscriptions } from "./Inscriptions";
-import type { Product } from "@/lib/sceneState";
 
 const damp = THREE.MathUtils.damp;
 
@@ -17,7 +16,7 @@ const BASE_Z = 7.2;
 const BASE_FOV = 32;
 
 /** Soft studio lighting: a neutral room environment for reflections, plus warm key and rim lights. */
-function Studio() {
+export function Studio() {
   const { gl, scene } = useThree();
   useEffect(() => {
     const pmrem = new THREE.PMREMGenerator(gl);
@@ -48,7 +47,7 @@ type Item = { kind: Kind; angle: number };
  * guru bead with a silk tassel. Beads are spaced by their real arc length so they sit
  * shoulder to shoulder, as on a strung bracelet.
  */
-function Bracelet({ guruRef }: { guruRef: React.RefObject<THREE.Mesh | null> }) {
+export function Bracelet({ guruRef }: { guruRef: React.RefObject<THREE.Mesh | null> }) {
   const group = useRef<THREE.Group>(null);
   const BEAD_R = 0.235;
   const ROND_W = 0.07;
@@ -128,7 +127,7 @@ function Bracelet({ guruRef }: { guruRef: React.RefObject<THREE.Mesh | null> }) 
 }
 
 /** Silk tassel hanging from the guru bead. Its origin is the guru bead's centre; it is kept upright by gravity. */
-function Tassel() {
+export function Tassel() {
   const gold = useMemo(() => createGoldMaterial(), []);
   const silk = useMemo(() => createSilkMaterial(), []);
   const silkRed = useMemo(() => new THREE.Color("#4a0f0c"), []);
@@ -244,84 +243,134 @@ function Motes({ count }: { count: number }) {
   return <points geometry={geometry} material={material} />;
 }
 
+const smoother = (t: number) => t * t * t * (t * (t * 6 - 15) + 10);
+const clamp01 = (t: number) => Math.min(1, Math.max(0, t));
+const band = (t: number, a: number, b: number) => smoother(clamp01((t - a) / (b - a)));
+const keys: Exclude<Product, "none">[] = ["bracelet", "ring", "earrings", "box"];
+/** roughly how far each piece reaches from its centre, in the piece's own units */
+const RADIUS: Record<Exclude<Product, "none">, number> = { bracelet: 1.95, ring: 1.45, earrings: 1.55, box: 1.6 };
+
+/**
+ * The piece on show. Everything is driven by the scroll position, not by time: between two
+ * sections the piece travels with the scroll along a gentle arc, turning once as it crosses
+ * the screen, and products hand over mid-way (one sinks away, the next rises in). While a
+ * section is being read the piece rests, breathing very slightly.
+ */
 function Piece() {
   const root = useRef<THREE.Group>(null);
+  const spin = useRef<THREE.Group>(null);
   const tilt = useRef<THREE.Group>(null);
   const tassel = useRef<THREE.Group>(null);
   const guru = useRef<THREE.Mesh>(null);
   const swing = useRef({ x: 0, z: 0, vx: 0, vz: 0, prev: new THREE.Vector3(), init: false });
-  const { size } = useThree();
-  // Layout is measured from the base camera, not the moving one, so the piece keeps its place
-  // beside the text however the camera moves.
+  const { size, camera } = useThree();
+  // Layout is measured from the base camera, so the piece keeps its place beside the text.
   const viewport = useMemo(() => {
     const h = 2 * Math.tan(THREE.MathUtils.degToRad(BASE_FOV / 2)) * BASE_Z;
     return { width: h * (size.width / size.height), height: h };
   }, [size.width, size.height]);
   // same rule as the CSS "compact" layout: phones, and tablets held in portrait
   const mobile = size.width < 760 || (size.width <= 1100 && size.height > size.width);
-  const intro = useRef(0);
   const tmp = useMemo(() => new THREE.Vector3(), []);
+  const ndc = useMemo(() => new THREE.Vector3(), []);
+  const edge = useMemo(() => new THREE.Vector3(), []);
+  const right = useMemo(() => new THREE.Vector3(), []);
 
-  // one wrapper per product; `presence` eases 0 → 1 as a product becomes the one on show
-  const keys: Exclude<Product, "none">[] = ["bracelet", "ring", "earrings", "box"];
   const wraps = useRef<Record<string, THREE.Group | null>>({});
   const presence = useRef<Record<string, number>>({ bracelet: 1, ring: 0, earrings: 0, box: 0 });
   const boxPresence = useRef(0);
   const braceletPresence = useCallback(() => presence.current.bracelet, []);
+  const started = useRef(false);
 
-  useFrame((state, dt) => {
+  /** A section's pose in world units for the current screen. */
+  const place = useCallback(
+    (p: Pose) => {
+      const unit = viewport.width / 8;
+      const x = mobile ? 0 : p.x * unit;
+      const y = mobile ? (p.my !== undefined ? viewport.height * p.my : viewport.height * 0.27 + p.y * 0.25) : p.y;
+      const shortLand = size.height < 560 && size.width > size.height;
+      const hide = shortLand && Math.abs(p.x) < 0.5 ? 0 : 1;
+      const fit = mobile ? 1 : Math.min(1, viewport.width / 6.6);
+      const compact = 0.36 * THREE.MathUtils.clamp(Math.min(viewport.width / 1.91, viewport.height / 4.13), 0.85, 1.7);
+      const sc = (mobile ? compact : 0.66 * fit) * p.scale * hide;
+      return { x, y, sc, tilt: p.tilt };
+    },
+    [viewport, mobile, size.width, size.height],
+  );
+
+  useFrame((state, delta) => {
     const s = sceneState;
-    s.mix = damp(s.mix, s.targetMix, 2.2, dt);
+    const dt = Math.min(delta, 0.05);
+    s.mix = damp(s.mix, s.targetMix, 2.4, dt);
     woodMaterials.forEach((m) => (m.userData.uniforms.uMix.value = s.mix));
-    intro.current = damp(intro.current, 1, 1.2, dt);
 
-    // swap products: the outgoing piece shrinks and turns away, the incoming one turns in
+    const g = root.current;
+    const sp = spin.current;
+    const t = tilt.current;
+    if (!g || !sp || !t) return;
+    const anchors = s.anchors;
+    if (!anchors.length) {
+      g.visible = false;
+      return;
+    }
+    const { a, b, t: raw } = locate(anchors, s.scroll);
+    const A = anchors[a];
+    const B = anchors[b];
+    const e = smoother(clamp01(raw));
+    const pa = place(A.pose);
+    const pb = place(B.pose);
+
+    // travel: an arc that dips a little when crossing sideways, and one turn about the vertical
+    const dx = pb.x - pa.x;
+    const across = Math.abs(dx) > viewport.width * 0.2;
+    const tx = THREE.MathUtils.lerp(pa.x, pb.x, e);
+    const ty = THREE.MathUtils.lerp(pa.y, pb.y, e) - Math.sin(Math.PI * e) * Math.min(Math.abs(dx) * 0.1, 0.45);
+    const tsc = THREE.MathUtils.lerp(pa.sc, pb.sc, e) * (1 - Math.sin(Math.PI * e) * (across ? 0.12 : 0.04));
+    const turn = A.product === B.product && across ? e * Math.PI * 2 * Math.sign(dx) : 0;
+    const tiltTarget = THREE.MathUtils.lerp(pa.tilt, pb.tilt, e);
+
+    // hand-over between products: the outgoing one leaves in the first half, the next arrives in the second
     for (const k of keys) {
+      let target = 0;
+      if (A.product === B.product) target = A.product === k ? 1 : 0;
+      else {
+        if (A.product === k) target = 1 - band(raw, 0.02, 0.56);
+        if (B.product === k) target = band(raw, 0.38, 0.95);
+      }
+      presence.current[k] = damp(presence.current[k], target, started.current ? 9 : 100, dt);
+      const p = presence.current[k];
       const w = wraps.current[k];
       if (!w) continue;
-      const target = s.product === k ? 1 : 0;
-      // leave first, then arrive: incoming waits until the others have mostly gone
-      const othersOut = keys.every((o) => o === k || presence.current[o] < 0.35);
-      const rate = target ? (othersOut ? 3.2 : 0) : 4.5;
-      const p = (presence.current[k] = damp(presence.current[k], target, rate, dt));
-      const e = 1 - Math.pow(1 - p, 3);
-      w.scale.setScalar(Math.max(e, 0.0001));
-      w.rotation.y = (1 - e) * (target ? -1.6 : 1.6);
-      w.visible = p > 0.01;
+      // solid all the way: the piece grows in from (or shrinks away into) a point while turning,
+      // so nothing ever goes see-through
+      const pe = smoother(p);
+      const incoming = B.product === k && A.product !== k;
+      w.scale.setScalar(Math.max(0.0001, pe));
+      w.position.y = (1 - pe) * (incoming ? -0.7 : 0.5);
+      w.rotation.y = (1 - pe) * (incoming ? -1.4 : 1.4);
+      w.visible = p > 0.004;
     }
     boxPresence.current = presence.current.box;
 
-    const g = root.current;
-    const t = tilt.current;
-    if (!g || !t) return;
-
-    const unit = viewport.width / 8;
-    const tx = mobile ? 0 : s.pose.x * unit;
-    // stacked layout: the piece sits in the top part of the screen, above the text
-    const ty = mobile ? (s.pose.my !== undefined ? viewport.height * s.pose.my : viewport.height * 0.27 + s.pose.y * 0.25) : s.pose.y;
-    // short landscape phones: pieces meant to sit centred behind text step aside instead
-    const shortLand = size.height < 560 && size.width > size.height;
-    const hideHere = shortLand && Math.abs(s.pose.x) < 0.5 ? 0 : 1;
-    // keep the bracelet in proportion on narrow or portrait screens
-    const fit = mobile ? 1 : Math.min(1, viewport.width / 6.6);
-    // on phones/tablets scale with the screen (a 390px phone is the reference)
-    const compactScale = 0.36 * THREE.MathUtils.clamp(Math.min(viewport.width / 1.91, viewport.height / 4.13), 0.85, 1.7);
-    const sc = (mobile ? compactScale : 0.66 * fit) * s.pose.scale * hideHere * (0.7 + intro.current * 0.3);
-    g.position.x = damp(g.position.x, tx, 2.2, dt);
-    g.position.y = damp(g.position.y, ty + (1 - intro.current) * -0.8, 2.2, dt);
+    // follow the scroll closely; Lenis already smooths the input
+    const rate = started.current ? 7 : 100;
+    started.current = true;
+    g.position.x = damp(g.position.x, tx, rate, dt);
+    g.position.y = damp(g.position.y, ty, rate, dt);
+    g.scale.setScalar(Math.max(0.0001, damp(g.scale.x, tsc, rate, dt)));
+    g.visible = g.scale.x > 0.01;
     s.focus.x = g.position.x;
     s.focus.y = g.position.y;
     s.focus.z = g.position.z;
-    g.scale.setScalar(damp(g.scale.x, sc, 2.2, dt));
-    g.visible = g.scale.x > 0.01;
 
     const time = state.clock.elapsedTime;
     const still = s.reducedMotion;
-    // the bracelet floats at an angle, turned toward the light
-    t.rotation.x = damp(t.rotation.x, -1.0 + s.pose.tilt * 0.5 + s.pointer.y * 0.12 + (still ? 0 : Math.sin(time * 0.35) * 0.05), 2.5, dt);
-    // turns gently with the scroll but always stays facing the viewer
-    t.rotation.y = damp(t.rotation.y, 0.4 + s.pointer.x * 0.18 + Math.sin(s.progress * Math.PI * 4) * 0.35, 2.5, dt);
-    t.rotation.z = damp(t.rotation.z, -0.2 + (still ? 0 : Math.sin(time * 0.27) * 0.04), 2.5, dt);
+    sp.rotation.y = damp(sp.rotation.y, turn, rate, dt);
+    // a three-quarter view, breathing very slightly at rest; the pointer leans it toward you
+    const breathe = still ? 0 : Math.sin(time * 0.6) * 0.03;
+    t.rotation.x = damp(t.rotation.x, -0.95 + tiltTarget * 0.5 + s.pointer.y * 0.1 + breathe, 3, dt);
+    t.rotation.y = damp(t.rotation.y, 0.38 + s.pointer.x * 0.16 + (still ? 0 : Math.sin(time * 0.22) * 0.22), 3, dt);
+    t.rotation.z = damp(t.rotation.z, -0.18 + THREE.MathUtils.clamp(s.velocity, -4, 4) * 0.012, 3, dt);
 
     // the tassel is pinned to the guru bead and hangs under gravity like a pendulum
     const bw = wraps.current.bracelet;
@@ -330,18 +379,17 @@ function Piece() {
       guru.current.getWorldPosition(tmp);
       bw.worldToLocal(tmp);
       tassel.current.position.copy(tmp);
-
       const sw = swing.current;
       if (!sw.init) {
         sw.prev.copy(tmp);
         sw.init = true;
       }
       const step = Math.max(dt, 1 / 240);
-      // the tassel trails behind the moving pivot (drag); a spring pulls it back to vertical
       const ax = (tmp.x - sw.prev.x) / step;
       const az = (tmp.z - sw.prev.z) / step;
       sw.prev.copy(tmp);
-      const k = 30, c = 5.5;
+      const k = 30,
+        c = 5.5;
       sw.vz += (-k * sw.z - c * sw.vz - ax * 0.35) * step;
       sw.vx += (-k * sw.x - c * sw.vx + az * 0.35) * step;
       sw.z = THREE.MathUtils.clamp(sw.z + sw.vz * step, -0.3, 0.3);
@@ -349,28 +397,47 @@ function Piece() {
       const idle = still ? 0 : Math.sin(time * 1.1) * 0.025;
       tassel.current.rotation.set(sw.x, 0, sw.z + idle);
     }
+
+    // where the piece is on screen, so the page can soften it while it sits behind text
+    let wsum = 0;
+    let rsum = 0;
+    for (const k of keys) {
+      wsum += presence.current[k];
+      rsum += presence.current[k] * RADIUS[k];
+    }
+    camera.updateMatrixWorld();
+    g.getWorldPosition(tmp);
+    ndc.copy(tmp).project(camera);
+    right.setFromMatrixColumn(camera.matrixWorld, 0);
+    edge.copy(tmp).addScaledVector(right, (wsum > 0 ? rsum / wsum : 1.6) * g.scale.x).project(camera);
+    s.screen.x = ((ndc.x + 1) / 2) * size.width;
+    s.screen.y = ((1 - ndc.y) / 2) * size.height;
+    s.screen.r = Math.abs(edge.x - ndc.x) * 0.5 * size.width;
+    s.screen.on = g.visible ? Math.min(1, wsum) : 0;
   });
 
   return (
-    <group ref={root} position={[3, -1, 0]} scale={0.7}>
-      <group ref={(el) => { wraps.current.bracelet = el; }}>
-        <group ref={tilt}>
-          <Bracelet guruRef={guru} />
-          {/* Sanskrit verses on sandalwood: one ring of words orbiting the bracelet, in its own plane */}
-          <Inscriptions presence={braceletPresence} />
+    <group ref={root} position={[0, -4, 0]} scale={0.66}>
+      <group ref={spin}>
+        <group ref={(el) => { wraps.current.bracelet = el; }}>
+          <group ref={tilt}>
+            <Bracelet guruRef={guru} />
+            {/* Sanskrit verses on sandalwood: one ring of words round the bracelet, in its own plane */}
+            <Inscriptions presence={braceletPresence} />
+          </group>
+          <group ref={tassel}>
+            <Tassel />
+          </group>
         </group>
-        <group ref={tassel}>
-          <Tassel />
+        <group ref={(el) => { wraps.current.ring = el; }} visible={false}>
+          <Ring />
         </group>
-      </group>
-      <group ref={(el) => { wraps.current.ring = el; }} visible={false}>
-        <Ring />
-      </group>
-      <group ref={(el) => { wraps.current.earrings = el; }} visible={false}>
-        <Earrings />
-      </group>
-      <group ref={(el) => { wraps.current.box = el; }} visible={false}>
-        <KeepsakeBox presence={boxPresence} />
+        <group ref={(el) => { wraps.current.earrings = el; }} visible={false}>
+          <Earrings />
+        </group>
+        <group ref={(el) => { wraps.current.box = el; }} visible={false}>
+          <KeepsakeBox presence={boxPresence} />
+        </group>
       </group>
     </group>
   );
@@ -408,85 +475,60 @@ function AdaptiveQuality({ max }: { max: number }) {
   return null;
 }
 
-type Move = "push" | "pull" | "arcL" | "arcR" | "rise" | "crane" | "none";
-type Shot = { yaw: number; pitch: number; dist: number; fov: number; roll: number; move: Move; orbit?: number };
+type Shot = { yaw: number; pitch: number; dist: number };
 
-/**
- * The shot list, section by section, as a cinematographer would plan it. Angles are around
- * the piece (yaw: + from the right; pitch: + from above), dist is the dolly distance, fov the
- * lens. Each section opens with a move (push in, pull back, arc, rise, crane) that settles.
- */
+/** Camera angle per section (yaw: + from the right; pitch: + from above). Blended with the scroll. */
 const SHOTS: Record<string, Shot> = {
-  hero: { yaw: 0.1, pitch: 0.03, dist: 7.2, fov: 32, roll: -0.006, move: "push" }, // establishing, slow push in
-  intro: { yaw: -0.22, pitch: 0.06, dist: 6.6, fov: 31, roll: 0.008, move: "arcL" }, // close detail from the left
-  faiths: { yaw: 0.14, pitch: -0.12, dist: 7.0, fov: 32, roll: 0.01, move: "rise" }, // reverent low angle
-  manifesto: { yaw: 0.24, pitch: 0.05, dist: 7.1, fov: 32, roll: -0.008, move: "arcR" }, // lateral track
-  principles: { yaw: -0.18, pitch: 0.08, dist: 6.6, fov: 31, roll: 0.006, move: "push" }, // macro on the band
-  collections: { yaw: 0.06, pitch: 0.04, dist: 6.8, fov: 31, roll: 0, move: "arcL", orbit: 0.22 }, // slow orbit
-  philosophy: { yaw: 0, pitch: 0.02, dist: 7.6, fov: 32, roll: 0, move: "pull" }, // pull back, reveal
-  making: { yaw: 0.08, pitch: 0.3, dist: 7.4, fov: 32, roll: 0, move: "crane" }, // overhead crane
-  packaging: { yaw: -0.12, pitch: 0.18, dist: 7.0, fov: 32, roll: 0.006, move: "push" }, // push into the open box
-  provenance: { yaw: 0.2, pitch: 0.1, dist: 6.9, fov: 31, roll: -0.01, move: "arcR" }, // inspect
-  heritage: { yaw: 0, pitch: 0, dist: 7.8, fov: 32, roll: 0, move: "pull" }, // wide, logo moment
-  founder: { yaw: -0.14, pitch: 0.04, dist: 6.6, fov: 31, roll: 0.006, move: "push" }, // portrait close
-  circle: { yaw: 0.12, pitch: 0.04, dist: 7.6, fov: 32, roll: 0, move: "pull", orbit: 0.12 }, // final pull back
+  hero: { yaw: 0, pitch: 0.04, dist: 7.6 },
+  intro: { yaw: -0.2, pitch: 0.06, dist: 7.0 },
+  material: { yaw: 0, pitch: 0.02, dist: 7.2 },
+  scriptures: { yaw: 0.16, pitch: -0.06, dist: 7.2 },
+  collections: { yaw: 0.08, pitch: 0.04, dist: 7.0 },
+  matter: { yaw: 0, pitch: 0.04, dist: 7.4 },
+  craft: { yaw: -0.16, pitch: 0.1, dist: 6.9 },
+  keepsake: { yaw: -0.1, pitch: 0.2, dist: 7.1 },
+  heritage: { yaw: 0, pitch: 0, dist: 7.8 },
+  circle: { yaw: 0.12, pitch: 0.04, dist: 7.4 },
 };
 
 /**
- * A stabilised camera (like a gimbal): it orbits and dollies around the piece for each
- * section's shot, eases into every move, floats very slightly, and uses lens shift so the
- * piece stays exactly where the layout puts it beside the text.
+ * A steady camera: it eases between each section's angle in step with the scroll, floats very
+ * slightly, and uses lens shift so the piece stays exactly where the layout puts it.
  */
 function CameraDirector() {
   const { camera, size } = useThree();
-  const cur = useRef({ yaw: 0.18, pitch: 0.04, dist: 9.4, fov: 32, roll: 0, ready: false });
+  const cur = useRef({ yaw: 0, pitch: 0.04, dist: 7.6, ready: false });
   useFrame((state, delta) => {
     const s = sceneState;
     const cam = camera as THREE.PerspectiveCamera;
     const dt = Math.min(delta, 0.05);
-    const t = state.clock.elapsedTime;
+    const time = state.clock.elapsedTime;
     const still = s.reducedMotion;
     const compact = size.width < 760 || (size.width <= 1100 && size.height > size.width);
-    const shot = SHOTS[s.shot] ?? SHOTS.hero;
-    const age = performance.now() / 1000 - s.shotAt;
-    // the opening move of a shot: strong at first, settling over ~2.4 s
-    const e = still ? 0 : 1 - THREE.MathUtils.smoothstep(age, 0, 3.4);
+    const { a, b, t } = locate(s.anchors, s.scroll);
+    const A = SHOTS[s.anchors[a]?.id] ?? SHOTS.hero;
+    const B = SHOTS[s.anchors[b]?.id] ?? A;
+    const e = smoother(clamp01(t));
     const amp = compact ? 0.6 : 1;
-
-    let yaw = shot.yaw * amp;
-    let pitch = shot.pitch;
-    let dist = shot.dist + (compact ? 0.6 : 0);
-    let roll = shot.roll;
-    if (shot.move === "push") dist += 0.9 * e;
-    if (shot.move === "pull") dist -= 0.6 * e;
-    if (shot.move === "arcL") yaw -= 0.26 * e * amp;
-    if (shot.move === "arcR") yaw += 0.26 * e * amp;
-    if (shot.move === "rise") pitch -= 0.14 * e;
-    if (shot.move === "crane") pitch -= 0.22 * e;
+    let yaw = THREE.MathUtils.lerp(A.yaw, B.yaw, e) * amp;
+    let pitch = THREE.MathUtils.lerp(A.pitch, B.pitch, e);
+    let dist = THREE.MathUtils.lerp(A.dist, B.dist, e) + (compact ? 0.6 : 0);
     if (!still) {
-      if (shot.orbit) yaw += Math.sin(t * 0.22) * shot.orbit * amp;
-      // handheld float on a gimbal: tiny, slow, never shaky
-      yaw += Math.sin(t * 0.31) * 0.012 + s.pointer.x * 0.04;
-      pitch += Math.sin(t * 0.23) * 0.01 + s.pointer.y * 0.025;
-      roll += Math.sin(t * 0.19) * 0.005;
-      // a fast scroll eases the lens back a touch, like an operator keeping up
-      dist += Math.min(Math.abs(s.velocity), 3) * 0.05;
+      yaw += Math.sin(time * 0.21) * 0.02 + s.pointer.x * 0.035;
+      pitch += Math.sin(time * 0.17) * 0.012 + s.pointer.y * 0.02;
+      dist += Math.min(Math.abs(s.velocity), 3) * 0.03;
     }
-
     const c = cur.current;
-    if (!c.ready) Object.assign(c, { yaw, pitch, dist: dist + (still ? 0 : 1.2), fov: shot.fov, roll, ready: true });
-    c.yaw = damp(c.yaw, yaw, 1.2, dt);
-    c.pitch = damp(c.pitch, pitch, 1.2, dt);
-    c.dist = damp(c.dist, dist, 1.1, dt);
-    c.fov = damp(c.fov, shot.fov, 1.1, dt);
-    c.roll = damp(c.roll, roll, 1.2, dt);
+    if (!c.ready) Object.assign(c, { yaw, pitch, dist, ready: true });
+    c.yaw = damp(c.yaw, yaw, 3, dt);
+    c.pitch = damp(c.pitch, pitch, 3, dt);
+    c.dist = damp(c.dist, dist, 3, dt);
 
     const f = s.focus;
     const cp = Math.cos(c.pitch);
     cam.position.set(f.x + Math.sin(c.yaw) * cp * c.dist, f.y + Math.sin(c.pitch) * c.dist, f.z + Math.cos(c.yaw) * cp * c.dist);
     cam.lookAt(f.x, f.y, f.z);
-    cam.rotateZ(c.roll);
-    cam.fov = c.fov;
+    cam.fov = BASE_FOV;
 
     // Lens shift: put the piece where the base camera shows it, its place in the layout.
     const tanH = Math.tan(THREE.MathUtils.degToRad(BASE_FOV / 2));
@@ -514,7 +556,7 @@ export default function Scene({ onReady }: { onReady?: () => void }) {
   return (
     <Canvas
       dpr={[0.75, maxDpr]}
-      camera={{ position: [0, 0, 7.2], fov: 32 }}
+      camera={{ position: [0, 0, BASE_Z], fov: BASE_FOV }}
       gl={{ antialias: true, alpha: true, powerPreference: "high-performance" }}
       onCreated={({ gl }) => {
         gl.toneMapping = THREE.ACESFilmicToneMapping;
@@ -527,7 +569,7 @@ export default function Scene({ onReady }: { onReady?: () => void }) {
       <Studio />
       <CameraDirector />
       <Piece />
-      <Motes count={mobile ? 180 : 420} />
+      <Motes count={mobile ? 160 : 380} />
     </Canvas>
   );
 }

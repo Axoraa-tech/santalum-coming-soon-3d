@@ -1,16 +1,19 @@
 import type { Metadata, Viewport } from "next";
-import "@fontsource/cinzel/400.css";
-import "@fontsource/cinzel/500.css";
-import "@fontsource/cormorant-garamond/300.css";
-import "@fontsource/cormorant-garamond/400.css";
-import "@fontsource/cormorant-garamond/300-italic.css";
-import "@fontsource/cormorant-garamond/400-italic.css";
-import "@fontsource-variable/source-sans-3";
+import "@fontsource/gloock/400.css";
+import "@fontsource-variable/jost/wght.css";
+import "@fontsource-variable/jost/wght-italic.css";
 import "@fontsource/tiro-devanagari-sanskrit/400.css";
+import "@fontsource/eb-garamond/400-italic.css";
+import "@fontsource/eb-garamond/500-italic.css";
 import "./globals.css";
 import { site } from "@/lib/content";
 
+const siteUrl =
+  process.env.NEXT_PUBLIC_SITE_URL ??
+  (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : "http://localhost:3000");
+
 export const metadata: Metadata = {
+  metadataBase: new URL(siteUrl),
   title: site.title,
   description: site.description,
   keywords: [
@@ -37,7 +40,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#EFE7DA",
+  themeColor: "#EADFCB",
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",

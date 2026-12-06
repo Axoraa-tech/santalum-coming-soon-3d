@@ -1,43 +1,83 @@
 # Santalum Aroma — Coming Soon
 
-An animated, 3D coming-soon page for Santalum Aroma® (Essence of Luxury Wood · Estd. 1985), a sandalwood jewellery house. A photoreal, real-time 3D sandalwood bracelet (physically based wood with an oiled
-clear-coat finish, gold rondelles, a guru bead and a 140-thread silk tassel, lit by a studio
-environment) moves through the page as you scroll and switches between **Red Sandalwood**
-(*Pterocarpus santalinus*) and **Classic Sandalwood** (*Santalum album*), the "dual switch" in the project scope.
+An animated coming-soon page for Santalum Aroma® (Essence of Luxury Wood · Estd. 1985), a sandalwood jewellery
+house from Channapatna. It opens on the product photo under the SANTALUM wordmark; below, real-time 3D pieces in
+physically based sandalwood travel with the scroll, and the whole page switches between **Sandalwood**
+(*Santalum album*) and **Red Sanders** (*Pterocarpus santalinus*).
 
 Built with Next.js 16, React 19, Three.js / React Three Fiber, GSAP ScrollTrigger and Lenis.
 
 ## Page sections
 
-1. Loader: animated logo lockup. The emblem outline draws itself, the gold fills in, the letters rise, then the tagline and "Estd. 1985" appear
-2. Hero: "Jewellery Time Cannot Repeat." with a Red / Classic wood switch
-3. From the Heartwood: introduction
-4. Two Woods. One Name.: a sticky scroll section that morphs red → classic with the facts side by side
-5. Material · Craft · Restraint
-6. Made to Be Worn: the jewellery collections
-7. From Piece to Object: Select → Shape → Finish → Inspect → Present
-8. Know What You Hold: provenance record
-9. Since 1985: the animated logo replays as you scroll in (the bracelet steps aside)
-10. Founder quote
-11. Stay Close to the Material: "Join the Circle" sign-up form
+1. Loader: the animated logo lockup (emblem draws, letters rise, tagline and "Estd. 1985")
+2. Hero: "Jewellery time cannot repeat." over the **SANTALUM** wordmark and the product photo: a live-edge
+   red sanders bowl of sandalwood powder, sticks, a sandalwood bead bracelet and oil. Labels point to
+   *Santalum album* (the contents) and *Pterocarpus santalinus* (the bowl)
+3. From the heartwood: introduction with three facts
+4. Two woods, one name: sticky section; scrolling moves the bracelet and the whole page from sandalwood to red sanders
+5. Sandalwood in scripture: where sandalwood appears in scripture and rite (a Sanskrit subhashita, 1 Kings 10:11–12,
+   Dhammapada 54, the Urs sandal ceremony, the Jain ashtaprakari puja)
+6. Carvings, malas and jewellery: a first look at the client's pieces, in their own photographs (`public/pieces/`),
+   in arch-topped frames, with no captions
+7. Material, craft, restraint: principles and the five making steps
+8. Heartwood, block and powder: both woods full height (grain, cut wood, powder; `public/material/`). The panel of
+   the wood on show is wider; tapping a panel switches the page to that wood
+9. Keep the box forever: keepsake box and the provenance record
+10. Since 1985: the logo replays, with the founder's quote
+11. Stay close to the material: "Join the Circle" sign-up form, in an arch-topped card
 12. Footer
 
-New sections from the brand building document: **Why we exist / Mission / Core principles / Positioning / Narrative**, **Design philosophy + Product architecture (five levels)** and **Packaging philosophy**.
+### The two woods (theme)
 
-### 3D products by section
+The page has two palettes, **Sandalwood** (gold) and **Red Sanders** (red), switched from the header. A tap
+wipes the new colour across the page in a circle from the tap point (View Transitions). About five seconds
+after each load the page shows the other wood for three seconds, then returns, once (skipped if the visitor
+picks a wood first, scrolls away, or prefers reduced motion). In the hero, Sandalwood lights the bowl's
+contents and Red Sanders lights the bowl. The 3D wood material follows the same switch.
+
+### 3D pieces and motion
 
 | Section | Piece |
 | --- | --- |
-| Hero, intro, Two Woods, vision & mission, design philosophy, making, sign-up | Bead bracelet with guru bead and silk tassel |
-| Principles, founder | Sandalwood band with gold inlay and liner |
-| Collections | Pair of drop earrings |
-| Packaging, provenance | Keepsake box (lid opens to show velvet lining and beads) |
+| Intro, Two woods, sign-up | Bead bracelet with guru bead and silk tassel |
+| Craft | Sandalwood band with gold inlay |
+| Keepsake | Keepsake box (lid opens) |
 
-Each section picks its piece with `data-product` (and position with `data-pose`) in `app/page.tsx`. All pieces share the same wood material, so the Red ↔ Classic switch applies to every one.
+The motion is driven by the scroll position, not by time: the piece rests while a section is read, and
+between sections travels with the scroll along an arc, turning once when it crosses the screen. Products
+hand over mid-way (one shrinks away while turning, the next grows in). Each section sets its piece and pose with
+`data-product` and `data-pose`, and how early the piece arrives with `data-enter`.
 
-**Theme and inscriptions:** the page is a light beige theme (ink text on warm beige, ivory panels, deep gold). Behind the 3D piece, two faint rings of Devanagari turn slowly in opposite directions: classical Sanskrit lines on sandalwood (no deities), set in Tiro Devanagari Sanskrit (`components/three/Inscriptions.tsx`).
+The earrings model is still in `components/three/Products.tsx` but no longer on the page: the gallery shows the
+client's real pieces instead.
 
-Also: the hero carries **"From the Land of Toys, Channapatna"**, and a **Sacred across faiths** section explains why sandalwood is precious in Hindu, Muslim, Christian, Buddhist and Jain traditions. Classic Sandalwood leads throughout; red sandalwood is called **Red Sanders Wood**.
+### Type and shape
+
+Gloock for display, Jost for text, EB Garamond italic for scripture, quotes and botanical names, Tiro Devanagari
+Sanskrit for the inscription. Rectangles are sharp; portrait photographs and the sign-up card are arch-topped
+(after the client's carved pendants and the temple arch); pills are kept for controls and buttons.
+
+### Sanskrit inscription
+
+Classical Sanskrit lines on sandalwood (no deities), in Tiro Devanagari Sanskrit, set as one ring of words in the
+bracelet's own plane, so it tilts and turns with it (`components/three/Inscriptions.tsx`). It is tinted with the
+wood on screen and appears wherever the bracelet does.
+
+### Photographs
+
+`public/pieces/` and `public/material/` are the client's product photographs, cropped and exported to WebP
+(a 640px and a 1200px size). The tag on the mala photograph was removed by inpainting.
+
+### Hero image
+
+The source is the client-supplied product image with the Ganesha idol and the generator's watermark removed
+(LaMa inpainting) and a rendered sandalwood bracelet placed in the bowl (`assets/hero-src/`: the photo, and the
+bowl and its contents cut out with rembg / SAM). `scripts/bake-hero.py` bakes each wood's look from them into
+`public/hero/` (`bg-*` the faded, colour-washed table; `fg-*` the bowl with that wood's part lit), so switching
+wood only crossfades pictures.
+
+The page palette is made of registered CSS colour properties, so when the wood changes every colour moves
+together. A tap wipes the finished colours in as a circle; transitions are switched off during the wipe.
 
 All copy lives in [`lib/content.ts`](lib/content.ts).
 
@@ -76,5 +116,5 @@ npm run build    # production build check
 ## Accessibility & performance
 
 - `prefers-reduced-motion` disables smooth scrolling, spin and particle drift.
-- Browsers without WebGL get a static warm gradient; all content stays readable.
+- Browsers without WebGL show the page without the 3D pieces; all content stays readable.
 - Mobile uses fewer particles and a lower pixel ratio.

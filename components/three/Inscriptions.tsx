@@ -30,8 +30,11 @@ const RINGS = [
   { r: 2.3, band: 0.36, speed: -0.06, text: [LINES.cool, LINES.essence, LINES.company, LINES.white, LINES.rubbed, LINES.malaya] },
 ];
 
-const INK = "rgba(84, 46, 24, 1)";
-const OPACITY = 0.55;
+// drawn in white and tinted by the material, so the ring follows the wood on screen
+const INK = "#ffffff";
+const OPACITY = 0.6;
+const TINT_CLASSIC = new THREE.Color("#8a5a26");
+const TINT_RED = new THREE.Color("#93281b");
 const FONT = '"Tiro Devanagari Sanskrit", "Noto Serif Devanagari", serif';
 
 /** A flat ring facing the viewer (XY plane); the texture runs around it, letters upright outward. */
@@ -150,7 +153,9 @@ export function Inscriptions({ presence }: { presence: () => number }) {
     g.children.forEach((m, i) => {
       const spinUp = (1 - ease) * 1.6 * Math.sign(rings[i].speed);
       if (!sceneState.reducedMotion) m.rotation.z += delta * (rings[i].speed + spinUp);
-      ((m as THREE.Mesh).material as THREE.MeshBasicMaterial).opacity = OPACITY * fade * ease;
+      const mat = (m as THREE.Mesh).material as THREE.MeshBasicMaterial;
+      mat.opacity = OPACITY * fade * ease;
+      mat.color.lerpColors(TINT_RED, TINT_CLASSIC, sceneState.mix);
     });
   });
 

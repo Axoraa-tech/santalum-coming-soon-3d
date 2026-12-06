@@ -6,23 +6,19 @@ import WoodCompare from "@/components/WoodCompare";
 import Countdown from "@/components/Countdown";
 import CircleForm from "@/components/CircleForm";
 import HeritageLockup from "@/components/HeritageLockup";
-import Marquee from "@/components/Marquee";
+import HeroPhoto from "@/components/HeroPhoto";
+import Gallery from "@/components/Gallery";
+import MaterialBand from "@/components/MaterialBand";
 import {
   circle,
-  collections,
+  craft,
   footer,
   founder,
   heritage,
-  brandWords,
-  manifesto,
-  faiths,
-  philosophy,
-  packaging,
   hero,
   intro,
-  making,
-  principles,
-  provenance,
+  keepsake,
+  scriptures,
   site,
 } from "@/lib/content";
 
@@ -40,6 +36,7 @@ export default function Home() {
     "@type": "Organization",
     name: site.name,
     description: site.description,
+    foundingDate: "1985",
     logo: "/emblem.svg",
   };
 
@@ -52,254 +49,116 @@ export default function Home() {
           <Emblem className="brand__emblem" />
           <span className="brand__word">Santalum Aroma</span>
         </a>
-        <div className="site-header__right">
-          <span className="status-dot" aria-hidden />
-          <span className="site-header__status">Opening soon</span>
-          <a href="#circle" className="btn btn--ghost btn--sm">
-            {hero.cta}
-          </a>
-        </div>
+        <WoodToggle />
+        <a href="#circle" className="site-header__cta">
+          {hero.cta}
+        </a>
       </header>
 
       <main id="top">
-        {/* HERO */}
-        <section className="hero" data-pose="2.1,0,1,0.35" data-product="bracelet" aria-labelledby="hero-h">
-          <div className="hero__inner" data-hero>
-            <p className="origin-line">
-              <span className="origin-line__rule" aria-hidden />
-              {hero.origin}
-            </p>
-            <p className="eyebrow">{hero.eyebrow}</p>
-            <p className="soon" aria-label="Coming soon">
-              <span className="soon__word">Coming</span> <span className="soon__word">Soon</span>
-            </p>
-            <h1 id="hero-h" className="display display--hero">
-              {hero.headline.map((l) => (
-                <span key={l} className="line">
-                  {l}
-                </span>
-              ))}
-            </h1>
-            <p className="lede">{hero.sub}</p>
-            <div className="hero__actions">
-              <a href="#circle" className="btn btn--solid">
-                {hero.cta}
-              </a>
-              <a href="#material" className="btn btn--text">
-                {hero.secondary} <span aria-hidden>→</span>
-              </a>
-            </div>
-            {site.launchDate ? <Countdown date={site.launchDate} /> : null}
+        {/* HERO: the product photo with the wordmark */}
+        <section className="hero" data-pose="0,-3.8,0.85,0.3,-0.95" data-product="bracelet" data-shot="hero" aria-labelledby="hero-h">
+          <div className="hero__photo" aria-hidden>
+            <img className="piece__layer piece__layer--white" src="/hero/bg-white.webp" alt="" decoding="async" fetchPriority="high" />
+            <img className="piece__layer piece__layer--red" src="/hero/bg-red.webp" alt="" decoding="async" />
           </div>
+          <p className="hero__line">{hero.line}</p>
+          <h1 id="hero-h" className="hero__word" aria-label="Santalum Aroma">
+            {hero.word.split("").map((c, i) => (
+              <span key={i} className="ch" aria-hidden>
+                {c}
+              </span>
+            ))}
+          </h1>
+          <HeroPhoto />
           <div className="hero__foot">
-            <WoodToggle />
-            <span className="scroll-cue" aria-hidden>
-              <span />
-              Scroll
-            </span>
+            <p className="hero__status">
+              <span className="pulse" aria-hidden /> {hero.status}
+              <span className="hero__place">{hero.place}</span>
+            </p>
+            <a href="#circle" className="link-arrow">
+              {hero.cta}
+            </a>
           </div>
+          {site.launchDate ? <Countdown date={site.launchDate} /> : null}
         </section>
 
-        <Marquee words={brandWords} />
-
         {/* INTRO */}
-        <section className="section intro" data-pose="-1.9,0.1,0.9,0.6" data-product="bracelet" aria-labelledby="intro-h">
-          <div className="col col--right">
-            <p className="kicker" data-reveal>
-              {intro.kicker}
-            </p>
-            <h2 id="intro-h" className="display" data-split>
+        <section id="intro" className="section intro" data-pose="2.1,0,1,0.35" data-product="bracelet" data-shot="intro" data-enter-compact="0.08" aria-labelledby="intro-h">
+          <div className="col col--left">
+            <h2 id="intro-h" className="h1" data-split>
               <Split text={intro.heading} />
             </h2>
-            <span className="rule" data-line />
-            {intro.body.map((p) => (
-              <p key={p} className="body" data-reveal>
+            {intro.body.map((p, i) => (
+              <p key={p} className={i === 0 ? "lede" : "body"}>
                 {p}
               </p>
             ))}
-            <p className="coda" data-reveal>
-              {intro.coda.map((l) => (
-                <span key={l}>{l}</span>
+            <dl className="facts" data-reveal>
+              {intro.facts.map((f) => (
+                <div key={f.label}>
+                  <dt>{f.figure}</dt>
+                  <dd>{f.label}</dd>
+                </div>
               ))}
-            </p>
+            </dl>
           </div>
         </section>
 
-        {/* RED vs WHITE */}
+        {/* TWO WOODS: scrolling moves the bracelet and the page from sandalwood to red sanders */}
         <WoodCompare />
 
-        {/* SACRED ACROSS FAITHS */}
-        <section className="section faiths" data-pose="2.2,0,0.8,0.3" data-product="bracelet" aria-labelledby="faiths-h">
-          <div className="col col--left col--wide">
-            <p className="eyebrow" data-reveal>
-              {faiths.eyebrow}
-            </p>
-            <h2 id="faiths-h" className="display" data-split>
-              <Split text={faiths.heading} />
-            </h2>
-            <p className="body body--lead" data-reveal>
-              {faiths.intro}
-            </p>
-            <ul className="faith-grid">
-              {faiths.items.map((f, i) => (
-                <li key={f.faith} className="faith" data-reveal data-delay={i * 0.07}>
-                  <span className="faith__name">{f.faith}</span>
-                  <span className="faith__title">{f.title}</span>
-                  <span className="faith__body">{f.body}</span>
-                </li>
-              ))}
-            </ul>
-            <p className="coda" data-reveal>
-              {faiths.coda.map((l) => (
-                <span key={l}>{l}</span>
-              ))}
-            </p>
-          </div>
-        </section>
-
-        {/* VISION · MISSION · CORE PRINCIPLES (brand building document) */}
-        <section className="section manifesto" data-pose="-2.2,0,0.78,0.3" data-product="bracelet" aria-labelledby="vision-h">
-          <div className="col col--right col--wide">
-            <p className="eyebrow" data-reveal>
-              {manifesto.visionLabel}
-            </p>
-            <h2 id="vision-h" className="display display--statement" data-split>
-              <Split text={manifesto.vision} />
-            </h2>
-            <span className="rule" data-line />
-            <div className="pillars">
-              <div className="pillar" data-reveal>
-                <p className="pillar__label">{manifesto.missionLabel}</p>
-                {manifesto.mission.map((m) => (
-                  <p key={m} className="pillar__text">
-                    {m}
+        {/* WRITTEN INTO PRAYER */}
+        <section id="scriptures" className="band scriptures" data-pose="0,0,0.6,0.3,0.2" data-product="none" data-shot="scriptures" aria-labelledby="scriptures-h">
+          <div className="band__inner">
+            <header className="scriptures__head">
+              <h2 id="scriptures-h" className="h1" data-split>
+                <Split text={scriptures.heading} />
+              </h2>
+              <p className="body" data-reveal>
+                {scriptures.intro}
+              </p>
+            </header>
+            <ol className="texts">
+              {scriptures.items.map((s, i) => (
+                <li key={s.source} className="text" data-reveal data-delay={(i % 2) * 0.06}>
+                  <p className="text__src">
+                    <span className="text__trad">{s.tradition}</span>
+                    {s.source}
                   </p>
-                ))}
-              </div>
-              <div className="pillar" data-reveal data-delay="0.08">
-                <p className="pillar__label">{manifesto.principlesLabel}</p>
-                {manifesto.principles.map((m) => (
-                  <p key={m} className="pillar__text pillar__text--serif">
-                    {m}
-                  </p>
-                ))}
-              </div>
-              <div className="pillar" data-reveal data-delay="0.16">
-                <p className="pillar__label">{manifesto.positioningLabel}</p>
-                {manifesto.positioning.map((m) => (
-                  <p key={m} className="pillar__text pillar__text--serif">
-                    {m}
-                  </p>
-                ))}
-              </div>
-              <div className="pillar" data-reveal data-delay="0.24">
-                <p className="pillar__label">{manifesto.narrativeLabel}</p>
-                {manifesto.narrative.map((m) => (
-                  <p key={m} className="pillar__text pillar__text--serif">
-                    {m}
-                  </p>
-                ))}
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* PRINCIPLES */}
-        <section className="section principles" data-pose="2.1,-0.1,0.9,0.2" data-product="ring" aria-labelledby="principles-h">
-          <div className="col col--left col--wide">
-            <p className="eyebrow" data-reveal>
-              Our principles
-            </p>
-            <h2 id="principles-h" className="display" data-split>
-              <Split text={principles.heading} />
-            </h2>
-            <ol className="chapters">
-              {principles.items.map((p, i) => (
-                <li key={p.n} className="chapter" data-reveal data-delay={i * 0.08}>
-                  <span className="chapter__n" data-parallax="-30">
-                    {p.n}
-                  </span>
-                  <div>
-                    <p className="chapter__label">{p.label}</p>
-                    <h3 className="chapter__title">{p.title}</h3>
-                    <p className="body">{p.body}</p>
-                  </div>
+                  {s.original ? (
+                    <p className="text__orig" lang="sa">
+                      {s.original}
+                    </p>
+                  ) : null}
+                  <blockquote className="text__quote">{s.text}</blockquote>
+                  {s.note ? <p className="text__note">{s.note}</p> : null}
                 </li>
               ))}
             </ol>
           </div>
         </section>
 
-        {/* COLLECTIONS */}
-        <section className="section collections" data-pose="-2.2,0.1,0.95,0.9" data-product="earrings" aria-labelledby="collections-h">
-          <div className="col col--right col--wide">
-            <p className="eyebrow" data-reveal>
-              The collections
-            </p>
-            <h2 id="collections-h" className="display" data-split>
-              <Split text={collections.heading} />
-            </h2>
-            <p className="body body--lead" data-reveal>
-              {collections.intro}
-            </p>
-            <ul className="cards">
-              {collections.items.map((c, i) => (
-                <li key={c.title} className={`card ${i === 0 ? "card--feature" : ""}`} data-reveal data-delay={i * 0.06}>
-                  <span className="card__no">{String(i + 1).padStart(2, "0")}</span>
-                  <span className="card__title">{c.title}</span>
-                  <span className="card__body">{c.body}</span>
-                  <span className="card__soon">Coming soon</span>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </section>
+        {/* THE FIRST PIECES: the client's own photographs */}
+        <Gallery />
 
-        {/* DESIGN PHILOSOPHY + PRODUCT ARCHITECTURE */}
-        <section className="section philosophy" data-pose="2.2,0,0.78,0.3" data-product="bracelet" aria-labelledby="philo-h">
-          <div className="col col--left col--wide">
-            <p className="eyebrow" data-reveal>
-              {philosophy.label}
-            </p>
-            <h2 id="philo-h" className="display display--xl2" data-split>
-              <Split text={philosophy.words.join(" ")} />
+        {/* MATERIAL · CRAFT · RESTRAINT, and how a piece is made */}
+        <section id="craft" className="section craft" data-pose="2.1,-0.1,0.9,0.2" data-product="ring" data-shot="craft" aria-labelledby="craft-h">
+          <div className="col col--left">
+            <h2 id="craft-h" className="h1" data-split>
+              <Split text={craft.heading} />
             </h2>
-            <p className="inspired" data-reveal>
-              <span className="inspired__label">{philosophy.inspiredLabel}</span>
-              {philosophy.inspired.map((w) => (
-                <span key={w} className="inspired__item">
-                  {w}
-                </span>
+            <dl className="principles">
+              {craft.items.map((p, i) => (
+                <div key={p.label} data-reveal data-delay={i * 0.06}>
+                  <dt>{p.label}</dt>
+                  <dd>{p.body}</dd>
+                </div>
               ))}
-            </p>
-            <div className="ladder" data-reveal>
-              <p className="pillar__label">{philosophy.architectureLabel}</p>
-              <h3 className="ladder__heading">{philosophy.architectureHeading}</h3>
-              <ol className="ladder__steps">
-                {philosophy.levels.map((l, i) => (
-                  <li key={l} style={{ "--lv": i } as React.CSSProperties}>
-                    <span className="ladder__lv">Level {i + 1}</span>
-                    <span className="ladder__name">{l}</span>
-                  </li>
-                ))}
-              </ol>
-            </div>
-          </div>
-        </section>
-
-        {/* MAKING */}
-        <section className="section making" data-pose="0,1.3,0.5,1.1" data-product="bracelet" aria-labelledby="making-h">
-          <div className="col col--center">
-            <h2 id="making-h" className="display" data-split>
-              <Split text={making.heading} />
-            </h2>
-            <p className="body" data-reveal>
-              {making.body}
-            </p>
-            <ol className="steps" data-steps>
-              {making.steps.map((s, i) => (
+            </dl>
+            <ol className="steps" data-steps aria-label="How a piece is made">
+              {craft.steps.map((s) => (
                 <li key={s} data-step>
-                  <span className="steps__n">{String(i + 1).padStart(2, "0")}</span>
                   {s}
                 </li>
               ))}
@@ -307,142 +166,76 @@ export default function Home() {
           </div>
         </section>
 
-        {/* PACKAGING — keepsake box */}
-        <section className="section packaging" data-pose="2.1,-0.1,0.95,0.3" data-product="box" aria-labelledby="pack-h">
-          <div className="col col--left col--wide">
-            <p className="eyebrow" data-reveal>
-              {packaging.label}
-            </p>
-            <h2 id="pack-h" className="display" data-split>
-              <Split text={packaging.heading} />
-            </h2>
-            <p className="body body--lead" data-reveal>
-              {packaging.body}
-            </p>
-            <p className="pillar__label" data-reveal>
-              {packaging.materialsLabel}
-            </p>
-            <ul className="chips" data-reveal>
-              {packaging.materials.map((m) => (
-                <li key={m}>{m}</li>
-              ))}
-            </ul>
-            <ul className="chips chips--soft" data-reveal>
-              {packaging.features.map((m) => (
-                <li key={m}>{m}</li>
-              ))}
-            </ul>
-          </div>
-        </section>
+        {/* THE RAW MATERIAL: both grains, the cut wood and the powder */}
+        <MaterialBand />
 
-        {/* PROVENANCE */}
-        <section className="section provenance" data-pose="2,0,0.8,0.3" data-product="box" aria-labelledby="prov-h">
-          <div className="col col--left col--wide">
-            <p className="eyebrow" data-reveal>
-              Provenance
-            </p>
-            <h2 id="prov-h" className="display" data-split>
-              <Split text={provenance.heading} />
+        {/* KEEPSAKE BOX + PROVENANCE */}
+        <section id="keepsake" className="section keepsake" data-pose="-2.1,-0.1,0.95,0.3" data-product="box" data-shot="keepsake" aria-labelledby="keepsake-h">
+          <div className="col col--right">
+            <h2 id="keepsake-h" className="h1" data-split>
+              <Split text={keepsake.heading} />
             </h2>
-            <p className="body body--lead" data-reveal>
-              {provenance.body}
+            <p className="body" data-reveal>
+              {keepsake.body}
             </p>
             <div className="record" data-reveal>
-              <p className="record__seal">Record of material</p>
-              <dl>
-                {provenance.records.map((r, i) => (
-                  <div key={r}>
-                    <dt>{r}</dt>
-                    <dd>
-                      <span className="record__line" data-line />
-                      <span className="record__no">{String(i + 1).padStart(2, "0")}</span>
-                    </dd>
-                  </div>
+              <p className="record__label">{keepsake.recordLabel}</p>
+              <ul>
+                {keepsake.records.map((r) => (
+                  <li key={r}>
+                    <span>{r}</span>
+                    <span className="record__line" data-line />
+                  </li>
                 ))}
-              </dl>
+              </ul>
             </div>
             <p className="pull" data-reveal>
-              {provenance.science.map((l) => (
+              {keepsake.science.map((l) => (
                 <span key={l}>{l}</span>
               ))}
             </p>
-            <p className="body body--muted" data-reveal>
-              {provenance.responsibility}
-            </p>
           </div>
         </section>
 
-        {/* HERITAGE — animated logo with Estd. 1985 */}
-        <section className="section heritage" data-pose="0,-0.6,0,0.9" data-product="none" aria-labelledby="heritage-h">
+        {/* SINCE 1985: the logo replays, with the founder's words */}
+        <section id="heritage" className="section heritage" data-pose="0,-0.4,0.6,0.6" data-product="none" data-shot="heritage" aria-labelledby="heritage-h">
           <div className="heritage__inner">
             <HeritageLockup />
-            <div className="heritage__copy">
-              <p className="eyebrow" data-reveal>
-                {heritage.eyebrow}
-              </p>
-              <h2 id="heritage-h" className="display" data-split>
-                <Split text={heritage.heading} />
-              </h2>
-              {heritage.body.map((b) => (
-                <p key={b} className="body" data-reveal>
-                  {b}
-                </p>
-              ))}
-              <p className="coda coda--center" data-reveal>
-                {heritage.coda.map((l) => (
-                  <span key={l}>{l}</span>
-                ))}
-              </p>
-            </div>
+            <h2 id="heritage-h" className="visually-hidden">
+              {heritage.heading}
+            </h2>
+            <p className="body heritage__body" data-reveal>
+              {heritage.body}
+            </p>
+            <figure className="founder" data-reveal>
+              <blockquote>{founder.quote}</blockquote>
+              <figcaption>
+                {founder.name}, <span>{founder.role}</span>
+              </figcaption>
+            </figure>
           </div>
         </section>
 
-        {/* FOUNDER */}
-        <section className="section founder" data-pose="-2.1,0,0.85,0.5" data-product="ring" aria-label="A note from the founder">
-          <figure className="col col--right" data-reveal>
-            <span className="quote__mark" aria-hidden>
-              “
-            </span>
-            <blockquote className="quote">{founder.quote}</blockquote>
-            <figcaption>
-              <span className="quote__name">{founder.name}</span>
-              <span className="quote__role">{founder.role}</span>
-            </figcaption>
-          </figure>
-        </section>
-
-        {/* CIRCLE */}
-        <section id="circle" className="section circle" data-pose="-2.75,-0.2,0.6,0.4" data-product="bracelet" aria-labelledby="circle-h">
+        {/* THE CIRCLE */}
+        <section id="circle" className="section circle" data-pose="-2.6,-0.15,0.62,0.4" data-product="bracelet" data-shot="circle" aria-labelledby="circle-h">
           <div className="circle__card" data-reveal>
-            <Emblem className="circle__emblem" />
-            <h2 id="circle-h" className="display">
+            <h2 id="circle-h" className="h2">
               {circle.heading}
             </h2>
             <p className="body">{circle.body}</p>
-            <p className="coda coda--small">
-              {circle.coda.map((l) => (
-                <span key={l}>{l}</span>
-              ))}
-            </p>
             <CircleForm />
+            <p className="circle__coda">{circle.coda}</p>
           </div>
         </section>
       </main>
 
-      <Marquee words={brandWords} reverse />
-
       <footer className="footer">
-        <p className="footer__origin">
-          <span className="footer__origin-rule" aria-hidden />
-          <span className="footer__origin-text">
-            From the Land of Toys <span className="footer__origin-dot">·</span> <strong>Channapatna</strong>
-          </span>
-          <span className="footer__origin-rule" aria-hidden />
-        </p>
         <div className="footer__brand">
           <Emblem className="footer__emblem" />
           <div>
-            <p className="footer__word">Santalum Aroma<sup>®</sup></p>
+            <p className="footer__word">
+              Santalum Aroma<sup>®</sup>
+            </p>
             <p className="footer__desc">{site.descriptor}</p>
           </div>
         </div>
@@ -463,7 +256,7 @@ export default function Home() {
           </ul>
         )}
         <p className="footer__legal">
-          {footer.legal} © {new Date().getFullYear()} Santalum Aroma. Estd. 1985.
+          {footer.legal} © {new Date().getFullYear()} Santalum Aroma. Estd. 1985, Channapatna.
         </p>
       </footer>
     </Experience>

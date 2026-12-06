@@ -9,6 +9,7 @@ import HeritageLockup from "@/components/HeritageLockup";
 import HeroPhoto from "@/components/HeroPhoto";
 import Gallery from "@/components/Gallery";
 import MaterialBand from "@/components/MaterialBand";
+import MalaCounter from "@/components/MalaCounter";
 import {
   circle,
   craft,
@@ -19,6 +20,7 @@ import {
   intro,
   keepsake,
   scriptures,
+  scripturesRed,
   site,
 } from "@/lib/content";
 
@@ -50,6 +52,7 @@ export default function Home() {
           <span className="brand__word">Santalum Aroma</span>
         </a>
         <WoodToggle />
+        <MalaCounter />
         <a href="#circle" className="site-header__cta">
           {hero.cta}
         </a>
@@ -86,11 +89,35 @@ export default function Home() {
         {/* INTRO */}
         <section id="intro" className="section intro" data-pose="2.1,0,1,0.35" data-product="bracelet" data-shot="intro" data-enter-compact="0.08" aria-labelledby="intro-h">
           <div className="col col--left">
+            {/* the origin tag and opening line follow the wood the page is showing */}
+            <div className="by-wood" data-reveal>
+              {([["white", intro.origin], ["red", intro.originRed]] as const).map(([w, o]) => (
+                <p key={w} className={`origin-tag by-wood__${w}`}>
+                  <span className="origin-tag__mark" aria-hidden />
+                  <span className="origin-tag__text">
+                    <strong>{o.title}</strong>
+                    {/* places wrap between names, never inside one ("Andhra / Pradesh") */}
+                    <span className="origin-tag__places">
+                      {o.detail.split(" · ").map((place, i) => (
+                        <span key={place}>
+                          {i > 0 ? " · " : ""}
+                          <span className="nowrap">{place}</span>
+                        </span>
+                      ))}
+                    </span>
+                  </span>
+                </p>
+              ))}
+            </div>
             <h2 id="intro-h" className="h1" data-split>
               <Split text={intro.heading} />
             </h2>
-            {intro.body.map((p, i) => (
-              <p key={p} className={i === 0 ? "lede" : "body"}>
+            <div className="by-wood">
+              <p className="lede by-wood__white">{intro.body[0]}</p>
+              <p className="lede by-wood__red">{intro.ledeRed}</p>
+            </div>
+            {intro.body.slice(1).map((p) => (
+              <p key={p} className="body">
                 {p}
               </p>
             ))}
@@ -110,32 +137,37 @@ export default function Home() {
 
         {/* WRITTEN INTO PRAYER */}
         <section id="scriptures" className="band scriptures" data-pose="0,0,0.6,0.3,0.2" data-product="none" data-shot="scriptures" aria-labelledby="scriptures-h">
-          <div className="band__inner">
-            <header className="scriptures__head">
-              <h2 id="scriptures-h" className="h1" data-split>
-                <Split text={scriptures.heading} />
-              </h2>
-              <p className="body" data-reveal>
-                {scriptures.intro}
-              </p>
-            </header>
-            <ol className="texts">
-              {scriptures.items.map((s, i) => (
-                <li key={s.source} className="text" data-reveal data-delay={(i % 2) * 0.06}>
-                  <p className="text__src">
-                    <span className="text__trad">{s.tradition}</span>
-                    {s.source}
+          {/* sandalwood's history, or red sanders' while the page is in Red Sanders */}
+          <div className="by-wood">
+            {([["white", scriptures], ["red", scripturesRed]] as const).map(([w, sc]) => (
+              <div key={w} className={`band__inner by-wood__${w}`}>
+                <header className="scriptures__head">
+                  <h2 id={w === "white" ? "scriptures-h" : "scriptures-h-red"} className="h1" data-split>
+                    <Split text={sc.heading} />
+                  </h2>
+                  <p className="body" data-reveal>
+                    {sc.intro}
                   </p>
-                  {s.original ? (
-                    <p className="text__orig" lang="sa">
-                      {s.original}
-                    </p>
-                  ) : null}
-                  <blockquote className="text__quote">{s.text}</blockquote>
-                  {s.note ? <p className="text__note">{s.note}</p> : null}
-                </li>
-              ))}
-            </ol>
+                </header>
+                <ol className="texts">
+                  {sc.items.map((s, i) => (
+                    <li key={s.source} className="text" data-reveal data-delay={(i % 2) * 0.06}>
+                      <p className="text__src">
+                        <span className="text__trad">{s.tradition}</span>
+                        {s.source}
+                      </p>
+                      {s.original ? (
+                        <p className="text__orig" lang="sa">
+                          {s.original}
+                        </p>
+                      ) : null}
+                      <blockquote className="text__quote">{s.text}</blockquote>
+                      {s.note ? <p className="text__note">{s.note}</p> : null}
+                    </li>
+                  ))}
+                </ol>
+              </div>
+            ))}
           </div>
         </section>
 

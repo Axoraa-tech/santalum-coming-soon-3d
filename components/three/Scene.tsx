@@ -40,64 +40,110 @@ export function Studio() {
 }
 
 type Kind = "bead" | "rondelle" | "guru";
-type Item = { kind: Kind; angle: number };
+type Item = { kind: Kind; angle: number; order: number };
+
+/** The mala's size in its own units (the inscription ring and the layout read it). */
+export const MALA_RADIUS = 1.8;
+/** How long the beads take to drop in, first bead to guru bead, in seconds. */
+const DROP_TOTAL = 3.2;
+const DROP_EACH = 0.62;
+/** Bounce-free settle: a quick fall that eases into place. */
+const easeDrop = (t: number) => 1 - Math.pow(1 - t, 3);
 
 /**
- * A hand-turned sandalwood bracelet: 20 beads, three gold rondelles, and a gold
- * guru bead with a silk tassel. Beads are spaced by their real arc length so they sit
- * shoulder to shoulder, as on a strung bracelet.
+ * A japa mala: 108 hand-turned sandalwood beads, gold markers, and a gold guru bead with a silk
+ * tassel. Beads are spaced by their real arc length so they sit shoulder to shoulder.
+ *
+ * The first time it comes on screen the beads drop in one after another, as if let fall onto the
+ * page from above, and settle into the strand; the guru bead lands last and the tassel follows it.
  */
-export function Bracelet({ guruRef }: { guruRef: React.RefObject<THREE.Mesh | null> }) {
+export function Bracelet({ guruRef, tasselRef }: { guruRef: React.RefObject<THREE.Mesh | null>; tasselRef?: React.RefObject<THREE.Group | null> }) {
   const group = useRef<THREE.Group>(null);
-  const BEAD_R = 0.235;
-  const ROND_W = 0.07;
-  const GURU_R = 0.17;
+  const meshes = useRef<(THREE.Object3D | null)[]>([]);
+  const dropStart = useRef<number | null>(null);
+  const BEADS = 108;
+  const ROND_W = 0.05;
+  const GURU_R = 0.13;
+  const GAP = 0.006;
 
-  const { items, radius } = useMemo(() => {
-    // the guru bead sits at the bottom of the strand, flanked by gold rondelles
+  const { items, BEAD_R } = useMemo(() => {
+    // guru at the bottom, flanked by gold rondelles; a gold marker after every 27th bead
     const seq: Kind[] = ["guru", "rondelle"];
-    for (let i = 0; i < 20; i++) {
+    for (let i = 1; i <= BEADS; i++) {
       seq.push("bead");
-      if (i === 9) seq.push("rondelle");
+      if (i % 27 === 0 && i < BEADS) seq.push("rondelle");
     }
     seq.push("rondelle");
-    const len = (k: Kind) => (k === "bead" ? BEAD_R * 2 : k === "guru" ? GURU_R * 2 : ROND_W) + 0.012;
+    const fixed = seq.reduce((s, k) => s + (k === "guru" ? GURU_R * 2 + GAP : k === "rondelle" ? ROND_W + GAP : 0), 0);
+    const per = (Math.PI * 2 * MALA_RADIUS - fixed) / BEADS;
+    const beadR = (per - GAP) / 2;
+    const len = (k: Kind) => (k === "bead" ? beadR * 2 : k === "guru" ? GURU_R * 2 : ROND_W) + GAP;
     const total = seq.reduce((s, k) => s + len(k), 0);
     let acc = 0;
-    const out: Item[] = seq.map((k) => {
+    // drop order: around the strand from just after the guru bead, the guru bead itself last
+    const out: Item[] = seq.map((k, i) => {
       const a = ((acc + len(k) / 2) / total) * Math.PI * 2 - Math.PI / 2;
       acc += len(k);
-      return { kind: k, angle: a };
+      return { kind: k, angle: a, order: k === "guru" ? seq.length : i };
     });
-    return { items: out, radius: total / (Math.PI * 2) };
+    return { items: out, BEAD_R: beadR };
   }, []);
 
-  const beadGeo = useMemo(() => new THREE.SphereGeometry(BEAD_R, 96, 64), []);
-  const rondGeo = useMemo(() => new THREE.TorusGeometry(0.1, 0.045, 32, 64), []);
+  const beadGeo = useMemo(() => new THREE.SphereGeometry(BEAD_R, 32, 24), [BEAD_R]);
+  const rondGeo = useMemo(() => new THREE.TorusGeometry(0.07, 0.03, 16, 40), []);
   const guruGeo = useMemo(() => new THREE.SphereGeometry(GURU_R, 64, 48), []);
 
+  // a handful of grain variations shared round the strand (108 separate shaders would be heavy)
   const woodMats = useMemo<WoodMaterial[]>(
     () =>
-      items
-        .filter((it) => it.kind === "bead")
-        .map((_, i) =>
-          createWoodMaterial({
-            offset: new THREE.Vector3(Math.sin(i * 12.9) * 9, i * 3.7, Math.cos(i * 7.1) * 9),
-            scale: 4.2,
-          }),
-        ),
-    [items],
+      Array.from({ length: 9 }, (_, i) =>
+        createWoodMaterial({
+          offset: new THREE.Vector3(Math.sin(i * 12.9) * 9, i * 3.7, Math.cos(i * 7.1) * 9),
+          scale: 4.2 * (0.235 / BEAD_R) * 0.7,
+        }),
+      ),
+    [BEAD_R],
   );
   const gold = useMemo(() => createGoldMaterial(), []);
+  const lastOrder = items.length;
 
   useFrame((state, dt) => {
     const g = group.current;
     if (!g) return;
     woodMats.forEach((m) => (m.userData.uniforms.uMix.value = sceneState.mix));
-    // the strand rocks gently instead of spinning, so the guru bead and tassel stay at the bottom
     const t = state.clock.elapsedTime;
-    const rock = sceneState.reducedMotion ? 0 : Math.sin(t * 0.32) * 0.28 + THREE.MathUtils.clamp(sceneState.velocity, -3, 3) * 0.05;
+    // the strand rocks gently instead of spinning, so the guru bead and tassel stay at the bottom
+    const rock = sceneState.reducedMotion ? 0 : Math.sin(t * 0.32) * 0.2 + THREE.MathUtils.clamp(sceneState.velocity, -3, 3) * 0.04;
     g.rotation.z = damp(g.rotation.z, rock, 1.6, dt);
+
+    // start the drop the first time the mala is properly on screen
+    if (dropStart.current === null) {
+      if (sceneState.reducedMotion) dropStart.current = -1e9;
+      else if (sceneState.screen.on > 0.85) dropStart.current = t;
+    }
+    const since = dropStart.current === null ? -1 : t - dropStart.current;
+    sceneState.mala.started = dropStart.current !== null;
+    let landed = 0;
+    items.forEach((it, i) => {
+      const m = meshes.current[i];
+      if (!m) return;
+      const delay = (it.order / lastOrder) * (DROP_TOTAL - DROP_EACH);
+      const p = since < 0 ? 0 : clamp01((since - delay) / DROP_EACH);
+      const e = easeDrop(p);
+      // falls along the ring's normal (toward the viewer and up, as the piece is tilted back)
+      m.position.z = (1 - e) * 2.4;
+      m.scale.setScalar(Math.max(0.0001, 0.35 + 0.65 * e));
+      m.visible = p > 0;
+      if (p >= 1 && it.kind === "bead") landed++;
+    });
+    sceneState.mala.count = landed;
+    sceneState.mala.done = landed >= BEADS;
+    // the tassel appears once the guru bead has landed
+    if (tasselRef?.current) {
+      const gp = since < 0 ? 0 : clamp01((since - (DROP_TOTAL - DROP_EACH)) / DROP_EACH);
+      tasselRef.current.scale.setScalar(Math.max(0.0001, easeDrop(gp)) * 0.8);
+      tasselRef.current.visible = gp > 0;
+    }
   });
 
   let b = 0;
@@ -105,21 +151,29 @@ export function Bracelet({ guruRef }: { guruRef: React.RefObject<THREE.Mesh | nu
     <group>
       <group ref={group}>
         {items.map((it, i) => {
-          const x = Math.cos(it.angle) * radius;
-          const y = Math.sin(it.angle) * radius;
+          const x = Math.cos(it.angle) * MALA_RADIUS;
+          const y = Math.sin(it.angle) * MALA_RADIUS;
+          const setRef = (el: THREE.Object3D | null) => {
+            meshes.current[i] = el;
+          };
           if (it.kind === "guru") {
-            return <mesh key={i} ref={guruRef} geometry={guruGeo} material={gold} position={[x, y, 0]} rotation={[0, 0, it.angle]} />;
+            return (
+              <group key={i} ref={setRef} position={[x, y, 0]}>
+                <mesh ref={guruRef} geometry={guruGeo} material={gold} rotation={[0, 0, it.angle]} />
+              </group>
+            );
           }
           if (it.kind === "rondelle") {
             // hole axis follows the cord: torus Z → Y, then turn to the tangent
             return (
-              <group key={i} position={[x, y, 0]} rotation={[0, 0, it.angle]}>
+              <group key={i} ref={setRef} position={[x, y, 0]} rotation={[0, 0, it.angle]}>
                 <mesh geometry={rondGeo} material={gold} rotation={[Math.PI / 2, 0, 0]} scale={[1, 1, 0.75]} />
               </group>
             );
           }
           // each bead's drill axis (Y) follows the cord, tangent to the circle
-          return <mesh key={i} geometry={beadGeo} material={woodMats[b++]} position={[x, y, 0]} rotation={[0, 0, it.angle]} />;
+          const mat = woodMats[b++ % woodMats.length];
+          return <mesh key={i} ref={setRef} geometry={beadGeo} material={mat} position={[x, y, 0]} rotation={[0, 0, it.angle]} />;
         })}
       </group>
     </group>
@@ -217,18 +271,25 @@ function Motes({ count }: { count: number }) {
           p.x += sin(uTime * 0.3 + aSeed * 40.0 + p.y * mix(0.4, 1.1, uMix)) * mix(0.1, 0.35, uMix);
           vec4 mv = modelViewMatrix * vec4(p, 1.0);
           gl_Position = projectionMatrix * mv;
-          gl_PointSize = mix(1.2, 2.2, uMix) * (0.4 + aSeed) * uPixel * (6.0 / -mv.z);
-          vA = smoothstep(3.5, 2.0, abs(p.y)) * (0.25 + aSeed * 0.6);
+          gl_PointSize = mix(2.0, 3.0, uMix) * (0.5 + aSeed) * uPixel * (6.0 / -mv.z);
+          vA = smoothstep(3.5, 2.0, abs(p.y)) * (0.5 + aSeed * 0.5);
           vSeed = aSeed;
         }`,
       fragmentShader: /* glsl */ `
         uniform float uMix; varying float vA; varying float vSeed;
         void main(){
-          float a = smoothstep(0.5, 0.0, length(gl_PointCoord - 0.5));
-          // sepia dust that reads on the beige page
-          vec3 red = mix(vec3(0.45, 0.16, 0.09), vec3(0.6, 0.3, 0.18), vSeed);
-          vec3 cls = mix(vec3(0.55, 0.38, 0.18), vec3(0.42, 0.28, 0.14), vSeed);
-          gl_FragColor = vec4(mix(red, cls, uMix), a * vA * 0.45);
+          // each mote is a tiny shaded bead: a crisp round edge, lit from the upper left with a glint
+          vec2 q = (gl_PointCoord - 0.5) * 2.0;
+          float r = length(q);
+          float a = 1.0 - smoothstep(0.82, 1.0, r);
+          float nz = sqrt(max(1.0 - r * r, 0.0));
+          float lit = clamp(dot(vec3(q.x, -q.y, nz), normalize(vec3(-0.5, 0.6, 0.65))), 0.0, 1.0);
+          float glint = pow(max(1.0 - length(q - vec2(-0.32, -0.32)) * 2.2, 0.0), 2.0);
+          // deeper, warmer wood tones so they stand out on the beige page
+          vec3 red = mix(vec3(0.5, 0.13, 0.07), vec3(0.66, 0.26, 0.14), vSeed);
+          vec3 cls = mix(vec3(0.66, 0.42, 0.16), vec3(0.5, 0.3, 0.12), vSeed);
+          vec3 c = mix(red, cls, uMix) * (0.55 + 0.6 * lit) + glint * 0.55;
+          gl_FragColor = vec4(c, a * vA * 0.9);
         }`,
     });
     return { geometry: g, material: m };
@@ -248,7 +309,7 @@ const clamp01 = (t: number) => Math.min(1, Math.max(0, t));
 const band = (t: number, a: number, b: number) => smoother(clamp01((t - a) / (b - a)));
 const keys: Exclude<Product, "none">[] = ["bracelet", "ring", "earrings", "box"];
 /** roughly how far each piece reaches from its centre, in the piece's own units */
-const RADIUS: Record<Exclude<Product, "none">, number> = { bracelet: 1.95, ring: 1.45, earrings: 1.55, box: 1.6 };
+const RADIUS: Record<Exclude<Product, "none">, number> = { bracelet: MALA_RADIUS + 0.15, ring: 1.45, earrings: 1.55, box: 1.6 };
 
 /**
  * The piece on show. Everything is driven by the scroll position, not by time: between two
@@ -292,7 +353,7 @@ function Piece() {
       const hide = shortLand && Math.abs(p.x) < 0.5 ? 0 : 1;
       const fit = mobile ? 1 : Math.min(1, viewport.width / 6.6);
       const compact = 0.36 * THREE.MathUtils.clamp(Math.min(viewport.width / 1.91, viewport.height / 4.13), 0.85, 1.7);
-      const sc = (mobile ? compact : 0.66 * fit) * p.scale * hide;
+      const sc = (mobile ? compact * (p.ms ?? p.scale) : 0.66 * fit * p.scale) * hide;
       return { x, y, sc, tilt: p.tilt };
     },
     [viewport, mobile, size.width, size.height],
@@ -421,7 +482,7 @@ function Piece() {
       <group ref={spin}>
         <group ref={(el) => { wraps.current.bracelet = el; }}>
           <group ref={tilt}>
-            <Bracelet guruRef={guru} />
+            <Bracelet guruRef={guru} tasselRef={tassel} />
             {/* Sanskrit verses on sandalwood: one ring of words round the bracelet, in its own plane */}
             <Inscriptions presence={braceletPresence} />
           </group>

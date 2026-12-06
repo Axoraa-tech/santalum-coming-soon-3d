@@ -3,7 +3,7 @@
 The browser then only crossfades two pictures, instead of running a mask, a blend mode, filters and
 glows on large images while they move with the scroll, which was slow and uneven on phones.
 
-Inputs (assets/hero-src/): photo.webp, bowl.webp, contents.webp (cut-outs of the same 2048 x 1144 frame).
+Inputs (assets/hero-src/): photo.webp, bowl.webp, contents-moved.webp + contents-moved-red.webp (cut-outs of the same 2048 x 1144 frame).
 Outputs (public/hero/):
   bg-white.webp, bg-red.webp   the table, faded at the edges and washed with that wood's colour
   fg-white.webp, fg-red.webp   the bowl and its contents, with the wood's part lit and glowing
@@ -74,7 +74,8 @@ def save(rgb, a, name, q):
 
 photo, _ = load("photo.webp")
 bowl, bowl_a = load("bowl.webp")
-cont, cont_a = load("contents.webp")
+# the bracelet on the sticks, in each wood's beads (scripts/move-bracelet.py)
+CONTENTS = {"white": load("contents-moved.webp"), "red": load("contents-moved-red.webp")}
 H, W = photo.shape[:2]
 
 # the soft oval the table is seen through (was a CSS radial mask)
@@ -84,6 +85,7 @@ t = np.clip((r - 0.42) / (1 - 0.42), 0, 1)
 vignette = (1 - t * t * (3 - 2 * t))[..., None]
 
 for key, th in THEMES.items():
+    cont, cont_a = CONTENTS[key]
     # background: 20 % of the page ground over the photo, then a soft-light wash of the wood
     bg = photo * 0.8 + hexc(th["bg"]) * 0.2
     bg = soft_light(bg, np.broadcast_to(hexc(th["wash"]), bg.shape))

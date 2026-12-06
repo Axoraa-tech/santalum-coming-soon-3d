@@ -10,6 +10,7 @@ import { Earrings, KeepsakeBox, Ring } from "./Products";
 import { Inscriptions } from "./Inscriptions";
 
 const damp = THREE.MathUtils.damp;
+const UP = new THREE.Vector3(0, 1, 0);
 
 /** Base camera: the layout is designed for this lens and distance. */
 const BASE_Z = 7.2;
@@ -44,23 +45,47 @@ type Item = { kind: Kind; angle: number; order: number };
 
 /** The mala's size in its own units (the inscription ring and the layout read it). */
 export const MALA_RADIUS = 1.8;
-/** How long the beads take to drop in, first bead to guru bead, in seconds. */
-const DROP_TOTAL = 3.2;
-const DROP_EACH = 0.62;
-/** Bounce-free settle: a quick fall that eases into place. */
-const easeDrop = (t: number) => 1 - Math.pow(1 - t, 3);
+/**
+ * The "born of light" sequence, played when the Two Woods section comes to rest on screen:
+ * the finished mala returns up a ray of light, a spark descends and runs round the circle laying
+ * a gold thread, each bead streams down the ray glowing and cools into wood on the thread, and
+ * the guru bead lands last as the knot is tied. Times in seconds from the start.
+ */
+const SEQ = { ret: 0, retLen: 1.0, desc: 1.0, draw: 1.45, drawLen: 3.9, fall: 0.55, cool: 1.0 };
+const SEQ_TIE = SEQ.draw + SEQ.drawLen;
+const SEQ_END = SEQ_TIE + 1.2;
+/** Play again only if the visitor comes back to the section after this long. */
+const SEQ_REPLAY_AFTER = 18;
+/** Where the light comes from, relative to the piece: high, behind and to the left. */
+const LIGHT_FROM = new THREE.Vector3(-1.6, 4.6, -3.2);
+const easeOut3 = (t: number) => 1 - Math.pow(1 - t, 3);
+const easeIn3 = (t: number) => t * t * t;
+const GLOW_VERT = /* glsl */ `
+  attribute float aSize; attribute float aAlpha; uniform float uScale; varying float vA;
+  void main(){ vec4 mv = modelViewMatrix * vec4(position, 1.0); gl_Position = projectionMatrix * mv;
+    gl_PointSize = aSize * uScale / -mv.z; vA = aAlpha; }`;
+const GLOW_FRAG = /* glsl */ `
+  uniform vec3 uColor; varying float vA;
+  void main(){ float d = length(gl_PointCoord - 0.5) * 2.0; float a = pow(smoothstep(1.0, 0.0, d), 2.2) * vA;
+    if (a < 0.003) discard; gl_FragColor = vec4(uColor, a); }`;
+/** A gold thread round the circle, shown only up to the angle the spark has reached. */
+const THREAD_VERT = /* glsl */ `varying vec2 vXY; void main(){ vXY = position.xy; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`;
+const THREAD_FRAG = /* glsl */ `
+  uniform float uStart; uniform float uArc; uniform float uAlpha; uniform vec3 uColor; varying vec2 vXY;
+  void main(){ float a = atan(vXY.y, vXY.x) - uStart; a = mod(a, 6.28318530718);
+    if (a > uArc || uAlpha < 0.003) discard; gl_FragColor = vec4(uColor, uAlpha); }`;
 
 /**
  * A japa mala: 108 hand-turned sandalwood beads, gold markers, and a gold guru bead with a silk
  * tassel. Beads are spaced by their real arc length so they sit shoulder to shoulder.
  *
- * The first time it comes on screen the beads drop in one after another, as if let fall onto the
- * page from above, and settle into the strand; the guru bead lands last and the tassel follows it.
+ * In the Two Woods section it is born of light: see SEQ. Everywhere else it rests, complete.
  */
 export function Bracelet({ guruRef, tasselRef }: { guruRef: React.RefObject<THREE.Mesh | null>; tasselRef?: React.RefObject<THREE.Group | null> }) {
   const group = useRef<THREE.Group>(null);
   const meshes = useRef<(THREE.Object3D | null)[]>([]);
-  const dropStart = useRef<number | null>(null);
+  const seqRef = useRef({ start: -1, lastEnd: -1e9 });
+  const beamRef = useRef<THREE.Mesh>(null);
   const BEADS = 108;
   const ROND_W = 0.05;
   const GURU_R = 0.13;
@@ -106,6 +131,30 @@ export function Bracelet({ guruRef, tasselRef }: { guruRef: React.RefObject<THRE
   );
   const gold = useMemo(() => createGoldMaterial(), []);
   const lastOrder = items.length;
+  // items sorted by when the spark reaches them
+  const orderIndex = useMemo(() => items.map((_, i) => i).sort((p, q) => items[p].order - items[q].order), [items]);
+  const { src, focusV, home, pos, spark, dir } = useMemo(
+    () => ({ src: new THREE.Vector3(), focusV: new THREE.Vector3(), home: new THREE.Vector3(), pos: new THREE.Vector3(), spark: new THREE.Vector3(), dir: new THREE.Vector3() }),
+    [],
+  );
+  // a glow per bead plus one for the spark
+  const glowGeo = useMemo(() => {
+    const g = new THREE.BufferGeometry();
+    g.setAttribute("position", new THREE.BufferAttribute(new Float32Array((items.length + 1) * 3), 3));
+    g.setAttribute("aSize", new THREE.BufferAttribute(new Float32Array(items.length + 1), 1));
+    g.setAttribute("aAlpha", new THREE.BufferAttribute(new Float32Array(items.length + 1), 1));
+    return g;
+  }, [items]);
+  const glowMat = useMemo(
+    () => new THREE.ShaderMaterial({ vertexShader: GLOW_VERT, fragmentShader: GLOW_FRAG, transparent: true, depthWrite: false, uniforms: { uScale: { value: 500 }, uColor: { value: new THREE.Color("#f3c77e") } } }),
+    [],
+  );
+  const beamMat = useMemo(() => new THREE.MeshBasicMaterial({ color: "#ffd9a0", transparent: true, opacity: 0, depthWrite: false, toneMapped: false }), []);
+  const threadGeo = useMemo(() => new THREE.TorusGeometry(MALA_RADIUS, 0.007, 6, 360), []);
+  const threadMat = useMemo(
+    () => new THREE.ShaderMaterial({ vertexShader: THREAD_VERT, fragmentShader: THREAD_FRAG, transparent: true, depthWrite: false, uniforms: { uStart: { value: 0 }, uArc: { value: 0 }, uAlpha: { value: 0 }, uColor: { value: new THREE.Color("#a8783a") } } }),
+    [],
+  );
 
   useFrame((state, dt) => {
     const g = group.current;
@@ -116,33 +165,127 @@ export function Bracelet({ guruRef, tasselRef }: { guruRef: React.RefObject<THRE
     const rock = sceneState.reducedMotion ? 0 : Math.sin(t * 0.32) * 0.2 + THREE.MathUtils.clamp(sceneState.velocity, -3, 3) * 0.04;
     g.rotation.z = damp(g.rotation.z, rock, 1.6, dt);
 
-    // start the drop the first time the mala is properly on screen
-    if (dropStart.current === null) {
-      if (sceneState.reducedMotion) dropStart.current = -1e9;
-      else if (sceneState.screen.on > 0.85) dropStart.current = t;
+    // ---- when to play: the Two Woods section has come to rest on screen ----
+    const seq = seqRef.current;
+    const st = sceneState.story;
+    if (seq.start < 0 && !sceneState.reducedMotion && sceneState.anchors.length) {
+      const loc = locate(sceneState.anchors, sceneState.scroll);
+      // the section must really be on screen: its top has reached the top of the viewport
+      const sec = typeof document !== "undefined" ? document.getElementById("material") : null;
+      const top = sec ? sec.getBoundingClientRect().top : 1e9;
+      const here =
+        loc.a === loc.b && sceneState.anchors[loc.a]?.id === "material" && sceneState.screen.on > 0.85 && top <= window.innerHeight * 0.12 && top > -window.innerHeight * 0.6;
+      if (here && t - seq.lastEnd > SEQ_REPLAY_AFTER) {
+        seq.start = t;
+        st.run += 1;
+      }
     }
-    const since = dropStart.current === null ? -1 : t - dropStart.current;
-    sceneState.mala.started = dropStart.current !== null;
+    const S = seq.start < 0 ? -1 : t - seq.start;
+    if (S > SEQ_END) {
+      seq.start = -1;
+      seq.lastEnd = t;
+    }
+    const running = S >= 0 && S <= SEQ_END;
+    st.phase = !running ? "idle" : S < SEQ.retLen ? "return" : S < SEQ_TIE ? "draw" : "tie";
+    st.weight = damp(st.weight, running ? 1 : 0, 1.6, dt);
+    st.tie = running ? clamp01((S - SEQ_TIE + 0.4) / 1.2) : 0;
+
+    // the light's source, in the strand's own (tilted) frame
+    g.updateMatrixWorld();
+    src.copy(LIGHT_FROM).add(focusV.set(sceneState.focus.x, sceneState.focus.y, sceneState.focus.z));
+    g.worldToLocal(src);
+
+    const n = items.length;
+    const gpos = glowGeo.attributes.position.array as Float32Array;
+    const gsize = glowGeo.attributes.aSize.array as Float32Array;
+    const galpha = glowGeo.attributes.aAlpha.array as Float32Array;
     let landed = 0;
     items.forEach((it, i) => {
       const m = meshes.current[i];
       if (!m) return;
-      const delay = (it.order / lastOrder) * (DROP_TOTAL - DROP_EACH);
-      const p = since < 0 ? 0 : clamp01((since - delay) / DROP_EACH);
-      const e = easeDrop(p);
-      // falls along the ring's normal (toward the viewer and up, as the piece is tilted back)
-      m.position.z = (1 - e) * 2.4;
-      m.scale.setScalar(Math.max(0.0001, 0.35 + 0.65 * e));
-      m.visible = p > 0;
-      if (p >= 1 && it.kind === "bead") landed++;
+      home.set(Math.cos(it.angle) * MALA_RADIUS, Math.sin(it.angle) * MALA_RADIUS, 0);
+      const k = it.order / lastOrder; // 0 .. 1 round the strand, guru bead last
+      let scale = 1;
+      let glow = 0;
+      let visible = true;
+      pos.copy(home);
+      if (running) {
+        if (S < SEQ.retLen) {
+          // return: last bead first, each rises up the ray into the light
+          const go = SEQ.ret + (1 - k) * (SEQ.retLen - 0.35);
+          const p = clamp01((S - go) / 0.35);
+          pos.lerpVectors(home, src, 0.45 * easeIn3(p));
+          scale = 1 - 0.7 * p;
+          glow = smoother(clamp01((S - go + 0.15) / 0.3));
+          visible = p < 1;
+        } else {
+          // born of light: streams down the ray as the spark passes, cools into wood on the thread
+          const born = SEQ.draw + k * SEQ.drawLen;
+          const p = clamp01((S - born) / SEQ.fall);
+          const e = easeOut3(p);
+          pos.lerpVectors(home, src, 0.45 * (1 - e));
+          scale = 0.35 + 0.65 * e;
+          glow = S >= born ? 1 - smoother(clamp01((S - born) / SEQ.cool)) : 0;
+          visible = S >= born;
+          if (p >= 1 && it.kind === "bead") landed++;
+        }
+      } else if (it.kind === "bead") landed++;
+      m.position.copy(pos);
+      m.scale.setScalar(Math.max(0.0001, scale));
+      m.visible = visible;
+      gpos[i * 3] = pos.x;
+      gpos[i * 3 + 1] = pos.y;
+      gpos[i * 3 + 2] = pos.z + 0.02;
+      gsize[i] = (it.kind === "guru" ? 0.42 : 0.24) * glow * scale;
+      galpha[i] = visible ? glow * 0.6 : 0;
     });
     sceneState.mala.count = landed;
-    sceneState.mala.done = landed >= BEADS;
+    sceneState.mala.started = running;
+    sceneState.mala.done = !running || landed >= BEADS;
+
+    // ---- the spark of light, its ray, and the thread it lays ----
+    const drawing = running && S >= SEQ.desc && S < SEQ_TIE + 0.2;
+    const head = clamp01((S - SEQ.draw) / SEQ.drawLen) * (n - 1);
+    const hi = Math.min(n - 1, Math.floor(head));
+    const order = orderIndex[hi];
+    const a0 = items[orderIndex[0]].angle;
+    const aSpark = drawing ? THREE.MathUtils.lerp(items[order].angle, items[orderIndex[Math.min(n - 1, hi + 1)]].angle, head - hi) : a0;
+    st.spark = aSpark;
+    home.set(Math.cos(aSpark) * MALA_RADIUS, Math.sin(aSpark) * MALA_RADIUS, 0);
+    const descend = easeOut3(clamp01((S - SEQ.desc) / (SEQ.draw - SEQ.desc)));
+    spark.lerpVectors(src, home, drawing ? descend : 1);
+    const sparkOn = drawing ? 1 - smoother(clamp01((S - SEQ_TIE) / 0.2)) : 0;
+    gpos[n * 3] = spark.x;
+    gpos[n * 3 + 1] = spark.y;
+    gpos[n * 3 + 2] = spark.z + 0.04;
+    gsize[n] = 0.38 * sparkOn * (0.9 + 0.1 * Math.sin(t * 18));
+    galpha[n] = sparkOn;
+    glowGeo.attributes.position.needsUpdate = true;
+    glowGeo.attributes.aSize.needsUpdate = true;
+    glowGeo.attributes.aAlpha.needsUpdate = true;
+    glowMat.uniforms.uScale.value = (state.size.height * state.viewport.dpr) / (2 * Math.tan(THREE.MathUtils.degToRad(BASE_FOV / 2)));
+
+    const bm = beamRef.current;
+    if (bm) {
+      bm.visible = sparkOn > 0.01;
+      if (bm.visible) {
+        dir.copy(src).sub(spark);
+        const len = dir.length();
+        bm.position.copy(spark).addScaledVector(dir, 0.5);
+        bm.quaternion.setFromUnitVectors(UP, dir.normalize());
+        bm.scale.set(1, len, 1);
+        beamMat.opacity = 0.5 * sparkOn * (0.85 + 0.15 * Math.sin(t * 9));
+      }
+    }
+    threadMat.uniforms.uStart.value = a0;
+    threadMat.uniforms.uArc.value = running ? (S < SEQ.draw ? 0 : ((aSpark - a0 + Math.PI * 4) % (Math.PI * 2)) || (S > SEQ_TIE ? Math.PI * 2 : 0)) : 0;
+    threadMat.uniforms.uAlpha.value = running && S >= SEQ.draw ? 0.9 * (1 - smoother(clamp01((S - SEQ_TIE - 0.6) / 0.6))) : 0;
+
     // the tassel appears once the guru bead has landed
     if (tasselRef?.current) {
-      const gp = since < 0 ? 0 : clamp01((since - (DROP_TOTAL - DROP_EACH)) / DROP_EACH);
-      tasselRef.current.scale.setScalar(Math.max(0.0001, easeDrop(gp)) * 0.8);
-      tasselRef.current.visible = gp > 0;
+      const gp = !running ? 1 : S < SEQ.retLen ? 1 - clamp01(S / 0.3) : clamp01((S - SEQ_TIE + 0.1) / 0.6);
+      tasselRef.current.scale.setScalar(Math.max(0.0001, easeOut3(gp)) * 0.8);
+      tasselRef.current.visible = gp > 0.001;
     }
   });
 
@@ -150,6 +293,11 @@ export function Bracelet({ guruRef, tasselRef }: { guruRef: React.RefObject<THRE
   return (
     <group>
       <group ref={group}>
+        <mesh geometry={threadGeo} material={threadMat} renderOrder={1} />
+        <points geometry={glowGeo} material={glowMat} frustumCulled={false} renderOrder={3} />
+        <mesh ref={beamRef} material={beamMat} visible={false} renderOrder={2}>
+          <cylinderGeometry args={[0.012, 0.03, 1, 12, 1, true]} />
+        </mesh>
         {items.map((it, i) => {
           const x = Math.cos(it.angle) * MALA_RADIUS;
           const y = Math.sin(it.angle) * MALA_RADIUS;
@@ -574,6 +722,13 @@ function CameraDirector() {
     let yaw = THREE.MathUtils.lerp(A.yaw, B.yaw, e) * amp;
     let pitch = THREE.MathUtils.lerp(A.pitch, B.pitch, e);
     let dist = THREE.MathUtils.lerp(A.dist, B.dist, e) + (compact ? 0.6 : 0);
+    // the born-of-light sequence: push in low, orbit with the spark round the strand, pull back for the knot
+    const sw = s.story.weight;
+    if (sw > 0.001) {
+      yaw += sw * Math.sin(s.story.spark) * 0.42 * amp;
+      pitch += sw * (-0.08 + Math.cos(s.story.spark) * 0.05);
+      dist += sw * (-1.15 + s.story.tie * 0.9) * (compact ? 0.7 : 1);
+    }
     if (!still) {
       yaw += Math.sin(time * 0.21) * 0.02 + s.pointer.x * 0.035;
       pitch += Math.sin(time * 0.17) * 0.012 + s.pointer.y * 0.02;
@@ -589,6 +744,7 @@ function CameraDirector() {
     const cp = Math.cos(c.pitch);
     cam.position.set(f.x + Math.sin(c.yaw) * cp * c.dist, f.y + Math.sin(c.pitch) * c.dist, f.z + Math.cos(c.yaw) * cp * c.dist);
     cam.lookAt(f.x, f.y, f.z);
+    cam.rotateZ(s.story.weight * Math.sin(s.story.spark) * 0.03);
     cam.fov = BASE_FOV;
 
     // Lens shift: put the piece where the base camera shows it, its place in the layout.

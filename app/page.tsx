@@ -52,11 +52,12 @@ export default function Home() {
           <span className="brand__word">Santalum Aroma</span>
         </a>
         <WoodToggle />
-        <MalaCounter />
         <a href="#circle" className="site-header__cta">
           {hero.cta}
         </a>
       </header>
+      {/* outside the header: its backdrop blur would trap a fixed-position child */}
+      <MalaCounter />
 
       <main id="top">
         {/* HERO: the product photo with the wordmark */}

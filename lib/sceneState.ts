@@ -11,6 +11,9 @@ export type Pose = {
   /** optional scale on phones/portrait tablets, used instead of `scale` there */
   ms?: number;
 };
+/** Beads on the wrist mala: 27, a traditional quarter of the 108-bead japa mala. */
+export const MALA_BEADS = 27;
+
 export type Product = "bracelet" | "ring" | "earrings" | "box" | "none";
 
 /**
@@ -40,6 +43,12 @@ export const sceneState = {
   screen: { x: 0, y: 0, r: 0, on: 0 },
   /** the 108-bead mala dropping in (written by the scene): beads landed so far, and whether it has begun */
   mala: { count: 0, started: false, done: false },
+  /**
+   * The "born of light" threading sequence in the Two Woods section (written by the scene):
+   * run counts replays, phase is what is happening, spark is the angle the light has reached,
+   * weight eases the camera's choreography in and out, tie rises as the knot is tied.
+   */
+  story: { run: 0, phase: "idle" as "idle" | "return" | "draw" | "tie", spark: 0, weight: 0, tie: 0 },
 };
 
 type WoodOptions = { origin?: { x: number; y: number }; source?: "user" | "auto" | "scroll" };

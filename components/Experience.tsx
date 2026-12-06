@@ -221,13 +221,24 @@ export default function Experience({ children }: { children: React.ReactNode }) 
     collect();
     let hide = 0;
     let lastFilter = "";
+    let lastLift = 0;
     let softRaf = 0;
+    const footerEl = document.querySelector<HTMLElement>(".footer");
     let lastT = performance.now();
     const soften = (now: number) => {
       softRaf = requestAnimationFrame(soften);
       const dt = Math.min(0.05, (now - lastT) / 1000);
       lastT = now;
-      const { x, y, r, on } = sceneState.screen;
+      // The piece belongs to the last section: once the footer comes up, the whole stage
+      // scrolls away with that section instead of staying fixed over the footer.
+      const footTop = footerEl ? footerEl.getBoundingClientRect().top : Infinity;
+      const lift = Math.round(Math.min(0, footTop - innerHeight));
+      if (stage && lift !== lastLift) {
+        stage.style.transform = lift ? `translate3d(0, ${lift}px, 0)` : "";
+        lastLift = lift;
+      }
+      const { x, r, on } = sceneState.screen;
+      const y = sceneState.screen.y + lift;
       let target = 0;
       if (on > 0.05 && r > 4) {
         for (const el of blocks) {

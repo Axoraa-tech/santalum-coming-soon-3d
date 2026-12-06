@@ -5,6 +5,7 @@ import { useCallback, useEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import { locate, MALA_BEADS, sceneState, type Pose, type Product } from "@/lib/sceneState";
+import { strike } from "@/lib/bowl";
 import { createGoldMaterial, createSilkMaterial, createWoodMaterial, woodMaterials, type WoodMaterial } from "./woodMaterial";
 import { Earrings, KeepsakeBox, Ring } from "./Products";
 import { Inscriptions } from "./Inscriptions";
@@ -196,7 +197,14 @@ export function Bracelet({ guruRef, tasselRef }: { guruRef: React.RefObject<THRE
       seq.lastEnd = t;
     }
     const running = S >= 0 && S <= SEQ_END;
-    st.phase = !running ? "idle" : S < SEQ.retLen ? "return" : S < SEQ_TIE ? "draw" : "tie";
+    const phase = !running ? "idle" : S < SEQ.retLen ? "return" : S < SEQ_TIE ? "draw" : "tie";
+    // the singing bowl marks the story: a low, soft note as the mala returns to the light,
+    // and a full ring as the knot is tied (silent unless the visitor has sound on)
+    if (phase !== st.phase) {
+      if (phase === "return") strike(0.4, 0.75, 1);
+      else if (phase === "tie") strike(0.9, 1, 1);
+    }
+    st.phase = phase;
     st.weight = damp(st.weight, running ? 1 : 0, 1.6, dt);
     st.tie = running ? clamp01((S - SEQ_TIE + 0.4) / 1.2) : 0;
 

@@ -10,6 +10,7 @@ import HeroPhoto from "@/components/HeroPhoto";
 import Gallery from "@/components/Gallery";
 import MaterialBand from "@/components/MaterialBand";
 import MalaCounter from "@/components/MalaCounter";
+import SoundToggle from "@/components/SoundToggle";
 import {
   circle,
   craft,
@@ -52,9 +53,12 @@ export default function Home() {
           <span className="brand__word">Santalum Aroma</span>
         </a>
         <WoodToggle />
-        <a href="#circle" className="site-header__cta">
-          {hero.cta}
-        </a>
+        <div className="site-header__end">
+          <SoundToggle />
+          <a href="#circle" className="site-header__cta">
+            {hero.cta}
+          </a>
+        </div>
       </header>
       {/* outside the header: its backdrop blur would trap a fixed-position child */}
       <MalaCounter />

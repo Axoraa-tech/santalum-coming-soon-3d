@@ -425,6 +425,69 @@ a {
 .site-header__cta:hover {
   color: var(--accent);
 }
+.site-header__end {
+  justify-self: end;
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  min-width: 0;
+}
+
+/* the singing bowl's switch: four quiet bars that breathe while it is on */
+.sound {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 40px;
+  padding: 0 4px;
+  border: 0;
+  background: none;
+  color: var(--ink-2);
+  font: inherit;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color 0.3s var(--ease);
+}
+.sound:hover,
+.sound--on {
+  color: var(--ink);
+}
+.sound__bars {
+  display: flex;
+  align-items: flex-end;
+  gap: 3px;
+  height: 12px;
+}
+.sound__bars span {
+  width: 2px;
+  height: 3px;
+  border-radius: 2px;
+  background: currentColor;
+  transform-origin: bottom;
+}
+.sound--on .sound__bars span {
+  height: 12px;
+  animation: sound-bar 1.6s ease-in-out infinite;
+}
+@keyframes sound-bar {
+  0%,
+  100% {
+    transform: scaleY(0.3);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sound--on .sound__bars span {
+    animation: none;
+    transform: scaleY(0.7);
+  }
+}
 
 /* "000 / 108" while the mala is born of light: low and centred, clear of the headings */
 .mala-count {
@@ -1699,11 +1762,28 @@ html[data-wood="red"] .slab--red {
 /* the compact layout: the 3D piece sits in the top of the screen, text below on a soft panel */
 @media (max-width: 760px), (max-width: 1100px) and (orientation: portrait) {
   .site-header {
-    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: 10px;
     padding: 10px 14px;
   }
   .switch {
     justify-self: end;
+  }
+  .site-header__end {
+    gap: 0;
+  }
+  .sound {
+    min-width: 40px;
+    justify-content: center;
+    padding: 0;
+  }
+  .sound__label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
   }
   .site-header__cta {
     display: none;

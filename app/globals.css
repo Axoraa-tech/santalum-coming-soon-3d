@@ -300,9 +300,9 @@ a {
 .lockup__tagtext {
   font-family: var(--font-sans);
   font-weight: 450;
-  font-size: clamp(10px, 1.4vw, 14px);
-  letter-spacing: 0.42em;
-  padding-left: 0.42em;
+  font-size: clamp(11px, 1.4vw, 14px);
+  letter-spacing: clamp(0.3em, 0.9vw, 0.42em);
+  padding-left: clamp(0.3em, 0.9vw, 0.42em);
   text-transform: uppercase; /* part of the registered lockup */
   white-space: nowrap;
   opacity: 0;
@@ -426,6 +426,53 @@ a {
   color: var(--accent);
 }
 
+/* "000 / 108" while the mala's beads drop in: hangs centred just under the header */
+.mala-count {
+  position: absolute;
+  top: calc(100% + 12px);
+  left: 50%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  padding: 7px 16px 8px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--surface) 80%, transparent);
+  border: 1px solid var(--line);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  pointer-events: none;
+  opacity: 0;
+  transform: translate(-50%, -6px);
+  transition: opacity 0.6s var(--ease), transform 0.8s var(--ease);
+}
+.mala-count.is-on {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+.mala-count__num {
+  font: 500 15px/1 var(--font-italic);
+  letter-spacing: 0.06em;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+.mala-count__of {
+  color: var(--muted);
+  font-size: 12px;
+}
+.mala-count__cap {
+  font-size: 11px;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--accent);
+  white-space: nowrap;
+}
+@media (prefers-reduced-motion: reduce) {
+  .mala-count {
+    display: none;
+  }
+}
+
 /* Sandalwood / Red Sanders */
 .switch {
   position: relative;
@@ -503,6 +550,97 @@ a {
   line-height: 1.48;
   letter-spacing: -0.005em;
   color: var(--ink);
+}
+/* text that follows the wood: both versions share one grid cell (so the layout never jumps and
+   scroll reveals run for both), and the one for the other wood fades out */
+.by-wood {
+  display: grid;
+}
+/* the swap is staggered so the two texts never overlap: the old one fades out fast, then the new
+   one settles in (a short rise and un-blur) while the palette finishes easing across */
+.by-wood > .by-wood__white,
+.by-wood > .by-wood__red {
+  grid-area: 1 / 1;
+  min-width: 0;
+  width: 100%;
+  transition:
+    opacity 0.6s var(--ease) 0.28s,
+    transform 0.9s var(--ease) 0.28s,
+    filter 0.6s var(--ease) 0.28s,
+    visibility 0s linear 0.28s;
+}
+html[data-wood="red"] .by-wood > .by-wood__white,
+html:not([data-wood="red"]) .by-wood > .by-wood__red {
+  opacity: 0;
+  visibility: hidden;
+  transform: translate3d(0, 10px, 0);
+  filter: blur(3px);
+  pointer-events: none;
+  transition:
+    opacity 0.26s ease-in,
+    transform 0.26s ease-in,
+    filter 0.26s ease-in,
+    visibility 0s linear 0.26s;
+}
+@media (prefers-reduced-motion: reduce) {
+  .by-wood > .by-wood__white,
+  .by-wood > .by-wood__red {
+    transform: none !important;
+    filter: none !important;
+  }
+}
+.by-wood > .origin-tag {
+  justify-self: start;
+  width: auto;
+  max-width: 100%;
+}
+
+/* origin tag: a small seal-like badge above the intro heading */
+.origin-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  margin: 0 0 28px;
+  padding: 10px 20px 10px 12px;
+  max-width: 100%;
+  border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--surface) 70%, transparent);
+  color: var(--ink);
+}
+.origin-tag__mark {
+  flex: none;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--gold-grad, var(--accent));
+  -webkit-mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M12 2c3.5 3 5.5 6.5 5.5 10.2A5.5 5.5 0 0 1 12 17.7a5.5 5.5 0 0 1-5.5-5.5C6.5 8.5 8.5 5 12 2zm-.8 16.6h1.6V22h-1.6z'/></svg>") center / 18px no-repeat, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M12 2c3.5 3 5.5 6.5 5.5 10.2A5.5 5.5 0 0 1 12 17.7a5.5 5.5 0 0 1-5.5-5.5C6.5 8.5 8.5 5 12 2zm-.8 16.6h1.6V22h-1.6z'/></svg>") center / 18px no-repeat exclude, linear-gradient(#000 0 0);
+}
+.origin-tag__text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  line-height: 1.25;
+}
+.origin-tag__text strong {
+  font: italic 500 clamp(16px, 1.25vw, 19px) / 1.2 var(--font-italic);
+  color: var(--accent);
+}
+.origin-tag__places {
+  font-size: 12.5px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.origin-tag__places .nowrap {
+  white-space: nowrap;
+}
+@media (max-width: 520px) {
+  .origin-tag {
+    border-radius: 18px;
+  }
 }
 .it {
   font-family: var(--font-italic);

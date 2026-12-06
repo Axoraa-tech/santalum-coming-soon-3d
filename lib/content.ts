@@ -47,11 +47,24 @@ export const hero = {
 };
 
 export const intro = {
+  // origin tag shown above the heading (client's line)
+  origin: {
+    title: "The world's finest sandalwood grows here",
+    detail: "Western Ghats · Karnataka · Tamil Nadu · Kerala",
+  },
+  // shown instead while the page is in Red Sanders
+  originRed: {
+    title: "Red sanders grows nowhere else on earth",
+    detail: "Eastern Ghats · Seshachalam hills · Andhra Pradesh",
+  },
   heading: "From the heartwood.",
   body: [
     "Classic sandalwood is golden, fragrant and slow to form. Red sanders is dense and deeply coloured, with a grain all its own.",
     "We have worked these two Indian woods in Channapatna since 1985. Now we are shaping them into jewellery and objects made to be lived with.",
   ],
+  // the opening line while the page is in Red Sanders (the second paragraph is shared)
+  ledeRed:
+    "Red sanders is dense, heavy and deep red, with an interlocked grain and almost no scent. It grows wild only in the hills of southern Andhra Pradesh.",
   facts: [
     { figure: "1985", label: "Founded in Channapatna, the Land of Toys" },
     { figure: "2", label: "Woods, botanically unrelated, one name" },
@@ -79,7 +92,7 @@ export const woods: { heading: string; intro: string; items: [Wood, Wood] } = {
       family: "Santalaceae, the sandalwood family",
       line: "Fifteen years to form the oil you can smell from across a room.",
       facts: [
-        { k: "Origin", v: "The dry forests of southern India, long associated with Karnataka." },
+        { k: "Origin", v: "The Western Ghats of Karnataka, Tamil Nadu and Kerala, home of the world's finest sandalwood." },
         { k: "Character", v: "Pale golden heartwood, rich in santalol, with a warm, lasting fragrance." },
         { k: "Status", v: "Slow-growing and assessed as Vulnerable. Harvest and trade are closely controlled." },
       ],
@@ -107,6 +120,22 @@ export const scriptures = {
   intro:
     "Few materials are named in so many holy texts and rites. A few of the places sandalwood appears, in the words of each tradition.",
   items: [
+    // Sringeri: monastic tradition (the Sringeri Sharada Peetham's own account), not a scripture;
+    // worded as tradition on purpose. Please have the client confirm.
+    {
+      tradition: "Saraswati",
+      source: "Sharada of Sringeri",
+      original: "",
+      text: "In the forests of the Western Ghats at Sringeri, on the banks of the Tunga, Adi Shankara is said to have shaped the goddess Saraswati, as Sharada, from sandalwood, and set her on a rock to preside over learning.",
+      note: "Tradition holds that this first sandalwood image is still kept in the Vidyashankara temple beside her shrine.",
+    },
+    {
+      tradition: "Saraswati",
+      source: "Saraswati Vandana",
+      original: "या कुन्देन्दुतुषारहारधवला या शुभ्रवस्त्रावृता",
+      text: "She who is white as jasmine, as the moon, as a garland of frost, she who is robed in white: may that Saraswati protect me.",
+      note: "White sandal paste is traditionally offered to Saraswati in puja.",
+    },
     {
       tradition: "Hindu",
       source: "A Sanskrit subhashita",
@@ -140,6 +169,51 @@ export const scriptures = {
       source: "The eightfold puja",
       original: "",
       text: "Chandan puja, the offering of sandalwood paste, is one of the eight offerings of the ashtaprakari puja.",
+      note: "",
+    },
+  ],
+};
+
+// The same section while the page is in Red Sanders: where red sanders appears in history.
+// Same rule: every line should be checkable. (Please have the client confirm the wording.)
+export const scripturesRed = {
+  heading: "Red sanders through history.",
+  intro:
+    "For more than a thousand years, temples, healers and emperors across Asia have prized this one red wood from southern India.",
+  items: [
+    {
+      tradition: "Hindu",
+      source: "Ayurveda and puja",
+      original: "रक्तचन्दनम्",
+      text: "Ayurvedic texts name it raktachandana, red sandal, and use its paste to cool and soothe the skin.",
+      note: "In puja, red sandal paste is offered to the Goddess and worn as a red tilak.",
+    },
+    {
+      tradition: "The Bible",
+      source: "1 Kings 10:11–12",
+      original: "",
+      text: "Hiram's ships brought almug wood from Ophir, and King Solomon made of it pillars for the temple, and harps and lyres for the singers.",
+      note: "Many scholars take almug to be red sanders.",
+    },
+    {
+      tradition: "China",
+      source: "The Ming and Qing courts",
+      original: "",
+      text: "Known as zitan, it was the most prized of all woods at the imperial court, kept for the emperor's furniture and finest carving.",
+      note: "So dense it sinks in water.",
+    },
+    {
+      tradition: "Japan",
+      source: "The Shōsōin, Nara",
+      original: "",
+      text: "The eighth-century imperial treasure house at Nara keeps a five-stringed lute of shitan, inlaid with mother-of-pearl.",
+      note: "Shitan is the Japanese name for red sanders and its close relatives.",
+    },
+    {
+      tradition: "Colour",
+      source: "A natural red dye",
+      original: "",
+      text: "The heartwood holds santalin, a deep red pigment long used to colour cloth, medicines and food.",
       note: "",
     },
   ],

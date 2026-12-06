@@ -11,8 +11,9 @@ import LogoLockup from "./LogoLockup";
 const Scene = dynamic(() => import("./three/Scene"), { ssr: false });
 
 function readPose(el: Element) {
-  const [x, y, scale, tilt, my] = (el.getAttribute("data-pose") ?? "0,0,1,0.3").split(",").map(Number);
-  return { x, y, scale, tilt, my: Number.isFinite(my) ? my : undefined };
+  // x, y, scale, tilt, then optionally: y on phones (fraction of height), scale on phones
+  const [x, y, scale, tilt, my, ms] = (el.getAttribute("data-pose") ?? "0,0,1,0.3").split(",").map(Number);
+  return { x, y, scale, tilt, my: Number.isFinite(my) ? my : undefined, ms: Number.isFinite(ms) ? ms : undefined };
 }
 
 /**

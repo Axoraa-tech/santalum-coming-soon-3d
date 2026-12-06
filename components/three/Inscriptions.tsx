@@ -25,9 +25,9 @@ const LINES = {
   white: "श्वेतचन्दनम्", // white (classic) sandalwood
 };
 
-// One ring of words just outside the beads (the bracelet's radius is ~1.64 in its own units).
+// One ring of words just outside the beads (the 108-bead mala's radius is 1.8 in its own units).
 const RINGS = [
-  { r: 2.3, band: 0.36, speed: -0.06, text: [LINES.cool, LINES.essence, LINES.company, LINES.white, LINES.rubbed, LINES.malaya] },
+  { r: 2.4, band: 0.36, speed: -0.06, text: [LINES.cool, LINES.essence, LINES.company, LINES.white, LINES.rubbed, LINES.malaya] },
 ];
 
 // drawn in white and tinted by the material, so the ring follows the wood on screen

@@ -4,11 +4,12 @@ import { useEffect, useRef } from "react";
 import { hero } from "@/lib/content";
 
 // Anchor points of the two labels, in % of the photo frame (2048 × 1144).
-const ANCHORS = { white: { x: 49.32, y: 45.8 }, red: { x: 85.16, y: 57.69 } } as const;
+// The white anchor sits on a front bead of the bracelet (moved onto the sticks by scripts/move-bracelet.py).
+const ANCHORS = { white: { x: 44.14, y: 40.38 }, red: { x: 85.16, y: 57.69 } } as const;
 
 /**
- * The product photo: a red sanders bowl of sandalwood powder, sticks, a sandalwood bracelet
- * and oil, cut out of its background. Each wood has its own baked look (Sandalwood lights the
+ * The product photo: a red sanders bowl of sandalwood powder, sticks with a sandalwood bracelet
+ * resting on them, and oil, cut out of its background. Each wood has its own baked look (Sandalwood lights the
  * contents, Red Sanders lights the bowl); a label is drawn to each.
  */
 export default function HeroPhoto() {

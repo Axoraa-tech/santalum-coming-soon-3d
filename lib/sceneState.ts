@@ -8,6 +8,8 @@ export type Pose = {
   tilt: number;
   /** optional vertical position on phones/portrait tablets, as a fraction of screen height from centre (+ is up) */
   my?: number;
+  /** optional scale on phones/portrait tablets, used instead of `scale` there */
+  ms?: number;
 };
 export type Product = "bracelet" | "ring" | "earrings" | "box" | "none";
 
@@ -36,6 +38,8 @@ export const sceneState = {
   focus: { x: 2.1, y: -4, z: 0 },
   /** the piece on screen (CSS px): centre, radius, and whether one is showing; used to soften it behind text */
   screen: { x: 0, y: 0, r: 0, on: 0 },
+  /** the 108-bead mala dropping in (written by the scene): beads landed so far, and whether it has begun */
+  mala: { count: 0, started: false, done: false },
 };
 
 type WoodOptions = { origin?: { x: number; y: number }; source?: "user" | "auto" | "scroll" };

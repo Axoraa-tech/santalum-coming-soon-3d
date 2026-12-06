@@ -140,38 +140,73 @@ function schedule() {
   }, 14000 + Math.random() * 8000);
 }
 
-/** Turn sound on or off. Turning it on must happen inside a tap, click or key press. */
-export function setSound(on: boolean) {
-  if (on === enabled) return;
-  if (on) {
-    bowl ??= create();
-    if (!bowl) return; // no Web Audio here
-    enabled = true;
-    const { ctx, out } = bowl;
-    void ctx.resume();
-    out.gain.cancelScheduledValues(ctx.currentTime);
-    out.gain.setTargetAtTime(document.hidden ? 0 : LEVEL, ctx.currentTime, 0.6);
-    strike(0.7);
-    schedule();
-  } else {
+let suspendTimer = 0;
+
+/** After the fade-out, stop the audio thread altogether so a muted or hidden page costs nothing. */
+function suspendSoon() {
+  window.clearTimeout(suspendTimer);
+  suspendTimer = window.setTimeout(() => {
+    if (bowl && (!enabled || document.hidden)) void bowl.ctx.suspend().catch(() => {});
+  }, 1500);
+}
+
+/** Resume the context and report whether it is really running (a resume without a gesture stalls). */
+async function wake(ctx: AudioContext) {
+  window.clearTimeout(suspendTimer);
+  if (ctx.state === "running") return true;
+  try {
+    await Promise.race([ctx.resume(), new Promise((r) => setTimeout(r, 500))]);
+  } catch {
+    /* not allowed without a gesture */
+  }
+  return (ctx.state as AudioContextState) === "running"; // re-read: resume() changes it
+}
+
+/**
+ * Turn sound on or off. Turning it on must start inside a tap, click or key press: it resolves
+ * true only once the browser has really let the bowl play, and only then reports it as on.
+ */
+export async function setSound(on: boolean): Promise<boolean> {
+  if (!on) {
+    if (!enabled) return true;
     enabled = false;
     if (bowl) {
       const { ctx, out } = bowl;
       out.gain.cancelScheduledValues(ctx.currentTime);
       out.gain.setTargetAtTime(0, ctx.currentTime, 0.3);
       window.clearTimeout(bowl.timer);
+      suspendSoon();
     }
+    listeners.forEach((l) => l(false));
+    return true;
   }
-  listeners.forEach((l) => l(enabled));
+  bowl ??= create();
+  if (!bowl) return false; // no Web Audio here
+  const b = bowl;
+  // resume() is called synchronously here, still inside the visitor's gesture
+  if (!(await wake(b.ctx))) return false;
+  if (enabled) return true;
+  enabled = true;
+  const { ctx, out } = b;
+  out.gain.cancelScheduledValues(ctx.currentTime);
+  out.gain.setTargetAtTime(document.hidden ? 0 : LEVEL, ctx.currentTime, 0.6);
+  strike(0.7);
+  schedule();
+  listeners.forEach((l) => l(true));
+  return true;
 }
 
-/** Fade out while the tab is hidden, and back in when it returns. */
+/** Fade out (and then suspend) while the tab is hidden, and back in when it returns. */
 export function onVisibility() {
   if (!bowl || !enabled) return;
   const { ctx, out } = bowl;
-  if (!document.hidden) void ctx.resume();
   out.gain.cancelScheduledValues(ctx.currentTime);
-  out.gain.setTargetAtTime(document.hidden ? 0 : LEVEL, ctx.currentTime, document.hidden ? 0.2 : 0.6);
+  if (document.hidden) {
+    out.gain.setTargetAtTime(0, ctx.currentTime, 0.2);
+    suspendSoon();
+  } else {
+    void wake(ctx).then(() => out.gain.setTargetAtTime(LEVEL, ctx.currentTime, 0.6));
+  }
 }
 
 export const soundOn = () => enabled;

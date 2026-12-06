@@ -1807,7 +1807,7 @@ html[data-wood="red"] .slab--red {
     justify-content: center;
     padding: 0;
   }
-  .sound__label {
+  .sound__text {
     position: absolute;
     width: 1px;
     height: 1px;

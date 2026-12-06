@@ -46,7 +46,7 @@ type Item = { kind: Kind; angle: number; order: number };
 /** The mala's size in its own units (the inscription ring and the layout read it). */
 export const MALA_RADIUS = 1.8;
 /**
- * The "born of light" sequence, played when the Two Woods section comes to rest on screen:
+ * The "born of light" sequence, played as the mala travels into the Two Woods section:
  * the finished mala returns up a ray of light, a spark descends and runs round the circle laying
  * a gold thread, each bead streams down the ray glowing and cools into wood on the thread, and
  * the guru bead lands last as the knot is tied. Times in seconds from the start.
@@ -166,16 +166,25 @@ export function Bracelet({ guruRef, tasselRef }: { guruRef: React.RefObject<THRE
     const rock = sceneState.reducedMotion ? 0 : Math.sin(t * 0.32) * 0.2 + THREE.MathUtils.clamp(sceneState.velocity, -3, 3) * 0.04;
     g.rotation.z = damp(g.rotation.z, rock, 1.6, dt);
 
-    // ---- when to play: the Two Woods section has come to rest on screen ----
+    // ---- when to play: on the mala's way into the Two Woods section ----
+    // Starting only once it had come to rest (section top at the top of the screen) meant the
+    // visitor watched the finished mala scroll in and settle, and the beads only began after
+    // they had read on. Now it starts on the way in: the finished mala returns to light while
+    // it travels, and is born again as it arrives.
     const seq = seqRef.current;
     const st = sceneState.story;
     if (seq.start < 0 && !sceneState.reducedMotion && sceneState.anchors.length) {
-      const loc = locate(sceneState.anchors, sceneState.scroll);
-      // the section must really be on screen: its top has reached the top of the viewport
+      const anchors = sceneState.anchors;
+      const loc = locate(anchors, sceneState.scroll);
       const sec = typeof document !== "undefined" ? document.getElementById("material") : null;
-      const top = sec ? sec.getBoundingClientRect().top : 1e9;
-      const here =
-        loc.a === loc.b && sceneState.anchors[loc.a]?.id === "material" && sceneState.screen.on > 0.85 && top <= window.innerHeight * 0.12 && top > -window.innerHeight * 0.6;
+      const box = sec?.getBoundingClientRect();
+      const vh = window.innerHeight;
+      // resting in the section, or past the middle of the trip there (not on the way out of it),
+      // with the section well up the screen and its pinned panel still filling it. The lead-in
+      // (about a second and a half) covers the rest of the trip, so beads land as it arrives.
+      const rest = loc.a === loc.b && anchors[loc.a]?.id === "material";
+      const toward = rest || (loc.a !== loc.b && anchors[loc.b]?.id === "material" && loc.t >= 0.45);
+      const here = toward && !!box && box.top <= vh * 0.8 && box.bottom >= vh * 0.98 && sceneState.screen.on > 0.6;
       if (here && t - seq.lastEnd > SEQ_REPLAY_AFTER) {
         seq.start = t;
         st.run += 1;

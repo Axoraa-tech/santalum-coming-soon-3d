@@ -236,7 +236,7 @@ export const collections = {
   ],
 };
 
-/** The raw material, near the end: each wood as grain, as cut wood and as powder. */
+/** The raw material, near the end: each wood as grain, as cut wood and as powder (and red sanders as furniture). */
 export const material = {
   heading: "Heartwood, block and powder.",
   intro: "Before anything is carved, this is what arrives at the workshop.",
@@ -260,6 +260,15 @@ export const material = {
         { src: "/material/blocks-red.webp", alt: "Cut blocks of red sanders" },
         { src: "/material/powder-red.webp", alt: "Red sanders powder" },
       ],
+      // not the client's piece: a museum photograph, credited as such
+      feature: {
+        src: "/material/furniture-red-640.webp",
+        src2x: "/material/furniture-red-1200.webp",
+        alt: "A small table in zitan (red sanders) with scrolled ends and cloud-shaped brackets",
+        title: "As furniture",
+        note: "Table stand in zitan, as red sanders is known in China. 17th century.",
+        credit: "The Metropolitan Museum of Art, public domain",
+      },
     },
   ],
 };

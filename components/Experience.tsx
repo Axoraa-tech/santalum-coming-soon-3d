@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import Lenis from "lenis";
-import { onWoodChange, sceneState, setWood, type Anchor, type Product } from "@/lib/sceneState";
+import { onWoodChange, setPreview, sceneState, setWood, type Anchor, type Product } from "@/lib/sceneState";
 import LogoLockup from "./LogoLockup";
 
 const Scene = dynamic(() => import("./three/Scene"), { ssr: false });
@@ -182,30 +182,51 @@ export default function Experience({ children }: { children: React.ReactNode }) 
     };
     document.addEventListener("click", onClick);
 
-    // a one-time preview: about five seconds in, show the other wood for three seconds, then return
+    // a one-time preview: about five seconds in, show the other wood for three seconds, then return.
+    // The switch counts both down (setPreview); scrolling away or picking a wood calls it off.
+    const WAIT = 5000;
+    const SHOW = 3000;
     let userPicked = false;
-    const offPick = onWoodChange((_, o) => {
-      if (o.source === "user") userPicked = true;
-    });
     const timers: number[] = [];
-    if (!reduced) {
+    const cancelPreview = () => {
+      timers.forEach(clearTimeout);
+      timers.length = 0;
+      setPreview(null);
+      window.removeEventListener("scroll", onPreviewScroll);
+    };
+    const offPick = onWoodChange((_, o) => {
+      if (o.source === "user" && !userPicked) {
+        userPicked = true;
+        cancelPreview();
+      }
+    });
+    let previewShown = false;
+    function onPreviewScroll() {
+      if (!previewShown && window.scrollY > innerHeight * 0.4) cancelPreview();
+    }
+    if (!reduced && window.scrollY <= innerHeight * 0.4) {
+      const start = sceneState.targetMix > 0.5 ? 1 : 0;
+      const woodOf = (mix: number) => (mix > 0.5 ? "white" : "red") as "white" | "red";
+      const btn = (w: string) => document.querySelector<HTMLElement>(`.site-header .switch button[data-wood="${w}"]`);
+      const centre = (el: HTMLElement | null) => {
+        const r = el?.getBoundingClientRect();
+        return r ? { x: r.left + r.width / 2, y: r.top + r.height / 2 } : undefined;
+      };
+      window.addEventListener("scroll", onPreviewScroll, { passive: true });
+      setPreview({ to: woodOf(1 - start), back: false, at: performance.now() + WAIT, ms: WAIT });
       timers.push(
         window.setTimeout(() => {
-          if (userPicked || window.scrollY > innerHeight * 0.4) return;
-          const start = sceneState.targetMix > 0.5 ? 1 : 0;
-          const btn = (w: string) => document.querySelector<HTMLElement>(`.site-header .switch button[data-wood="${w}"]`);
-          const centre = (el: HTMLElement | null) => {
-            const r = el?.getBoundingClientRect();
-            return r ? { x: r.left + r.width / 2, y: r.top + r.height / 2 } : undefined;
-          };
-          setWood(1 - start, { origin: centre(btn(start ? "red" : "white")), source: "auto" });
+          previewShown = true;
+          window.removeEventListener("scroll", onPreviewScroll);
+          setWood(1 - start, { origin: centre(btn(woodOf(1 - start))), source: "auto" });
+          setPreview({ to: woodOf(start), back: true, at: performance.now() + SHOW, ms: SHOW });
           timers.push(
             window.setTimeout(() => {
-              if (userPicked) return;
-              setWood(start, { origin: centre(btn(start ? "white" : "red")), source: "auto" });
-            }, 3000),
+              setPreview(null);
+              setWood(start, { origin: centre(btn(woodOf(start))), source: "auto" });
+            }, SHOW),
           );
-        }, 5000),
+        }, WAIT),
       );
     }
 
@@ -224,6 +245,45 @@ export default function Experience({ children }: { children: React.ReactNode }) 
     let lastLift = 0;
     let softRaf = 0;
     const footerEl = document.querySelector<HTMLElement>(".footer");
+
+    // While the mala is being threaded it is held in place and sits above the page: the text that
+    // scrolls up to it fades out and passes beneath it (a mask on each section on screen). On
+    // phones that is a band across the screen ending just under the mala and its counter; on wider
+    // screens, a soft circle round the mala.
+    const sections = [...document.querySelectorAll<HTMLElement>("main > section")];
+    const counterEl = document.querySelector<HTMLElement>(".mala-count");
+    const veiled = new Set<HTMLElement>();
+    const VEIL_FADE = 90;
+    const unveil = (el: HTMLElement) => {
+      el.style.removeProperty("mask-image");
+      el.style.removeProperty("-webkit-mask-image");
+    };
+    const veil = (amount: number, x: number, y: number, r: number) => {
+      if (amount < 0.01 || r < 4) {
+        if (veiled.size) {
+          veiled.forEach(unveil);
+          veiled.clear();
+        }
+        return;
+      }
+      const compact = innerWidth < 760 || (innerWidth <= 1100 && innerHeight > innerWidth);
+      const keep = `rgba(0,0,0,${(1 - amount).toFixed(3)})`;
+      let edge = y + r * 0.92;
+      if (counterEl?.classList.contains("is-on")) edge = Math.max(edge, counterEl.getBoundingClientRect().bottom + 6);
+      for (const sec of sections) {
+        const b = sec.getBoundingClientRect();
+        if (b.bottom < 0 || b.top > innerHeight) {
+          if (veiled.delete(sec)) unveil(sec);
+          continue;
+        }
+        const m = compact
+          ? `linear-gradient(to bottom, ${keep} ${Math.round(edge - b.top)}px, #000 ${Math.round(edge - b.top + VEIL_FADE)}px)`
+          : `radial-gradient(circle at ${Math.round(x - b.left)}px ${Math.round(y - b.top)}px, ${keep} ${Math.round(r * 1.04)}px, #000 ${Math.round(r * 1.04 + VEIL_FADE)}px)`;
+        sec.style.setProperty("mask-image", m);
+        sec.style.setProperty("-webkit-mask-image", m);
+        veiled.add(sec);
+      }
+    };
     let lastT = performance.now();
     const soften = (now: number) => {
       softRaf = requestAnimationFrame(soften);
@@ -239,8 +299,11 @@ export default function Experience({ children }: { children: React.ReactNode }) 
       }
       const { x, r, on } = sceneState.screen;
       const y = sceneState.screen.y + lift;
+      const held = sceneState.story.hold;
+      veil(on > 0.05 ? held : 0, x, y, r);
       let target = 0;
-      if (on > 0.05 && r > 4) {
+      // held above the page, the mala stays sharp; it softens behind text again once it lets go
+      if (on > 0.05 && r > 4 && held < 0.5) {
         for (const el of blocks) {
           const b = el.getBoundingClientRect();
           if (b.bottom < 0 || b.top > innerHeight || !b.width || !b.height) continue;
@@ -341,7 +404,7 @@ export default function Experience({ children }: { children: React.ReactNode }) 
     return () => {
       ctx.revert();
       offPick();
-      timers.forEach(clearTimeout);
+      cancelPreview();
       gsap.ticker.remove(decay);
       document.removeEventListener("click", onClick);
       window.removeEventListener("orientationchange", onOrient);
@@ -350,6 +413,7 @@ export default function Experience({ children }: { children: React.ReactNode }) 
       ScrollTrigger.removeEventListener("refresh", measureAnchors);
       ScrollTrigger.removeEventListener("refresh", collect);
       cancelAnimationFrame(softRaf);
+      veiled.forEach(unveil);
       cancelAnimationFrame(raf);
       lenis?.destroy();
       ScrollTrigger.getAll().forEach((s) => s.kill());

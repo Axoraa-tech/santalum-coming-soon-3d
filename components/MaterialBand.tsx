@@ -6,7 +6,8 @@ import Split from "./Split";
 
 /**
  * The raw material: both woods side by side as full-height grain, with the cut wood and the
- * powder. The panel of the wood on show is the wider one; tapping a panel switches the page to it.
+ * powder; red sanders also as furniture (a museum piece, credited). The panel of the wood on show is
+ * the wider one; tapping a panel switches the page to it.
  */
 export default function MaterialBand() {
   return (
@@ -29,6 +30,25 @@ export default function MaterialBand() {
         {material.woods.map((w) => (
           <article key={w.key} className={`slab slab--${w.key}`} aria-labelledby={`slab-${w.key}`}>
             <img className="slab__grain" src={`/material/grain-${w.key}.webp`} alt="" loading="lazy" decoding="async" />
+            {w.feature && (
+              <figure className="slab__plate">
+                <img
+                  src={w.feature.src}
+                  srcSet={`${w.feature.src} 640w, ${w.feature.src2x} 1200w`}
+                  sizes="(max-width: 900px) 60vw, 320px"
+                  alt={w.feature.alt}
+                  width={640}
+                  height={427}
+                  loading="lazy"
+                  decoding="async"
+                />
+                <figcaption>
+                  <b>{w.feature.title}</b>
+                  <span>{w.feature.note}</span>
+                  <small>{w.feature.credit}</small>
+                </figcaption>
+              </figure>
+            )}
             <div className="slab__text">
               <h3 id={`slab-${w.key}`} className="slab__name">
                 {w.label}

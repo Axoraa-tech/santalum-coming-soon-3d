@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import Lenis from "lenis";
-import { onWoodChange, setPreview, sceneState, setWood, type Anchor, type Product } from "@/lib/sceneState";
+import { onWoodChange, setPreview, sceneState, setWood, type Anchor, type Pose, type Product } from "@/lib/sceneState";
 import LogoLockup from "./LogoLockup";
 
 const Scene = dynamic(() => import("./three/Scene"), { ssr: false });
@@ -14,6 +14,32 @@ function readPose(el: Element) {
   // x, y, scale, tilt, then optionally: y on phones (fraction of height), scale on phones
   const [x, y, scale, tilt, my, ms] = (el.getAttribute("data-pose") ?? "0,0,1,0.3").split(",").map(Number);
   return { x, y, scale, tilt, my: Number.isFinite(my) ? my : undefined, ms: Number.isFinite(ms) ? ms : undefined };
+}
+
+/**
+ * On phones a section can ask for the piece to sit in a clear space of its own (data-fit-compact:
+ * "the element above|the elements below", inside a panel pinned at the top of the screen). The
+ * piece is placed in the middle of that space and made small enough that it and its inscription
+ * ring fit, so it never sits behind text there. On phones the piece's radius on screen is about
+ * 0.156 × screen height × its scale, and its centre is at (0.5 − my) × screen height.
+ */
+function fitCompact(el: HTMLElement, pose: Pose, vh: number): Pose {
+  const fit = el.dataset.fitCompact;
+  if (!fit) return pose;
+  const [aboveSel, belowSel] = fit.split("|");
+  const above = el.querySelector(aboveSel);
+  const below = [...el.querySelectorAll(belowSel)];
+  const frame = el.firstElementChild;
+  if (!above || !below.length || !frame) return pose;
+  const base = frame.getBoundingClientRect().top;
+  const top = above.getBoundingClientRect().bottom - base;
+  const bottom = Math.min(...below.map((b) => b.getBoundingClientRect().top)) - base;
+  const gap = bottom - top;
+  if (gap < 40) return pose;
+  const k = 0.156 * vh;
+  // the mala, its tassel and the inscription ring reach about 1.35 radii above and below its centre
+  const r = Math.min(k * (pose.ms ?? pose.scale), (gap - 14) / 2.7);
+  return { ...pose, my: 0.5 - (top + gap / 2) / vh, ms: Math.max(r, 24) / k };
 }
 
 /**
@@ -34,7 +60,7 @@ function measureAnchors() {
     return {
       from,
       to,
-      pose: readPose(el),
+      pose: compact ? fitCompact(el, readPose(el), vh) : readPose(el),
       product: (el.getAttribute("data-product") as Product) ?? "bracelet",
       id: el.getAttribute("data-shot") || el.id || "hero",
     };
@@ -302,12 +328,15 @@ export default function Experience({ children }: { children: React.ReactNode }) 
       const held = sceneState.story.hold;
       veil(on > 0.05 ? held : 0, x, y, r);
       let target = 0;
+      const compactNow = innerWidth < 760 || (innerWidth <= 1100 && innerHeight > innerWidth);
       // held above the page, the mala stays sharp; it softens behind text again once it lets go
       if (on > 0.05 && r > 4 && held < 0.5) {
         for (const el of blocks) {
           const b = el.getBoundingClientRect();
           if (b.bottom < 0 || b.top > innerHeight || !b.width || !b.height) continue;
-          if (el.classList.contains("wood") && getComputedStyle(el).opacity === "0") continue;
+          // the wood cards: hidden ones don't count, and on phones a card is a solid panel that
+          // sits in front of the piece, so there is nothing to soften behind it
+          if (el.classList.contains("wood") && (compactNow || getComputedStyle(el).opacity === "0")) continue;
           // how far the piece reaches into the block (negative: still that far away)
           const dx = Math.max(b.left - x, 0, x - b.right);
           const dy = Math.max(b.top - y, 0, y - b.bottom);
@@ -338,8 +367,8 @@ export default function Experience({ children }: { children: React.ReactNode }) 
         .from(".hero__word .ch", { yPercent: 40, opacity: 0, filter: "blur(12px)", duration: 1.3, stagger: 0.06, ease: "expo.out" }, 0.2)
         .from(".hero .piece", { y: reduced ? 0 : innerHeight * 0.5, duration: 1.7, ease: "expo.out" }, 0.35)
         .from(".hero__photo", { opacity: 0, duration: 1.4, ease: "power2.out" }, 1.0)
-        .from(".hero .piece__notes", { opacity: 0, duration: 0.9, ease: "power2.out" }, 1.5)
-        .from(".hero__foot > *", { opacity: 0, y: 12, duration: 0.9, stagger: 0.08, ease: "expo.out" }, 1.3);
+        .from(".hero .piece__notes", { opacity: 0, duration: 0.9, ease: "power2.out" }, 1.5);
+      // the "Opening soon" box pops in whole with the labels (a CSS animation on html.is-loaded)
 
       // hero scroll: the bowl and photo lift and grow a little, the word sinks and fades
       if (!reduced) {

@@ -9,8 +9,8 @@ import { woodNames } from "@/lib/content";
  * point you tap (see Experience). The sliding pill is sized to the active label, because the
  * two labels are different lengths.
  *
- * Before the one-time automatic preview (Experience), the wood that is coming fills in and a small
- * timer under the switch counts down to it, and then back.
+ * Before the one-time automatic preview (Experience), the wood that is coming fills in over the
+ * seconds until it switches, and the same on the way back: the switch is its own timer.
  */
 export default function WoodToggle({ className = "" }: { className?: string }) {
   const [wood, setW] = useState<"red" | "white">("white");
@@ -18,15 +18,7 @@ export default function WoodToggle({ className = "" }: { className?: string }) {
   useEffect(() => onWoodChange((m) => setW(m > 0.5 ? "white" : "red")), []);
 
   const [due, setDue] = useState<WoodPreview>(null);
-  const [left, setLeft] = useState(0);
   useEffect(() => onPreview(setDue), []);
-  useEffect(() => {
-    if (!due) return;
-    const tick = () => setLeft(Math.max(1, Math.ceil((due.at - performance.now()) / 1000)));
-    tick();
-    const id = window.setInterval(tick, 100);
-    return () => clearInterval(id);
-  }, [due]);
 
   useLayoutEffect(() => {
     const el = track.current;
@@ -61,20 +53,6 @@ export default function WoodToggle({ className = "" }: { className?: string }) {
           {woodNames[k].short}
         </button>
       ))}
-      <span className={`switch__due${due ? " is-on" : ""}`} aria-hidden>
-        {due && (
-          <>
-            <svg viewBox="0 0 20 20" key={due.at}>
-              <circle cx="10" cy="10" r="8" />
-              <circle className="switch__ring" cx="10" cy="10" r="8" style={{ animationDuration: `${due.ms}ms` }} />
-            </svg>
-            <span>
-              {due.back ? "Back to " : ""}
-              {woodNames[due.to].short} in <b>{left}</b>
-            </span>
-          </>
-        )}
-      </span>
     </div>
   );
 }

@@ -230,13 +230,13 @@ export const collections = {
     { key: "bracelet", alt: "Sandalwood bead bracelet, each bead carved with a meander pattern", w: 1080, h: 720 },
     { key: "hairpin", alt: "Sandalwood hairpin carved as a plum blossom, with amethyst drops", w: 973, h: 1200 },
     { key: "landscape", alt: "Carved sandalwood landscape with a pavilion, a pine and scholars, held in two hands", w: 1200, h: 730 },
-    { key: "mala", alt: "Mala of barrel-cut sandalwood beads resting in an open palm", w: 940, h: 950 },
+    { key: "rsanders", alt: "A pair of red sanders pieces with rounded corners, the growth rings running across both, resting on an open book", w: 1067, h: 1200 },
     { key: "peony", alt: "Close view of a carved sandalwood peony and leaves", w: 832, h: 1200 },
     { key: "vessel", alt: "Small bottle-shaped vessel turned from red sanders, on the lathe bench", w: 676, h: 1020 },
   ],
 };
 
-/** The raw material, near the end: each wood as grain, as cut wood and as powder (and red sanders as furniture). */
+/** The raw material, near the end: each wood as grain, as cut wood and as powder. */
 export const material = {
   heading: "Heartwood, block and powder.",
   intro: "Before anything is carved, this is what arrives at the workshop.",
@@ -260,15 +260,6 @@ export const material = {
         { src: "/material/blocks-red.webp", alt: "Cut blocks of red sanders" },
         { src: "/material/powder-red.webp", alt: "Red sanders powder" },
       ],
-      // not the client's piece: a museum photograph, credited as such
-      feature: {
-        src: "/material/furniture-red-640.webp",
-        src2x: "/material/furniture-red-1200.webp",
-        alt: "A small table in zitan (red sanders) with scrolled ends and cloud-shaped brackets",
-        title: "As furniture",
-        note: "Table stand in zitan, as red sanders is known in China. 17th century.",
-        credit: "The Metropolitan Museum of Art, public domain",
-      },
     },
   ],
 };

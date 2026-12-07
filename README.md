@@ -66,7 +66,7 @@ wood on screen and appears wherever the bracelet does.
 ### Photographs
 
 `public/pieces/` and `public/material/` are the client's product photographs, cropped and exported to WebP
-(a 640px and a 1200px size). The tag on the mala photograph was removed by inpainting.
+(a 640px and a 1200px size).
 
 ### Hero image
 

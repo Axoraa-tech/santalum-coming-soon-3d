@@ -54,9 +54,9 @@ export const MALA_RADIUS = 1.8;
  * slows as it slides on along the cord, and cools into wood. The guru bead lands last and the knot
  * is tied. Times in seconds; `lag` is how far each bead lands behind the spark.
  */
-const SEQ = { desc: 1.1, draw: 1.1, drawLen: 4.8, lag: 0.35, fly: 1.45, cool: 1.2 };
+const SEQ = { desc: 0.8, draw: 0.75, drawLen: 2.9, lag: 0.25, fly: 1.0, cool: 0.9 };
 const SEQ_TIE = SEQ.draw + SEQ.drawLen + SEQ.lag;
-const SEQ_END = SEQ_TIE + 1.5;
+const SEQ_END = SEQ_TIE + 1.25;
 /** How much faster the sequence finishes if the visitor has already scrolled past Two Woods. */
 const SEQ_RUSH = 4;
 /** Where the light comes from, relative to the piece: high, behind and to the left. */
@@ -649,7 +649,9 @@ function Piece() {
     // a three-quarter view, breathing very slightly at rest; the pointer leans it toward you
     const breathe = still ? 0 : Math.sin(time * 0.6) * 0.03;
     t.rotation.x = damp(t.rotation.x, -0.95 + tiltTarget * 0.5 + s.pointer.y * 0.1 + breathe, 3, dt);
-    t.rotation.y = damp(t.rotation.y, 0.38 + s.pointer.x * 0.16 + (still ? 0 : Math.sin(time * 0.22) * 0.22), 3, dt);
+    // the slow sway is smaller on phones, where the piece is small and sits close to text
+    const sway = still ? 0 : mobile ? 0.07 : 0.22;
+    t.rotation.y = damp(t.rotation.y, 0.38 + s.pointer.x * 0.16 + Math.sin(time * 0.22) * sway, 3, dt);
     t.rotation.z = damp(t.rotation.z, -0.18 + THREE.MathUtils.clamp(s.velocity, -4, 4) * 0.012, 3, dt);
 
     // the tassel is pinned to the guru bead and hangs under gravity like a pendulum
@@ -838,6 +840,8 @@ export default function Scene({ onReady }: { onReady?: () => void }) {
   const maxDpr = mobile ? 1.75 : 2;
   useEffect(() => {
     const onMove = (e: PointerEvent) => {
+      // only a mouse or pen leans the piece: a finger scrolling the page would tip it about
+      if (e.pointerType === "touch") return;
       sceneState.pointer.x = (e.clientX / window.innerWidth) * 2 - 1;
       sceneState.pointer.y = -((e.clientY / window.innerHeight) * 2 - 1);
     };

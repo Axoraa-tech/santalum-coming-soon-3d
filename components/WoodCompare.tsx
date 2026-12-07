@@ -49,8 +49,8 @@ export default function WoodCompare() {
       className="compare"
       ref={wrap}
       data-pose="0,-0.1,0.54,0.5,0.195,0.48"
+      data-fit-compact=".compare__intro|.wood"
       data-product="bracelet"
-     
       data-shot="material"
       data-enter="0.04"
       aria-labelledby="compare-h"

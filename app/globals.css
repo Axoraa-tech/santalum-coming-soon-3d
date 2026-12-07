@@ -1827,11 +1827,14 @@ html[data-wood="red"] .slab--red {
     margin: 0;
   }
   /* the mala keeps its place at the top through Two Woods, and the text slides up and disappears
-     beneath it: no heading here (still read out), just the card at the foot of the screen */
+     beneath it: no heading here (still read out), just the card. It follows on from the intro and
+     stays just below the mala, where the text is whole again (measured; about this), while the
+     woods change */
   .compare__sticky {
-    grid-template-rows: minmax(0, 1fr) auto;
-    /* the card starts where the text is whole again below the mala (measured; about this) */
-    padding: var(--veil-end, calc(43.5vh + 70px)) 16px 22px;
+    top: var(--veil-end, calc(43.5svh + 70px));
+    height: auto;
+    grid-template-rows: auto auto;
+    padding: 0 16px 22px;
   }
   .compare__head {
     position: absolute;

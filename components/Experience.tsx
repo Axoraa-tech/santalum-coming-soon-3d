@@ -357,6 +357,7 @@ export default function Experience({ children }: { children: React.ReactNode }) 
         if (Math.abs(end - bandEnd) > 1) {
           bandEnd = end;
           document.documentElement.style.setProperty("--veil-end", `${end}px`);
+          window.dispatchEvent(new Event("veilend"));
         }
       }
       veil(on > 0.05 ? Math.max(held, lead * present) : 0, Math.max(held, rise), pad, held, x, y, r);

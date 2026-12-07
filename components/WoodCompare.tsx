@@ -6,6 +6,25 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { onWoodChange, sceneState, setWood } from "@/lib/sceneState";
 import { woods } from "@/lib/content";
 
+const COMPACT = "(max-width: 760px), (max-width: 1100px) and (orientation: portrait)";
+
+/** On phones the panel sticks just below the mala, where the text is whole again (--veil-end, measured by Experience). */
+function stuckAt() {
+  if (!window.matchMedia(COMPACT).matches) return 0;
+  const v = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--veil-end"));
+  return Number.isFinite(v) ? v : window.innerHeight * 0.435 + 70;
+}
+
+/** The screen's height with the browser's bars showing (100svh). */
+function smallHeight() {
+  const probe = document.createElement("div");
+  probe.style.cssText = "position:fixed;top:0;width:0;height:100svh;visibility:hidden;pointer-events:none";
+  document.body.appendChild(probe);
+  const h = probe.offsetHeight;
+  probe.remove();
+  return h;
+}
+
 /**
  * A tall section with a sticky panel. Scrolling through it moves the bracelet, and the whole
  * page, from classic sandalwood to red sanders; leaving it restores the wood you had chosen.
@@ -51,35 +70,46 @@ export default function WoodCompare() {
     };
     const foot = ScrollTrigger.create({
       trigger: wrap.current,
-      start: () => `bottom-=${panel?.offsetHeight ?? 0} top`,
+      start: () => `bottom-=${(panel?.offsetHeight ?? 0) + stuckAt()} top`,
       end: "bottom top",
       onToggle: (self) => settle(self.isActive),
       onRefresh: (self) => settle(self.isActive),
     });
+    const moved = () => foot.refresh();
+    window.addEventListener("veilend", moved);
     return () => {
+      window.removeEventListener("veilend", moved);
       st.kill();
       foot.kill();
       settle(false);
     };
   }, []);
 
-  // On phones the card has only the room below the mala: facts that don't fit give way, the last
-  // first, so the card never reaches up under it
+  // The card has only so much room: on phones, between the mala and the foot of the screen; elsewhere,
+  // its row of the panel. Facts that don't fit give way, the last first.
   useEffect(() => {
     const cols = wrap.current?.querySelector<HTMLElement>(".compare__cols");
-    if (!cols) return;
+    const panel = cols?.parentElement;
+    if (!cols || !panel) return;
     const fit = () => {
-      const room = cols.clientHeight;
-      for (const card of cols.querySelectorAll<HTMLElement>(".wood")) {
-        const facts = [...card.querySelectorAll<HTMLElement>(".wood__facts > div")];
-        facts.forEach((f) => (f.style.display = ""));
-        for (let i = facts.length - 1; i >= 0 && card.offsetHeight > room; i--) facts[i].style.display = "none";
-      }
+      const cards = [...cols.querySelectorAll<HTMLElement>(".wood")];
+      const facts = cards.map((c) => [...c.querySelectorAll<HTMLElement>(".wood__facts > div")]);
+      facts.flat().forEach((f) => (f.style.display = ""));
+      const room = window.matchMedia(COMPACT).matches
+        ? smallHeight() - stuckAt() - (panel.offsetHeight - cols.offsetHeight)
+        : cols.clientHeight;
+      cards.forEach((card, k) => {
+        for (let i = facts[k].length - 1; i >= 0 && card.offsetHeight > room; i--) facts[k][i].style.display = "none";
+      });
     };
-    const ro = new ResizeObserver(fit);
-    ro.observe(cols);
+    fit();
     document.fonts?.ready.then(fit);
-    return () => ro.disconnect();
+    window.addEventListener("resize", fit);
+    window.addEventListener("veilend", fit);
+    return () => {
+      window.removeEventListener("resize", fit);
+      window.removeEventListener("veilend", fit);
+    };
   }, []);
 
   return (

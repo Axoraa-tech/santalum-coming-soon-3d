@@ -269,21 +269,27 @@ export default function Experience({ children }: { children: React.ReactNode }) 
     const footerEl = document.querySelector<HTMLElement>(".footer");
 
     // While the mala is being threaded it is held in place and sits above the page: the text that
-    // scrolls up to it fades out and passes beneath it (a mask on each section on screen). On
+    // scrolls up to it fades out and passes beneath it (a mask on each section it crosses). On
     // phones that is a band across the screen ending just under the mala and its counter; on wider
     // screens, a soft circle round the mala.
+    // On phones the mala keeps that lead after the threading too, until Two Woods has gone by: it
+    // stays sharp and in front, and what scrolls up to it fades out beneath it. Once it lets go of
+    // its held place the band is only as tall as the mala, so the Two Woods heading above it stays.
     const sections = [...document.querySelectorAll<HTMLElement>("main > section")];
+    const materialEl = document.querySelector<HTMLElement>("#material");
+    const compareIntro = document.querySelector<HTMLElement>(".compare__intro");
+    const leadSections = materialEl ? sections.slice(0, sections.indexOf(materialEl) + 1) : sections;
     const counterEl = document.querySelector<HTMLElement>(".mala-count");
-    const veiled = new Set<HTMLElement>();
+    const veiled = new Map<HTMLElement, string>();
     const VEIL_FADE = 90;
     const unveil = (el: HTMLElement) => {
       el.style.removeProperty("mask-image");
       el.style.removeProperty("-webkit-mask-image");
     };
-    const veil = (amount: number, x: number, y: number, r: number) => {
+    const veil = (amount: number, held: number, x: number, y: number, r: number) => {
       if (amount < 0.01 || r < 4) {
         if (veiled.size) {
-          veiled.forEach(unveil);
+          veiled.forEach((_, el) => unveil(el));
           veiled.clear();
         }
         return;
@@ -292,21 +298,37 @@ export default function Experience({ children }: { children: React.ReactNode }) 
       const keep = `rgba(0,0,0,${(1 - amount).toFixed(3)})`;
       let edge = y + r * 0.92;
       if (counterEl?.classList.contains("is-on")) edge = Math.max(edge, counterEl.getBoundingClientRect().bottom + 6);
+      // held: from the top of the screen, with a long fade below. Leading: up to the Two Woods
+      // heading when that is above the mala (so what has passed beneath stays gone, and the heading
+      // stays), else from the mala's top; with fades short enough for the gaps Two Woods leaves.
+      const fadeUp = 16;
+      let from = y - r;
+      const above = compareIntro?.getBoundingClientRect().bottom;
+      if (above !== undefined && above + fadeUp + 2 < from) from = Math.max(-200, above + fadeUp + 2);
+      const top = held * -200 + (1 - held) * from;
+      const fadeDown = held * VEIL_FADE + (1 - held) * Math.min(VEIL_FADE, Math.max(16, r * 0.5));
+      const list = held > 0.01 || !compact ? sections : leadSections;
+      // only the sections the band (or circle) crosses on screen carry a mask
+      const lo = Math.max(0, compact ? top - fadeUp : y - r * 1.04 - VEIL_FADE);
+      const hi = Math.min(innerHeight, compact ? edge + fadeDown : y + r * 1.04 + VEIL_FADE);
       for (const sec of sections) {
         const b = sec.getBoundingClientRect();
-        if (b.bottom < 0 || b.top > innerHeight) {
+        if (b.bottom < lo || b.top > hi || lo >= hi || !list.includes(sec)) {
           if (veiled.delete(sec)) unveil(sec);
           continue;
         }
+        const at = (v: number) => `${Math.round(v - b.top)}px`;
         const m = compact
-          ? `linear-gradient(to bottom, ${keep} ${Math.round(edge - b.top)}px, #000 ${Math.round(edge - b.top + VEIL_FADE)}px)`
+          ? `linear-gradient(to bottom, #000 ${at(top - fadeUp)}, ${keep} ${at(top)}, ${keep} ${at(edge)}, #000 ${at(edge + fadeDown)})`
           : `radial-gradient(circle at ${Math.round(x - b.left)}px ${Math.round(y - b.top)}px, ${keep} ${Math.round(r * 1.04)}px, #000 ${Math.round(r * 1.04 + VEIL_FADE)}px)`;
+        if (veiled.get(sec) === m) continue;
         sec.style.setProperty("mask-image", m);
         sec.style.setProperty("-webkit-mask-image", m);
-        veiled.add(sec);
+        veiled.set(sec, m);
       }
     };
     let lastT = performance.now();
+    let lead = 0;
     const soften = (now: number) => {
       softRaf = requestAnimationFrame(soften);
       const dt = Math.min(0.05, (now - lastT) / 1000);
@@ -322,11 +344,17 @@ export default function Experience({ children }: { children: React.ReactNode }) 
       const { x, r, on } = sceneState.screen;
       const y = sceneState.screen.y + lift;
       const held = sceneState.story.hold;
-      veil(on > 0.05 ? held : 0, x, y, r);
-      let target = 0;
       const compactNow = innerWidth < 760 || (innerWidth <= 1100 && innerHeight > innerWidth);
-      // held above the page, the mala stays sharp; it softens behind text again once it lets go
-      if (on > 0.05 && r > 4 && held < 0.5) {
+      // on phones the mala leads until Two Woods has scrolled up past it
+      const leading = compactNow && !!materialEl && on > 0.05 && r > 4 && materialEl.getBoundingClientRect().bottom > y - r;
+      lead += ((leading ? 1 : 0) - lead) * (1 - Math.exp(-dt * 8));
+      // (as it shrinks away before the next section, what is under it comes back)
+      const present = Math.min(1, Math.max(0, (on - 0.6) / 0.35));
+      veil(on > 0.05 ? Math.max(held, lead * present) : 0, held, x, y, r);
+      let target = 0;
+      // held above the page, or leading on a phone, the mala stays sharp; otherwise it softens
+      // behind text
+      if (on > 0.05 && r > 4 && held < 0.5 && lead < 0.5) {
         for (const el of blocks) {
           const b = el.getBoundingClientRect();
           if (b.bottom < 0 || b.top > innerHeight || !b.width || !b.height) continue;
@@ -438,7 +466,7 @@ export default function Experience({ children }: { children: React.ReactNode }) 
       ScrollTrigger.removeEventListener("refresh", measureAnchors);
       ScrollTrigger.removeEventListener("refresh", collect);
       cancelAnimationFrame(softRaf);
-      veiled.forEach(unveil);
+      veiled.forEach((_, el) => unveil(el));
       cancelAnimationFrame(raf);
       lenis?.destroy();
       ScrollTrigger.getAll().forEach((s) => s.kill());

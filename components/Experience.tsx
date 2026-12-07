@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import Lenis from "lenis";
-import { onWoodChange, sceneState, setWood, type Anchor, type Pose, type Product } from "@/lib/sceneState";
+import { onWoodChange, sceneState, setWood, type Anchor, type Product } from "@/lib/sceneState";
 import LogoLockup from "./LogoLockup";
 
 const Scene = dynamic(() => import("./three/Scene"), { ssr: false });
@@ -17,29 +17,12 @@ function readPose(el: Element) {
 }
 
 /**
- * On phones a section can ask for the piece to sit in a clear space of its own (data-fit-compact:
- * "the element above|the elements below", inside a panel pinned at the top of the screen). The
- * piece is placed in the middle of that space and made small enough that it and its inscription
- * ring fit, so it never sits behind text there. On phones the piece's radius on screen is about
- * 0.156 × screen height × its scale, and its centre is at (0.5 − my) × screen height.
+ * On phones a section can keep the piece exactly where another section had it, and the camera's
+ * angle on it (data-pose-compact: a selector for that section), so it stays put across both.
  */
-function fitCompact(el: HTMLElement, pose: Pose, vh: number): Pose {
-  const fit = el.dataset.fitCompact;
-  if (!fit) return pose;
-  const [aboveSel, belowSel] = fit.split("|");
-  const above = el.querySelector(aboveSel);
-  const below = [...el.querySelectorAll(belowSel)];
-  const frame = el.firstElementChild;
-  if (!above || !below.length || !frame) return pose;
-  const base = frame.getBoundingClientRect().top;
-  const top = above.getBoundingClientRect().bottom - base;
-  const bottom = Math.min(...below.map((b) => b.getBoundingClientRect().top)) - base;
-  const gap = bottom - top;
-  if (gap < 40) return pose;
-  const k = 0.156 * vh;
-  // the mala, its tassel and the inscription ring reach about 1.35 radii above and below its centre
-  const r = Math.min(k * (pose.ms ?? pose.scale), (gap - 14) / 2.7);
-  return { ...pose, my: 0.5 - (top + gap / 2) / vh, ms: Math.max(r, 24) / k };
+function sameAs(el: HTMLElement) {
+  const sel = el.dataset.poseCompact;
+  return sel ? document.querySelector<HTMLElement>(sel) : null;
 }
 
 /**
@@ -60,9 +43,10 @@ function measureAnchors() {
     return {
       from,
       to,
-      pose: compact ? fitCompact(el, readPose(el), vh) : readPose(el),
+      pose: readPose((compact && sameAs(el)) || el),
       product: (el.getAttribute("data-product") as Product) ?? "bracelet",
       id: el.getAttribute("data-shot") || el.id || "hero",
+      shot: (compact && sameAs(el)?.dataset.shot) || undefined,
     };
   });
   list.sort((a, b) => a.from - b.from);
@@ -273,20 +257,28 @@ export default function Experience({ children }: { children: React.ReactNode }) 
     // phones that is a band across the screen ending just under the mala and its counter; on wider
     // screens, a soft circle round the mala.
     // On phones the mala keeps that lead after the threading too, until Two Woods has gone by: it
-    // stays sharp and in front, and what scrolls up to it fades out beneath it. Once it lets go of
-    // its held place the band is only as tall as the mala, so the Two Woods heading above it stays.
+    // stays in the same place at the top, sharp and in front, and what scrolls up to it fades out
+    // beneath it (Two Woods shows only its card there, below the band).
     const sections = [...document.querySelectorAll<HTMLElement>("main > section")];
     const materialEl = document.querySelector<HTMLElement>("#material");
-    const compareIntro = document.querySelector<HTMLElement>(".compare__intro");
     const leadSections = materialEl ? sections.slice(0, sections.indexOf(materialEl) + 1) : sections;
     const counterEl = document.querySelector<HTMLElement>(".mala-count");
     const veiled = new Map<HTMLElement, string>();
     const VEIL_FADE = 90;
+    /** on phones: the band ends a little below the tassel's tip, then fades back in over this */
+    const BAND_EDGE = 1.3;
+    const BAND_FADE = 70;
     const unveil = (el: HTMLElement) => {
       el.style.removeProperty("mask-image");
       el.style.removeProperty("-webkit-mask-image");
     };
-    const veil = (amount: number, held: number, x: number, y: number, r: number) => {
+    /**
+     * Hide the text under the mala. amount: how fully (0..1). Phones: a band across the screen,
+     * from the mala's top down to a little below its tassel (or the bead counter, `pad` px lower),
+     * and `above` (0..1) of the way up to the top of the screen too, once the mala has risen to its
+     * place there. Elsewhere: a soft circle round it.
+     */
+    const veil = (amount: number, above: number, pad: number, held: number, x: number, y: number, r: number) => {
       if (amount < 0.01 || r < 4) {
         if (veiled.size) {
           veiled.forEach((_, el) => unveil(el));
@@ -296,21 +288,16 @@ export default function Experience({ children }: { children: React.ReactNode }) 
       }
       const compact = innerWidth < 760 || (innerWidth <= 1100 && innerHeight > innerWidth);
       const keep = `rgba(0,0,0,${(1 - amount).toFixed(3)})`;
-      let edge = y + r * 0.92;
-      if (counterEl?.classList.contains("is-on")) edge = Math.max(edge, counterEl.getBoundingClientRect().bottom + 6);
-      // held: from the top of the screen, with a long fade below. Leading: up to the Two Woods
-      // heading when that is above the mala (so what has passed beneath stays gone, and the heading
-      // stays), else from the mala's top; with fades short enough for the gaps Two Woods leaves.
+      const keepAbove = `rgba(0,0,0,${(1 - amount * above).toFixed(3)})`;
       const fadeUp = 16;
-      let from = y - r;
-      const above = compareIntro?.getBoundingClientRect().bottom;
-      if (above !== undefined && above + fadeUp + 2 < from) from = Math.max(-200, above + fadeUp + 2);
-      const top = held * -200 + (1 - held) * from;
-      const fadeDown = held * VEIL_FADE + (1 - held) * Math.min(VEIL_FADE, Math.max(16, r * 0.5));
+      const top = y - r;
+      const edge = y + r * BAND_EDGE + pad;
+      // while threading, everything that scrolls up under it; after that, on phones, only up to
+      // the end of Two Woods
       const list = held > 0.01 || !compact ? sections : leadSections;
       // only the sections the band (or circle) crosses on screen carry a mask
-      const lo = Math.max(0, compact ? top - fadeUp : y - r * 1.04 - VEIL_FADE);
-      const hi = Math.min(innerHeight, compact ? edge + fadeDown : y + r * 1.04 + VEIL_FADE);
+      const lo = Math.max(0, compact ? (above > 0.005 ? 0 : top - fadeUp) : y - r * 1.04 - VEIL_FADE);
+      const hi = Math.min(innerHeight, compact ? edge + BAND_FADE : y + r * 1.04 + VEIL_FADE);
       for (const sec of sections) {
         const b = sec.getBoundingClientRect();
         if (b.bottom < lo || b.top > hi || lo >= hi || !list.includes(sec)) {
@@ -319,7 +306,7 @@ export default function Experience({ children }: { children: React.ReactNode }) 
         }
         const at = (v: number) => `${Math.round(v - b.top)}px`;
         const m = compact
-          ? `linear-gradient(to bottom, #000 ${at(top - fadeUp)}, ${keep} ${at(top)}, ${keep} ${at(edge)}, #000 ${at(edge + fadeDown)})`
+          ? `linear-gradient(to bottom, ${keepAbove} ${at(top - fadeUp)}, ${keep} ${at(top)}, ${keep} ${at(edge)}, #000 ${at(edge + BAND_FADE)})`
           : `radial-gradient(circle at ${Math.round(x - b.left)}px ${Math.round(y - b.top)}px, ${keep} ${Math.round(r * 1.04)}px, #000 ${Math.round(r * 1.04 + VEIL_FADE)}px)`;
         if (veiled.get(sec) === m) continue;
         sec.style.setProperty("mask-image", m);
@@ -329,6 +316,8 @@ export default function Experience({ children }: { children: React.ReactNode }) 
     };
     let lastT = performance.now();
     let lead = 0;
+    let pad = 0;
+    let bandEnd = 0;
     const soften = (now: number) => {
       softRaf = requestAnimationFrame(soften);
       const dt = Math.min(0.05, (now - lastT) / 1000);
@@ -348,9 +337,29 @@ export default function Experience({ children }: { children: React.ReactNode }) 
       // on phones the mala leads until Two Woods has scrolled up past it
       const leading = compactNow && !!materialEl && on > 0.05 && r > 4 && materialEl.getBoundingClientRect().bottom > y - r;
       lead += ((leading ? 1 : 0) - lead) * (1 - Math.exp(-dt * 8));
-      // (as it shrinks away before the next section, what is under it comes back)
-      const present = Math.min(1, Math.max(0, (on - 0.6) / 0.35));
-      veil(on > 0.05 ? Math.max(held, lead * present) : 0, held, x, y, r);
+      // (as it shrinks away before the next section, what is under it comes back, once it is mostly gone)
+      const present = Math.min(1, Math.max(0, (on - 0.1) / 0.5));
+      // how far it has risen from the hero to its place at the top (where it stays on phones)
+      const stops = sceneState.anchors;
+      const at = stops.findIndex((a) => a.id === "intro");
+      let rise = 1;
+      if (at > 0) {
+        const t = Math.min(1, Math.max(0, (sceneState.scroll - stops[at - 1].to) / Math.max(1, stops[at].from - stops[at - 1].to)));
+        rise = t * t * (3 - 2 * t);
+      }
+      // the bead counter hangs below the tassel while it shows: the band reaches below it too
+      const below = counterEl?.classList.contains("is-on") && r > 4 ? Math.max(0, counterEl.getBoundingClientRect().bottom + 6 - (y + r * BAND_EDGE)) : 0;
+      pad += (below - pad) * (1 - Math.exp(-dt * 6));
+      // where the text is whole again below the mala, once it has settled in its place on a phone:
+      // Two Woods lays its card out below this (--veil-end)
+      if (compactNow && rise > 0.999 && lead > 0.9 && held < 0.02 && on > 0.95 && r > 4) {
+        const end = Math.round(y + r * BAND_EDGE + BAND_FADE);
+        if (Math.abs(end - bandEnd) > 1) {
+          bandEnd = end;
+          document.documentElement.style.setProperty("--veil-end", `${end}px`);
+        }
+      }
+      veil(on > 0.05 ? Math.max(held, lead * present) : 0, Math.max(held, rise), pad, held, x, y, r);
       let target = 0;
       // held above the page, or leading on a phone, the mala stays sharp; otherwise it softens
       // behind text

@@ -40,7 +40,46 @@ export default function WoodCompare() {
       onLeave: () => setWood(before, { source: "scroll" }),
       onLeaveBack: () => setWood(before, { source: "scroll" }),
     });
-    return () => st.kill();
+    // Once the panel has come to the foot of the section and scrolls away with it, it is set there
+    // as an ordinary block (the same place on screen): a sticky panel scrolling away makes Chrome
+    // hide the 3D stage across the strip at the top of the screen it has scrolled up through.
+    const panel = wrap.current?.querySelector<HTMLElement>(".compare__sticky");
+    const settle = (atFoot: boolean) => {
+      if (!panel || !wrap.current) return;
+      panel.style.position = atFoot ? "relative" : "";
+      panel.style.top = atFoot ? `${wrap.current.offsetHeight - panel.offsetHeight}px` : "";
+    };
+    const foot = ScrollTrigger.create({
+      trigger: wrap.current,
+      start: () => `bottom-=${panel?.offsetHeight ?? 0} top`,
+      end: "bottom top",
+      onToggle: (self) => settle(self.isActive),
+      onRefresh: (self) => settle(self.isActive),
+    });
+    return () => {
+      st.kill();
+      foot.kill();
+      settle(false);
+    };
+  }, []);
+
+  // On phones the card has only the room below the mala: facts that don't fit give way, the last
+  // first, so the card never reaches up under it
+  useEffect(() => {
+    const cols = wrap.current?.querySelector<HTMLElement>(".compare__cols");
+    if (!cols) return;
+    const fit = () => {
+      const room = cols.clientHeight;
+      for (const card of cols.querySelectorAll<HTMLElement>(".wood")) {
+        const facts = [...card.querySelectorAll<HTMLElement>(".wood__facts > div")];
+        facts.forEach((f) => (f.style.display = ""));
+        for (let i = facts.length - 1; i >= 0 && card.offsetHeight > room; i--) facts[i].style.display = "none";
+      }
+    };
+    const ro = new ResizeObserver(fit);
+    ro.observe(cols);
+    document.fonts?.ready.then(fit);
+    return () => ro.disconnect();
   }, []);
 
   return (
@@ -49,7 +88,7 @@ export default function WoodCompare() {
       className="compare"
       ref={wrap}
       data-pose="0,-0.1,0.54,0.5,0.195,0.48"
-      data-fit-compact=".compare__intro|.wood"
+      data-pose-compact="#intro"
       data-product="bracelet"
       data-shot="material"
       data-enter="0.04"

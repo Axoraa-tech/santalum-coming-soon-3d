@@ -20,7 +20,7 @@ export type Product = "bracelet" | "ring" | "earrings" | "box" | "none";
  * One stop on the scroll path. The piece rests in its pose while the scroll position is
  * between `from` and `to`, and travels to the next stop in the gap between stops.
  */
-export type Anchor = { from: number; to: number; pose: Pose; product: Product; id: string };
+export type Anchor = { from: number; to: number; pose: Pose; product: Product; id: string; /** camera angle, if not the section's own (id) */ shot?: string };
 
 export const sceneState = {
   /** 0 = red sanders wood, 1 = classic sandalwood (what the scene eases towards) */

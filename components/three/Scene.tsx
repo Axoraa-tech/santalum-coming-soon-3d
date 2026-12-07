@@ -591,7 +591,9 @@ function Piece() {
     const across = Math.abs(dx) > viewport.width * 0.2;
     let tx = THREE.MathUtils.lerp(pa.x, pb.x, e);
     let ty = THREE.MathUtils.lerp(pa.y, pb.y, e) - Math.sin(Math.PI * e) * Math.min(Math.abs(dx) * 0.1, 0.45);
-    let tsc = THREE.MathUtils.lerp(pa.sc, pb.sc, e) * (1 - Math.sin(Math.PI * e) * (across ? 0.12 : 0.04));
+    // (two stops in the same place, as the intro and Two Woods are on phones: no dip at all)
+    const samePlace = Math.abs(dx) + Math.abs(pb.y - pa.y) + Math.abs(pb.sc - pa.sc) < 1e-4;
+    let tsc = THREE.MathUtils.lerp(pa.sc, pb.sc, e) * (1 - Math.sin(Math.PI * e) * (across ? 0.12 : samePlace ? 0 : 0.04));
     let turn = A.product === B.product && across ? e * Math.PI * 2 * Math.sign(dx) : 0;
     let tiltTarget = THREE.MathUtils.lerp(pa.tilt, pb.tilt, e);
 
@@ -788,8 +790,9 @@ function CameraDirector() {
     const still = s.reducedMotion;
     const compact = size.width < 760 || (size.width <= 1100 && size.height > size.width);
     const { a, b, t } = locate(s.anchors, s.scroll);
-    const A = SHOTS[s.anchors[a]?.id] ?? SHOTS.hero;
-    const B = SHOTS[s.anchors[b]?.id] ?? A;
+    const shotOf = (i: number) => SHOTS[s.anchors[i]?.shot ?? s.anchors[i]?.id];
+    const A = shotOf(a) ?? SHOTS.hero;
+    const B = shotOf(b) ?? A;
     const e = smoother(clamp01(t));
     const amp = compact ? 0.6 : 1;
     // while the mala is held in its intro place, so is the camera's angle on it

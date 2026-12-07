@@ -1826,8 +1826,20 @@ html[data-wood="red"] .slab--red {
   .circle__card {
     margin: 0;
   }
+  /* the mala keeps its place at the top through Two Woods, and the text slides up and disappears
+     beneath it: no heading here (still read out), just the card at the foot of the screen */
   .compare__sticky {
-    padding: 74px 16px 22px;
+    grid-template-rows: minmax(0, 1fr) auto;
+    /* the card starts where the text is whole again below the mala (measured; about this) */
+    padding: var(--veil-end, calc(43.5vh + 70px)) 16px 22px;
+  }
+  .compare__head {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
   .compare__cols {
     grid-template-columns: minmax(0, 1fr);
@@ -1851,7 +1863,7 @@ html[data-wood="red"] .slab--red {
   .wood.is-active {
     opacity: 1;
   }
-  /* compact, so the mala has a clear space of its own between the intro and the card */
+  /* compact, so the card fits below the mala */
   .wood {
     padding: 13px 15px 10px;
   }
@@ -1879,10 +1891,6 @@ html[data-wood="red"] .slab--red {
     font-size: 13px;
     line-height: 1.4;
   }
-  .compare__intro {
-    font-size: 14.5px;
-    line-height: 1.45;
-  }
   .compare__progress {
     gap: 10px;
     font-size: 12px;
@@ -1890,13 +1898,6 @@ html[data-wood="red"] .slab--red {
   }
   .compare__rail {
     width: min(110px, 18vw);
-  }
-  /* very short phones (an iPhone SE with its browser bars): the card keeps its name, botanical
-     name and line, and the facts give way so the mala still has room */
-  @media (max-height: 600px) {
-    .wood__facts {
-      display: none;
-    }
   }
   .facts dd {
     font-size: 13px;

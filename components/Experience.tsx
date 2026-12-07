@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import Lenis from "lenis";
-import { onWoodChange, setPreview, sceneState, setWood, type Anchor, type Pose, type Product } from "@/lib/sceneState";
+import { onWoodChange, sceneState, setWood, type Anchor, type Pose, type Product } from "@/lib/sceneState";
 import LogoLockup from "./LogoLockup";
 
 const Scene = dynamic(() => import("./three/Scene"), { ssr: false });
@@ -208,16 +208,15 @@ export default function Experience({ children }: { children: React.ReactNode }) 
     };
     document.addEventListener("click", onClick);
 
-    // a one-time preview: about five seconds in, show the other wood for three seconds, then return.
-    // The switch counts both down (setPreview); scrolling away or picking a wood calls it off.
-    const WAIT = 5000;
+    // a one-time preview: two seconds after the page has loaded, show the other wood for three
+    // seconds, then return. Scrolling away first or picking a wood calls it off.
+    const WAIT = 2000;
     const SHOW = 3000;
     let userPicked = false;
     const timers: number[] = [];
     const cancelPreview = () => {
       timers.forEach(clearTimeout);
       timers.length = 0;
-      setPreview(null);
       window.removeEventListener("scroll", onPreviewScroll);
     };
     const offPick = onWoodChange((_, o) => {
@@ -239,16 +238,13 @@ export default function Experience({ children }: { children: React.ReactNode }) 
         return r ? { x: r.left + r.width / 2, y: r.top + r.height / 2 } : undefined;
       };
       window.addEventListener("scroll", onPreviewScroll, { passive: true });
-      setPreview({ to: woodOf(1 - start), back: false, at: performance.now() + WAIT, ms: WAIT });
       timers.push(
         window.setTimeout(() => {
           previewShown = true;
           window.removeEventListener("scroll", onPreviewScroll);
           setWood(1 - start, { origin: centre(btn(woodOf(1 - start))), source: "auto" });
-          setPreview({ to: woodOf(start), back: true, at: performance.now() + SHOW, ms: SHOW });
           timers.push(
             window.setTimeout(() => {
-              setPreview(null);
               setWood(start, { origin: centre(btn(woodOf(start))), source: "auto" });
             }, SHOW),
           );

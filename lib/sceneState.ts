@@ -67,27 +67,6 @@ export function onWoodChange(fn: (mix: number, opts: WoodOptions) => void) {
   };
 }
 
-/**
- * The one-time automatic preview of the other wood, for the switch's countdown: which wood comes
- * next, when (a performance.now() time) and how long the count runs. null when nothing is due.
- */
-export type WoodPreview = { to: "white" | "red"; back: boolean; at: number; ms: number } | null;
-const previewListeners = new Set<(p: WoodPreview) => void>();
-let preview: WoodPreview = null;
-
-export function setPreview(p: WoodPreview) {
-  preview = p;
-  previewListeners.forEach((fn) => fn(p));
-}
-
-export function onPreview(fn: (p: WoodPreview) => void) {
-  previewListeners.add(fn);
-  fn(preview);
-  return () => {
-    previewListeners.delete(fn);
-  };
-}
-
 /** Scroll position → stop index and travel progress (0 while resting at a stop). */
 export function locate(anchors: Anchor[], s: number) {
   if (!anchors.length) return { a: 0, b: 0, t: 0 };

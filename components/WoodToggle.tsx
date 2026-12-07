@@ -1,24 +1,18 @@
 "use client";
 
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { onPreview, onWoodChange, setWood, type WoodPreview } from "@/lib/sceneState";
+import { onWoodChange, setWood } from "@/lib/sceneState";
 import { woodNames } from "@/lib/content";
 
 /**
  * Sandalwood / Red Sanders switch. The page colour changes with a circular wipe from the
  * point you tap (see Experience). The sliding pill is sized to the active label, because the
  * two labels are different lengths.
- *
- * Before the one-time automatic preview (Experience), the wood that is coming fills in over the
- * seconds until it switches, and the same on the way back: the switch is its own timer.
  */
 export default function WoodToggle({ className = "" }: { className?: string }) {
   const [wood, setW] = useState<"red" | "white">("white");
   const track = useRef<HTMLDivElement>(null);
   useEffect(() => onWoodChange((m) => setW(m > 0.5 ? "white" : "red")), []);
-
-  const [due, setDue] = useState<WoodPreview>(null);
-  useEffect(() => onPreview(setDue), []);
 
   useLayoutEffect(() => {
     const el = track.current;
@@ -47,9 +41,6 @@ export default function WoodToggle({ className = "" }: { className?: string }) {
       <span className="switch__thumb" aria-hidden />
       {(["white", "red"] as const).map((k) => (
         <button key={k} type="button" data-wood={k} aria-pressed={wood === k} onClick={pick(k === "white" ? 1 : 0)}>
-          {due?.to === k && (
-            <span className="switch__fill" key={due.at} style={{ animationDuration: `${due.ms}ms` }} aria-hidden />
-          )}
           {woodNames[k].short}
         </button>
       ))}

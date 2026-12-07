@@ -577,20 +577,6 @@ a {
 .switch button[aria-pressed="true"] {
   color: #fff;
 }
-/* the countdown to the automatic preview: the coming wood fills in until it switches */
-.switch__fill {
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  border-radius: inherit;
-  background: color-mix(in srgb, var(--accent) 26%, transparent);
-  transform-origin: left center;
-  animation: switch-fill linear forwards;
-}
-@keyframes switch-fill {
-  from { transform: scaleX(0); }
-  to { transform: scaleX(1); }
-}
 
 /* ---------- Type ---------- */
 .h1,

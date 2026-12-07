@@ -1,0 +1,157 @@
+<!doctype html><html><body style="margin:0;background:#000">
+<canvas id="c"></canvas>
+<!-- A red sanders attar bottle for the gallery, rendered with three.js: a turned and polished body,
+     a gold collar, and a teardrop stopper with a gold ring and tip. Opened by render.js, which
+     serves the repository root at http://render.local/. -->
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js","three/addons/":"/node_modules/three/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+const P = Object.fromEntries(new URLSearchParams(location.search));
+const num = (k, d) => (P[k] !== undefined ? Number(P[k]) : d);
+const glf = (k, d) => num(k, d).toFixed(4); // for GLSL, which wants float literals
+const W = 600, H = 900, S = num('ss', 2);
+const canvas = document.getElementById('c');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true, alpha: false });
+renderer.setPixelRatio(S); renderer.setSize(W, H, false);
+canvas.style.width = W + 'px'; canvas.style.height = H + 'px';
+renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = num('exp', 1.0);
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+const scene = new THREE.Scene();
+const pmrem = new THREE.PMREMGenerator(renderer);
+
+// the studio the polish reflects: a large softbox at the left, a tall strip at the back right, a
+// small one overhead, in a dark warm room
+function studio() {
+  const s = new THREE.Scene();
+  s.background = new THREE.Color('#140c08');
+  const box = (w, h, x, y, z, c, i) => {
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: new THREE.Color(c).multiplyScalar(i), side: THREE.DoubleSide }));
+    m.position.set(x, y, z); m.lookAt(0, 2, 0); s.add(m);
+  };
+  box(3.5, 10, -7, 3, 5, '#fff1dc', num('kb', 4));
+  box(0.9, 10, 6, 3, -3, '#ffe2bd', num('rb', 3.5));
+  box(0.9, 10, -5, 3, -5, '#ffe2bd', num('lb', 1.6));
+  box(5, 5, 0, 10, 0, '#ffeedd', num('tb', 0.8));
+  return s;
+}
+scene.environment = pmrem.fromScene(studio(), 0.015).texture;
+scene.environmentIntensity = num('env', 0.8);
+
+const cam = new THREE.PerspectiveCamera(num('fov', 18), W / H, 1, 200);
+const el = THREE.MathUtils.degToRad(num('elev', 7)), d = num('dist', 26), aim = num('aim', 3.0);
+cam.position.set(0, aim + d * Math.sin(el), d * Math.cos(el)); cam.lookAt(0, aim, 0);
+const key = new THREE.DirectionalLight('#ffe6c8', num('key', 2.6)); key.position.set(-6, 7, 5); scene.add(key);
+const back = new THREE.DirectionalLight('#ffd2a0', num('back', 2.4)); back.position.set(5, 4, -6); scene.add(back);
+const fill = new THREE.DirectionalLight('#ffe8d0', num('fill', 0.12)); fill.position.set(4, 2, 6); scene.add(fill);
+
+const NOISE = `
+vec3 mod289(vec3 x){return x-floor(x*(1.0/289.0))*289.0;}
+vec4 mod289(vec4 x){return x-floor(x*(1.0/289.0))*289.0;}
+vec4 permute(vec4 x){return mod289(((x*34.0)+1.0)*x);}
+vec4 taylorInvSqrt(vec4 r){return 1.79284291400159-0.85373472095314*r;}
+float snoise(vec3 v){
+  const vec2 C=vec2(1.0/6.0,1.0/3.0);const vec4 D=vec4(0.0,0.5,1.0,2.0);
+  vec3 i=floor(v+dot(v,C.yyy));vec3 x0=v-i+dot(i,C.xxx);
+  vec3 g=step(x0.yzx,x0.xyz);vec3 l=1.0-g;vec3 i1=min(g.xyz,l.zxy);vec3 i2=max(g.xyz,l.zxy);
+  vec3 x1=x0-i1+C.xxx;vec3 x2=x0-i2+C.yyy;vec3 x3=x0-D.yyy;
+  i=mod289(i);
+  vec4 p=permute(permute(permute(i.z+vec4(0.0,i1.z,i2.z,1.0))+i.y+vec4(0.0,i1.y,i2.y,1.0))+i.x+vec4(0.0,i1.x,i2.x,1.0));
+  float n_=0.142857142857;vec3 ns=n_*D.wyz-D.xzx;
+  vec4 j=p-49.0*floor(p*ns.z*ns.z);vec4 x_=floor(j*ns.z);vec4 y_=floor(j-7.0*x_);
+  vec4 x=x_*ns.x+ns.yyyy;vec4 y=y_*ns.x+ns.yyyy;vec4 h=1.0-abs(x)-abs(y);
+  vec4 b0=vec4(x.xy,y.xy);vec4 b1=vec4(x.zw,y.zw);
+  vec4 s0=floor(b0)*2.0+1.0;vec4 s1=floor(b1)*2.0+1.0;vec4 sh=-step(h,vec4(0.0));
+  vec4 a0=b0.xzyw+s0.xzyw*sh.xxyy;vec4 a1=b1.xzyw+s1.xzyw*sh.zzww;
+  vec3 p0=vec3(a0.xy,h.x);vec3 p1=vec3(a0.zw,h.y);vec3 p2=vec3(a1.xy,h.z);vec3 p3=vec3(a1.zw,h.w);
+  vec4 norm=taylorInvSqrt(vec4(dot(p0,p0),dot(p1,p1),dot(p2,p2),dot(p3,p3)));
+  p0*=norm.x;p1*=norm.y;p2*=norm.z;p3*=norm.w;
+  vec4 m=max(0.6-vec4(dot(x0,x0),dot(x1,x1),dot(x2,x2),dot(x3,x3)),0.0);m=m*m;
+  return 42.0*dot(m*m,vec4(dot(p0,x0),dot(p1,x1),dot(p2,x2),dot(p3,x3)));
+}
+float fbm(vec3 p){ float a=0.5, s=0.0; for(int i=0;i<4;i++){ s+=a*snoise(p); p*=2.03; a*=0.5; } return s; }
+`;
+// Red sanders as it looks oiled and polished: orange-red to blood red, with darker growth rings.
+// The log's pith runs beside the bottle, a little tilted, so turning cuts the rings into long
+// flames up the body and loops on the shoulders, as on a real turned piece.
+const WOOD = `
+uniform vec3 uSeed;
+varying vec3 vObjPos;
+vec4 redSanders(vec3 q){
+  vec3 p = q + uSeed;
+  vec2 pith = vec2(${glf('px', -4.0)}, ${glf('pz', -3.0)}) + q.y * vec2(0.22, 0.09);
+  float r = length(q.xz - pith);
+  // the rings wander, broadly and in fine ripples
+  r += fbm(p * vec3(0.55, 0.16, 0.55)) * ${glf('wander', 0.45)} + snoise(p * vec3(2.2, 0.5, 2.2)) * 0.05;
+  float t = fract(r * ${glf('rings', 5.5)});
+  float late = smoothstep(${glf('l0', 0.4)}, 0.86, t) * (1.0 - smoothstep(0.9, 1.0, t));
+  late *= 0.55 + 0.45 * (snoise(p * vec3(0.8, 0.3, 0.8) + 4.0) * 0.5 + 0.5);
+  // long fibres and fine dark streaks running up the grain
+  float fib = fbm(vec3(p.x * 14.0, p.y * 0.6, p.z * 14.0)) * 0.5 + 0.5;
+  float fine = snoise(vec3(p.x * 60.0, p.y * 1.8, p.z * 60.0)) * 0.5 + 0.5;
+  float streak = smoothstep(0.86, 0.97, abs(snoise(vec3(p.x * 7.0, p.y * 0.32, p.z * 7.0))));
+  // broad colour drift: some areas orange-red, others deeper blood red
+  float drift = smoothstep(-0.55, 0.55, fbm(p * vec3(0.4, 0.14, 0.4) + 11.0));
+  vec3 orange = vec3(${glf('or', 0.31)}, ${glf('og', 0.052)}, 0.02);
+  vec3 red = vec3(${glf('rr', 0.14)}, 0.02, 0.01);
+  vec3 dark = vec3(0.05, 0.008, 0.005);
+  vec3 col = mix(red, orange, drift);
+  col = mix(col, dark, late * ${glf('late', 0.42)} + streak * ${glf('streak', 0.22)});
+  col *= 0.8 + fib * 0.28 + fine * 0.1;
+  return vec4(col, fib * 0.6 + fine * 0.4 - late * 0.3);
+}
+`;
+function woodMaterial(seed) {
+  const m = new THREE.MeshPhysicalMaterial({ color: '#fff', roughness: num('wr', 0.36), metalness: 0, clearcoat: 1, clearcoatRoughness: num('ccr', 0.05), envMapIntensity: num('wenv', 1.0) });
+  m.onBeforeCompile = (sh) => {
+    sh.uniforms.uSeed = { value: seed };
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vObjPos;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvObjPos = position;');
+    sh.fragmentShader = sh.fragmentShader
+      .replace('#include <common>', `#include <common>\n${NOISE}\n${WOOD}`)
+      .replace('#include <color_fragment>', '#include <color_fragment>\nvec4 wood = redSanders(vObjPos);\ndiffuseColor.rgb = wood.rgb;')
+      .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = clamp(roughnessFactor + (0.5 - wood.a) * 0.12, 0.15, 0.9);');
+  };
+  m.customProgramCacheKey = () => 'red-sanders-' + seed.x;
+  return m;
+}
+const gold = new THREE.MeshPhysicalMaterial({ color: '#d9ae63', metalness: 1, roughness: num('gr', 0.2), clearcoat: 0.3, clearcoatRoughness: 0.08, envMapIntensity: 1.6 });
+
+const lathe = (pts, n = 256) => {
+  const v = pts.map(([r, y]) => new THREE.Vector2(r, y));
+  return new THREE.LatheGeometry(new THREE.SplineCurve(v).getPoints(pts.length * 24), n);
+};
+const flat = (pts, n = 192) => new THREE.LatheGeometry(pts.map(([r, y]) => new THREE.Vector2(r, y)), n);
+
+const piece = new THREE.Group();
+// the body: a full round belly on a small foot, sweeping in to a slim neck
+const BODY = [[0, 0], [1.05, 0], [1.18, 0.04], [1.24, 0.14], [1.32, 0.32], [1.58, 0.8], [1.72, 1.4], [1.7, 1.95],
+  [1.52, 2.55], [1.12, 3.1], [0.7, 3.5], [0.47, 3.82], [0.42, 4.05], [0.42, 4.2], [0, 4.21]];
+piece.add(new THREE.Mesh(lathe(BODY), woodMaterial(new THREE.Vector3(3.1, 0, 1.7))));
+// a fine gold bead inlaid round the belly, below its widest point
+{
+  const pts = new THREE.SplineCurve(BODY.map(([r, y]) => new THREE.Vector2(r, y))).getPoints(BODY.length * 24);
+  const h = num('band', 0.9), i = pts.findIndex((v) => v.y >= h);
+  const r = pts[i - 1].x + (pts[i].x - pts[i - 1].x) * (h - pts[i - 1].y) / (pts[i].y - pts[i - 1].y);
+  const bead = [];
+  for (let k = 0; k <= 16; k++) { const a = -Math.PI / 2 + (Math.PI * k) / 16; bead.push([r - 0.01 + Math.cos(a) * 0.032, h + Math.sin(a) * 0.032]); }
+  piece.add(new THREE.Mesh(flat(bead, 256), gold));
+}
+// the gold collar at the neck
+piece.add(new THREE.Mesh(flat([[0, 4.0], [0.5, 4.0], [0.53, 4.03], [0.53, 4.33], [0.56, 4.36], [0.56, 4.44], [0, 4.44]]), gold));
+// the stopper: a teardrop turned from the same wood, on a gold ring, with a gold tip
+piece.add(new THREE.Mesh(flat([[0, 4.44], [0.42, 4.44], [0.46, 4.47], [0.46, 4.55], [0, 4.55]]), gold));
+const stopper = lathe([[0, 4.55], [0.38, 4.55], [0.5, 4.68], [0.58, 4.9], [0.58, 5.12], [0.48, 5.46], [0.31, 5.8], [0.17, 6.06], [0.09, 6.22], [0, 6.25]]);
+piece.add(new THREE.Mesh(stopper, woodMaterial(new THREE.Vector3(-5.3, 2.0, 0.4))));
+const tip = new THREE.Mesh(new THREE.SphereGeometry(0.1, 48, 24), gold); tip.position.y = 6.27; piece.add(tip);
+piece.rotation.y = THREE.MathUtils.degToRad(num('spin', 0));
+scene.add(piece);
+
+if (P.mode === 'mask') {
+  scene.environment = null;
+  renderer.toneMapping = THREE.NoToneMapping;
+  const white = new THREE.MeshBasicMaterial({ color: '#fff' });
+  piece.traverse((o) => { if (o.isMesh) o.material = white; });
+}
+scene.background = new THREE.Color('#000');
+renderer.render(scene, cam);
+window.__done = canvas.toDataURL('image/png');
+</script></body></html>

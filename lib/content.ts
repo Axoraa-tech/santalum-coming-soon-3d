@@ -232,7 +232,7 @@ export const collections = {
     { key: "landscape", alt: "Carved sandalwood landscape with a pavilion, a pine and scholars, held in two hands", w: 1200, h: 730 },
     { key: "rsanders", alt: "A pair of red sanders pieces with rounded corners, the growth rings running across both, resting on an open book", w: 1067, h: 1200 },
     { key: "peony", alt: "Close view of a carved sandalwood peony and leaves", w: 832, h: 1200 },
-    { key: "vessel", alt: "Small bottle-shaped vessel turned from red sanders, on the lathe bench", w: 676, h: 1020 },
+    { key: "vessel", alt: "Attar bottle turned from red sanders and polished, with a gold collar, a fine gold inlay and a teardrop stopper", w: 800, h: 1200 },
   ],
 };
 

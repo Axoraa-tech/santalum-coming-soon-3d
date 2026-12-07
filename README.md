@@ -67,7 +67,8 @@ wood on screen and appears wherever the bracelet does.
 ### Photographs
 
 `public/pieces/` and `public/material/` are the client's product photographs, cropped and exported to WebP
-(a 640px and a 1200px size).
+(a 640px and a 1200px size). The one exception is the red sanders attar bottle (`vessel`), a three.js render:
+`node scripts/bottle/render.js vessel && python3 scripts/bottle/vessel.py` turns, polishes and stages it.
 
 ### Hero image
 

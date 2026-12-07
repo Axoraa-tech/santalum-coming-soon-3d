@@ -1,19 +1,27 @@
-// Renders the Santalum bottle (render.html) in headless Chromium and writes it, cut out, to
-// assets/hero-src/bottle.png for scripts/place-bottle.py.
-// Run:  node scripts/bottle/render.js            (needs Playwright with Chromium, and three in node_modules)
-// The repository root is served at http://render.local/ through Playwright's request routing, so no
-// web server is needed. Query parameters for render.html can be passed as the first argument,
-// e.g.  node scripts/bottle/render.js "spin=-30&key=2.2"
+// Renders a bottle in headless Chromium and writes it, cut out, as a PNG with alpha.
+//   node scripts/bottle/render.js          the Santalum bottle for the hero bowl (render.html)
+//                                          -> assets/hero-src/bottle.png, for scripts/place-bottle.py
+//   node scripts/bottle/render.js vessel   the red sanders attar bottle for the gallery (vessel.html)
+//                                          -> assets/pieces-src/vessel.png, for scripts/bottle/vessel.py
+// Needs Playwright with Chromium, and three in node_modules. The repository root is served at
+// http://render.local/ through Playwright's request routing, so no web server is needed. Query
+// parameters for the page can follow, e.g.  node scripts/bottle/render.js vessel "spin=40&key=2"
 const { chromium } = require('playwright');
 const fs = require('fs');
 const path = require('path');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const OUT = path.join(ROOT, 'assets', 'hero-src', 'bottle.png');
+const JOBS = {
+  hero: { page: 'render.html', out: path.join(ROOT, 'assets', 'hero-src', 'bottle.png') },
+  vessel: { page: 'vessel.html', out: path.join(ROOT, 'assets', 'pieces-src', 'vessel.png') },
+};
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.svg': 'image/svg+xml', '.woff2': 'font/woff2' };
 
 (async () => {
-  const qs = process.argv[2] || '';
+  const job = JOBS[process.argv[2] || 'hero'];
+  if (!job) throw new Error(`unknown bottle "${process.argv[2]}": ${Object.keys(JOBS).join(' or ')}`);
+  const qs = process.argv[3] || '';
+  const OUT = process.env.OUT || job.out;
   const browser = await chromium.launch();
   const page = await browser.newPage({ viewport: { width: 700, height: 760 } });
   page.on('pageerror', (e) => console.error('page error:', e.message));
@@ -25,7 +33,7 @@ const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.svg': 'image/s
   });
   const shots = {};
   for (const mode of ['beauty', 'mask']) {
-    await page.goto(`http://render.local/scripts/bottle/render.html?${qs}&mode=${mode}`);
+    await page.goto(`http://render.local/scripts/bottle/${job.page}?${qs}&mode=${mode}`);
     await page.waitForFunction(() => window.__done, null, { timeout: 120000 });
     shots[mode] = await page.evaluate(() => window.__done);
   }
@@ -50,7 +58,8 @@ const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.svg': 'image/s
     c.getContext('2d').putImageData(b, -x0, -y0);
     return c.toDataURL('image/png');
   }, shots);
+  fs.mkdirSync(path.dirname(OUT), { recursive: true });
   fs.writeFileSync(OUT, Buffer.from(png.split(',')[1], 'base64'));
-  console.log('wrote', path.relative(ROOT, OUT));
+  console.log('wrote', OUT);
   await browser.close();
 })();

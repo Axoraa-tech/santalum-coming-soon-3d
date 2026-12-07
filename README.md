@@ -11,7 +11,8 @@ Built with Next.js 16, React 19, Three.js / React Three Fiber, GSAP ScrollTrigge
 
 1. Loader: the animated logo lockup (emblem draws, letters rise, tagline and "Estd. 1985")
 2. Hero: "Jewellery time cannot repeat." over the **SANTALUM** wordmark and the product photo: a turned
-   red sanders bowl of sandalwood powder, a 108-bead sandalwood mala, sticks and oil. Labels point to
+   red sanders bowl of sandalwood powder, a 108-bead sandalwood mala, sticks and a bottle of Santalum
+   sandalwood oil. Labels point to
    *Santalum album* (the contents) and *Pterocarpus santalinus* (the bowl)
 3. From the heartwood: introduction with three facts
 4. Two woods, one name: sticky section; scrolling moves the bracelet and the whole page from sandalwood to red sanders
@@ -30,9 +31,9 @@ Built with Next.js 16, React 19, Three.js / React Three Fiber, GSAP ScrollTrigge
 ### The two woods (theme)
 
 The page has two palettes, **Sandalwood** (gold) and **Red Sanders** (red), switched from the header. A tap
-wipes the new colour across the page in a circle from the tap point (View Transitions). About five seconds
-after each load the page shows the other wood for three seconds, then returns, once (skipped if the visitor
-picks a wood first, scrolls away, or prefers reduced motion). In the hero, Sandalwood lights the bowl's
+wipes the new colour across the page in a circle from the tap point (View Transitions). Two seconds after
+each load the page switches to the other wood for three seconds, then switches back, once (skipped if the
+visitor picks a wood first, scrolls away, or prefers reduced motion). In the hero, Sandalwood lights the bowl's
 contents and Red Sanders lights the bowl. The 3D wood material follows the same switch.
 
 ### 3D pieces and motion
@@ -70,9 +71,12 @@ wood on screen and appears wherever the bracelet does.
 
 ### Hero image
 
-The source is the client-supplied product image (`assets/hero-src/original.png`). `scripts/cut-hero.py`
-enlarges it to the page's 2048 × 1144 frame and cuts out the bowl and its contents (rembg isnet for the whole
-object, SAM for the bowl's wall), dropping the table. `scripts/bake-hero.py` bakes each wood's look from them into
+The source is the client-supplied product image (`assets/hero-src/original.png`). Its amber dropper bottle is
+replaced by a Santalum bottle: `scripts/bottle/plate.py` enlarges the photo to the page's 2048 × 1144 frame and
+paints the dropper out (SAM finds it, LaMa fills the hole), `scripts/bottle/render.js` renders the bottle with
+three.js (black glass, the emblem and SANTALUM / AROMA / SANDALWOOD OIL in gold foil, a gold collar and cap),
+and `scripts/place-bottle.py` sets it into the bowl with its shadow. `scripts/cut-hero.py` then cuts out the
+bowl and its contents (rembg isnet for the whole object, SAM for the bowl's wall), dropping the table. `scripts/bake-hero.py` bakes each wood's look from them into
 `public/hero/` (`bg-*` a soft gradient in that wood's colours with the bowl's shadow; `fg-*` the bowl with that
 wood's part lit), so switching wood only crossfades pictures.
 

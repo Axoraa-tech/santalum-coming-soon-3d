@@ -290,7 +290,7 @@ export const heritage = {
 
 export const founder = {
   quote: "We don't want to make sandalwood fashionable. We want people to understand why it matters.",
-  name: "Sarfaraz",
+  name: "Fayaz Khan",
   role: "Founder, Santalum Aroma",
 };
 

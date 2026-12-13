@@ -117,6 +117,28 @@ npm run build    # production build check
 
 `NEXT_PUBLIC_*` variables are baked in at build time, so redeploy after changing them.
 
+## Circle sign-ups → Google Sheet + email
+
+[`scripts/circle-sheet.gs`](scripts/circle-sheet.gs) saves each sign-up as a row in a Google Sheet
+and emails `info@aqsa.co`. No mailbox password is involved: the email is sent by the Google
+account that owns the Sheet.
+
+1. In the Google account that should own the list, create a new Google Sheet ("Santalum Circle").
+2. **Extensions → Apps Script.** Delete the sample code and paste in `scripts/circle-sheet.gs`.
+3. Change `TOKEN` to a long random string (and `NOTIFY_TO` if the alert should go elsewhere). Save.
+4. Pick `testSignup` in the function menu and click **Run**. Approve the permissions
+   (Sheets + send email). A "Circle" tab with a test row should appear, and a test email should arrive.
+   Delete the test row.
+5. **Deploy → New deployment → type: Web app.** Execute as: **Me**. Who has access: **Anyone**. Deploy,
+   and copy the web app URL (ends in `/exec`).
+6. On Vercel, set `CIRCLE_WEBHOOK_URL` to `<web app URL>?token=<your TOKEN>` (Production), then redeploy.
+7. Submit the form on the live site once to check that a row and an email arrive.
+
+Notes:
+- Download the list as Excel any time: **File → Download → Microsoft Excel (.xlsx)**.
+- If you edit the script later, use **Deploy → Manage deployments → Edit → New version**, so the URL stays the same.
+- A free Google account can send about 100 alert emails a day. After that, rows are still saved but the emails stop until the next day.
+
 ## Accessibility & performance
 
 - `prefers-reduced-motion` disables smooth scrolling, spin and particle drift.

@@ -38,6 +38,9 @@ export async function POST(req: Request) {
         body: JSON.stringify(entry),
       });
       if (!res.ok) throw new Error(`Webhook responded ${res.status}`);
+      // Google Apps Script always answers 200, so it reports failures as { ok: false } in the body.
+      const reply = await res.json().catch(() => null);
+      if (reply && reply.ok === false) throw new Error(`Webhook rejected: ${reply.error ?? "unknown"}`);
     } catch (err) {
       console.error("[circle] webhook failed", err, entry);
       return NextResponse.json({ error: "We couldn't save that just now. Please try again." }, { status: 502 });

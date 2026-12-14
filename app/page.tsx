@@ -240,7 +240,7 @@ export default function Home() {
           <div className="heritage__inner">
             <HeritageLockup />
             <h2 id="heritage-h" className="visually-hidden">
-              {heritage.heading}
+              {withYear(heritage.heading)}
             </h2>
             <p className="body heritage__body" data-reveal>
               {heritage.body}

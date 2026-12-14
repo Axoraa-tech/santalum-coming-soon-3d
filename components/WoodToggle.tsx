@@ -39,12 +39,11 @@ export default function WoodToggle({ className = "" }: { className?: string }) {
   return (
     <div className={`switch ${className}`} role="group" aria-label="Choose a wood" ref={track}>
       <span className="switch__thumb" aria-hidden />
-      <button type="button" data-wood="white" aria-pressed={wood === "white"} onClick={pick(1)}>
-        {woodNames.white.short}
-      </button>
-      <button type="button" data-wood="red" aria-pressed={wood === "red"} onClick={pick(0)}>
-        {woodNames.red.short}
-      </button>
+      {(["white", "red"] as const).map((k) => (
+        <button key={k} type="button" data-wood={k} aria-pressed={wood === k} onClick={pick(k === "white" ? 1 : 0)}>
+          {woodNames[k].short}
+        </button>
+      ))}
     </div>
   );
 }

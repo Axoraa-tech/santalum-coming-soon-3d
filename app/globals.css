@@ -489,12 +489,13 @@ a {
   }
 }
 
-/* "000 / 108" while the mala is born of light: low and centred, clear of the headings */
+/* "000 / 027" while the mala is born of light: just under the mala, following it (the script sets
+   --x and --y; `translate` follows it frame by frame, `transform` only eases it in and out) */
 .mala-count {
   position: fixed;
-  top: auto;
-  bottom: max(74px, calc(env(safe-area-inset-bottom) + 74px));
-  left: 50%;
+  top: 0;
+  left: 0;
+  translate: var(--x, 50vw) var(--y, 60vh);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -508,12 +509,14 @@ a {
   pointer-events: none;
   opacity: 0;
   transform: translate(-50%, 6px);
-  transition: opacity 0.6s var(--ease), transform 0.8s var(--ease);
+  /* leaves quickly, arrives gently */
+  transition: opacity 0.3s ease, transform 0.5s var(--ease);
   z-index: 40;
 }
 .mala-count.is-on {
   opacity: 1;
   transform: translate(-50%, 0);
+  transition: opacity 0.6s var(--ease), transform 0.8s var(--ease);
 }
 .mala-count__num {
   font: 500 15px/1 var(--font-italic);
@@ -927,7 +930,7 @@ html[data-wood="red"] .tag--red em {
   left: 50%;
   bottom: 34px;
   z-index: 3;
-  transform: translateX(-50%);
+  translate: -50% 0;
   display: flex;
   align-items: center;
   gap: 22px;
@@ -936,6 +939,22 @@ html[data-wood="red"] .tag--red em {
   background: color-mix(in srgb, var(--surface) 90%, transparent);
   white-space: nowrap;
   font-size: 15px;
+}
+/* it pops in as one piece, with the wood labels; "backwards" so it lets go once done and the
+   scroll fade can take over */
+html.is-loaded .hero__foot {
+  animation: foot-in 0.8s cubic-bezier(0.34, 1.5, 0.64, 1) 1.6s backwards;
+}
+@keyframes foot-in {
+  from {
+    opacity: 0;
+    scale: 0.86;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html.is-loaded .hero__foot {
+    animation: none;
+  }
 }
 .hero__foot .link-arrow {
   padding: 6px 12px;
@@ -1284,13 +1303,13 @@ main {
 .frame--bracelet { grid-area: b; }
 .frame--hairpin { grid-area: h; border-radius: var(--arch); }
 .frame--landscape { grid-area: l; }
-.frame--mala { grid-area: m; }
+.frame--rsanders { grid-area: m; }
 .frame--peony { grid-area: p; }
 .frame--vessel { grid-area: v; border-radius: var(--arch); }
 .frame--orchid img { object-position: 50% 30%; }
 .frame--hairpin img { object-position: 40% 50%; }
 .frame--landscape img { object-position: 50% 45%; }
-.frame--mala img { object-position: 55% 45%; }
+.frame--rsanders img { object-position: 50% 50%; }
 .frame--peony img { object-position: 50% 30%; }
 .frame--vessel img { object-position: 50% 40%; }
 
@@ -1743,8 +1762,8 @@ html[data-wood="red"] .slab--red {
       "l l"
       "p p";
   }
-  /* in the two-column layout the mala sits beside the vessel: both arch-topped */
-  .frame--mala {
+  /* in the two-column layout the red sanders pair sits beside the vessel: both arch-topped */
+  .frame--rsanders {
     border-radius: var(--arch);
   }
   .matter__panels {
@@ -1762,12 +1781,8 @@ html[data-wood="red"] .slab--red {
 /* the compact layout: the 3D piece sits in the top of the screen, text below on a soft panel */
 @media (max-width: 760px), (max-width: 1100px) and (orientation: portrait) {
   .site-header {
-    grid-template-columns: auto minmax(0, 1fr) auto;
-    gap: 10px;
+    gap: 8px;
     padding: 10px 14px;
-  }
-  .switch {
-    justify-self: end;
   }
   .site-header__end {
     gap: 0;
@@ -1811,8 +1826,23 @@ html[data-wood="red"] .slab--red {
   .circle__card {
     margin: 0;
   }
+  /* the mala keeps its place at the top through Two Woods, and the text slides up and disappears
+     beneath it: no heading here (still read out), just the card. It follows on from the intro and
+     stays just below the mala, where the text is whole again (measured; about this), while the
+     woods change */
   .compare__sticky {
-    padding: 74px 16px 22px;
+    top: var(--veil-end, calc(43.5svh + 70px));
+    height: auto;
+    grid-template-rows: auto auto;
+    padding: 0 16px 22px;
+  }
+  .compare__head {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
   .compare__cols {
     grid-template-columns: minmax(0, 1fr);
@@ -1836,13 +1866,41 @@ html[data-wood="red"] .slab--red {
   .wood.is-active {
     opacity: 1;
   }
+  /* compact, so the card fits below the mala */
+  .wood {
+    padding: 13px 15px 10px;
+  }
+  .wood__label {
+    font-size: 24px;
+    gap: 10px;
+  }
+  .wood__botanical {
+    margin: 4px 0 8px;
+    font-size: 12.5px;
+    line-height: 1.35;
+  }
+  .wood__botanical em {
+    font-size: 16px;
+  }
   .wood__line {
-    margin-bottom: 10px;
+    margin-bottom: 8px;
+    font-size: 15px;
+    line-height: 1.4;
   }
   .wood__facts div {
-    grid-template-columns: 78px minmax(0, 1fr);
-    padding: 7px 0;
-    font-size: 14px;
+    grid-template-columns: 74px minmax(0, 1fr);
+    gap: 10px;
+    padding: 6px 0;
+    font-size: 13px;
+    line-height: 1.4;
+  }
+  .compare__progress {
+    gap: 10px;
+    font-size: 12px;
+    white-space: nowrap;
+  }
+  .compare__rail {
+    width: min(110px, 18vw);
   }
   .facts dd {
     font-size: 13px;

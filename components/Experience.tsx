@@ -17,6 +17,15 @@ function readPose(el: Element) {
 }
 
 /**
+ * On phones a section can keep the piece exactly where another section had it, and the camera's
+ * angle on it (data-pose-compact: a selector for that section), so it stays put across both.
+ */
+function sameAs(el: HTMLElement) {
+  const sel = el.dataset.poseCompact;
+  return sel ? document.querySelector<HTMLElement>(sel) : null;
+}
+
+/**
  * Scroll stops for the 3D piece: it rests in a section's pose while that section fills the
  * screen, and travels to the next pose in between.
  */
@@ -34,9 +43,10 @@ function measureAnchors() {
     return {
       from,
       to,
-      pose: readPose(el),
+      pose: readPose((compact && sameAs(el)) || el),
       product: (el.getAttribute("data-product") as Product) ?? "bracelet",
       id: el.getAttribute("data-shot") || el.id || "hero",
+      shot: (compact && sameAs(el)?.dataset.shot) || undefined,
     };
   });
   list.sort((a, b) => a.from - b.from);
@@ -182,30 +192,47 @@ export default function Experience({ children }: { children: React.ReactNode }) 
     };
     document.addEventListener("click", onClick);
 
-    // a one-time preview: about five seconds in, show the other wood for three seconds, then return
+    // a one-time preview: two seconds after the page has loaded, show the other wood for three
+    // seconds, then return. Scrolling away first or picking a wood calls it off.
+    const WAIT = 2000;
+    const SHOW = 3000;
     let userPicked = false;
-    const offPick = onWoodChange((_, o) => {
-      if (o.source === "user") userPicked = true;
-    });
     const timers: number[] = [];
-    if (!reduced) {
+    const cancelPreview = () => {
+      timers.forEach(clearTimeout);
+      timers.length = 0;
+      window.removeEventListener("scroll", onPreviewScroll);
+    };
+    const offPick = onWoodChange((_, o) => {
+      if (o.source === "user" && !userPicked) {
+        userPicked = true;
+        cancelPreview();
+      }
+    });
+    let previewShown = false;
+    function onPreviewScroll() {
+      if (!previewShown && window.scrollY > innerHeight * 0.4) cancelPreview();
+    }
+    if (!reduced && window.scrollY <= innerHeight * 0.4) {
+      const start = sceneState.targetMix > 0.5 ? 1 : 0;
+      const woodOf = (mix: number) => (mix > 0.5 ? "white" : "red") as "white" | "red";
+      const btn = (w: string) => document.querySelector<HTMLElement>(`.site-header .switch button[data-wood="${w}"]`);
+      const centre = (el: HTMLElement | null) => {
+        const r = el?.getBoundingClientRect();
+        return r ? { x: r.left + r.width / 2, y: r.top + r.height / 2 } : undefined;
+      };
+      window.addEventListener("scroll", onPreviewScroll, { passive: true });
       timers.push(
         window.setTimeout(() => {
-          if (userPicked || window.scrollY > innerHeight * 0.4) return;
-          const start = sceneState.targetMix > 0.5 ? 1 : 0;
-          const btn = (w: string) => document.querySelector<HTMLElement>(`.site-header .switch button[data-wood="${w}"]`);
-          const centre = (el: HTMLElement | null) => {
-            const r = el?.getBoundingClientRect();
-            return r ? { x: r.left + r.width / 2, y: r.top + r.height / 2 } : undefined;
-          };
-          setWood(1 - start, { origin: centre(btn(start ? "red" : "white")), source: "auto" });
+          previewShown = true;
+          window.removeEventListener("scroll", onPreviewScroll);
+          setWood(1 - start, { origin: centre(btn(woodOf(1 - start))), source: "auto" });
           timers.push(
             window.setTimeout(() => {
-              if (userPicked) return;
-              setWood(start, { origin: centre(btn(start ? "white" : "red")), source: "auto" });
-            }, 3000),
+              setWood(start, { origin: centre(btn(woodOf(start))), source: "auto" });
+            }, SHOW),
           );
-        }, 5000),
+        }, WAIT),
       );
     }
 
@@ -224,7 +251,73 @@ export default function Experience({ children }: { children: React.ReactNode }) 
     let lastLift = 0;
     let softRaf = 0;
     const footerEl = document.querySelector<HTMLElement>(".footer");
+
+    // While the mala is being threaded it is held in place and sits above the page: the text that
+    // scrolls up to it fades out and passes beneath it (a mask on each section it crosses). On
+    // phones that is a band across the screen ending just under the mala and its counter; on wider
+    // screens, a soft circle round the mala.
+    // On phones the mala keeps that lead after the threading too, until Two Woods has gone by: it
+    // stays in the same place at the top, sharp and in front, and what scrolls up to it fades out
+    // beneath it (Two Woods shows only its card there, below the band).
+    const sections = [...document.querySelectorAll<HTMLElement>("main > section")];
+    const materialEl = document.querySelector<HTMLElement>("#material");
+    const leadSections = materialEl ? sections.slice(0, sections.indexOf(materialEl) + 1) : sections;
+    const counterEl = document.querySelector<HTMLElement>(".mala-count");
+    const veiled = new Map<HTMLElement, string>();
+    const VEIL_FADE = 90;
+    /** on phones: the band ends a little below the tassel's tip, then fades back in over this */
+    const BAND_EDGE = 1.3;
+    const BAND_FADE = 70;
+    const unveil = (el: HTMLElement) => {
+      el.style.removeProperty("mask-image");
+      el.style.removeProperty("-webkit-mask-image");
+    };
+    /**
+     * Hide the text under the mala. amount: how fully (0..1). Phones: a band across the screen,
+     * from the mala's top down to a little below its tassel (or the bead counter, `pad` px lower),
+     * and `above` (0..1) of the way up to the top of the screen too, once the mala has risen to its
+     * place there. Elsewhere: a soft circle round it.
+     */
+    const veil = (amount: number, above: number, pad: number, held: number, x: number, y: number, r: number) => {
+      if (amount < 0.01 || r < 4) {
+        if (veiled.size) {
+          veiled.forEach((_, el) => unveil(el));
+          veiled.clear();
+        }
+        return;
+      }
+      const compact = innerWidth < 760 || (innerWidth <= 1100 && innerHeight > innerWidth);
+      const keep = `rgba(0,0,0,${(1 - amount).toFixed(3)})`;
+      const keepAbove = `rgba(0,0,0,${(1 - amount * above).toFixed(3)})`;
+      const fadeUp = 16;
+      const top = y - r;
+      const edge = y + r * BAND_EDGE + pad;
+      // while threading, everything that scrolls up under it; after that, on phones, only up to
+      // the end of Two Woods
+      const list = held > 0.01 || !compact ? sections : leadSections;
+      // only the sections the band (or circle) crosses on screen carry a mask
+      const lo = Math.max(0, compact ? (above > 0.005 ? 0 : top - fadeUp) : y - r * 1.04 - VEIL_FADE);
+      const hi = Math.min(innerHeight, compact ? edge + BAND_FADE : y + r * 1.04 + VEIL_FADE);
+      for (const sec of sections) {
+        const b = sec.getBoundingClientRect();
+        if (b.bottom < lo || b.top > hi || lo >= hi || !list.includes(sec)) {
+          if (veiled.delete(sec)) unveil(sec);
+          continue;
+        }
+        const at = (v: number) => `${Math.round(v - b.top)}px`;
+        const m = compact
+          ? `linear-gradient(to bottom, ${keepAbove} ${at(top - fadeUp)}, ${keep} ${at(top)}, ${keep} ${at(edge)}, #000 ${at(edge + BAND_FADE)})`
+          : `radial-gradient(circle at ${Math.round(x - b.left)}px ${Math.round(y - b.top)}px, ${keep} ${Math.round(r * 1.04)}px, #000 ${Math.round(r * 1.04 + VEIL_FADE)}px)`;
+        if (veiled.get(sec) === m) continue;
+        sec.style.setProperty("mask-image", m);
+        sec.style.setProperty("-webkit-mask-image", m);
+        veiled.set(sec, m);
+      }
+    };
     let lastT = performance.now();
+    let lead = 0;
+    let pad = 0;
+    let bandEnd = 0;
     const soften = (now: number) => {
       softRaf = requestAnimationFrame(soften);
       const dt = Math.min(0.05, (now - lastT) / 1000);
@@ -239,12 +332,45 @@ export default function Experience({ children }: { children: React.ReactNode }) 
       }
       const { x, r, on } = sceneState.screen;
       const y = sceneState.screen.y + lift;
+      const held = sceneState.story.hold;
+      const compactNow = innerWidth < 760 || (innerWidth <= 1100 && innerHeight > innerWidth);
+      // on phones the mala leads until Two Woods has scrolled up past it
+      const leading = compactNow && !!materialEl && on > 0.05 && r > 4 && materialEl.getBoundingClientRect().bottom > y - r;
+      lead += ((leading ? 1 : 0) - lead) * (1 - Math.exp(-dt * 8));
+      // (as it shrinks away before the next section, what is under it comes back, once it is mostly gone)
+      const present = Math.min(1, Math.max(0, (on - 0.1) / 0.5));
+      // how far it has risen from the hero to its place at the top (where it stays on phones)
+      const stops = sceneState.anchors;
+      const at = stops.findIndex((a) => a.id === "intro");
+      let rise = 1;
+      if (at > 0) {
+        const t = Math.min(1, Math.max(0, (sceneState.scroll - stops[at - 1].to) / Math.max(1, stops[at].from - stops[at - 1].to)));
+        rise = t * t * (3 - 2 * t);
+      }
+      // the bead counter hangs below the tassel while it shows: the band reaches below it too
+      const below = counterEl?.classList.contains("is-on") && r > 4 ? Math.max(0, counterEl.getBoundingClientRect().bottom + 6 - (y + r * BAND_EDGE)) : 0;
+      pad += (below - pad) * (1 - Math.exp(-dt * 6));
+      // where the text is whole again below the mala, once it has settled in its place on a phone:
+      // Two Woods lays its card out below this (--veil-end)
+      if (compactNow && rise > 0.999 && lead > 0.9 && held < 0.02 && on > 0.95 && r > 4) {
+        const end = Math.round(y + r * BAND_EDGE + BAND_FADE);
+        if (Math.abs(end - bandEnd) > 1) {
+          bandEnd = end;
+          document.documentElement.style.setProperty("--veil-end", `${end}px`);
+          window.dispatchEvent(new Event("veilend"));
+        }
+      }
+      veil(on > 0.05 ? Math.max(held, lead * present) : 0, Math.max(held, rise), pad, held, x, y, r);
       let target = 0;
-      if (on > 0.05 && r > 4) {
+      // held above the page, or leading on a phone, the mala stays sharp; otherwise it softens
+      // behind text
+      if (on > 0.05 && r > 4 && held < 0.5 && lead < 0.5) {
         for (const el of blocks) {
           const b = el.getBoundingClientRect();
           if (b.bottom < 0 || b.top > innerHeight || !b.width || !b.height) continue;
-          if (el.classList.contains("wood") && getComputedStyle(el).opacity === "0") continue;
+          // the wood cards: hidden ones don't count, and on phones a card is a solid panel that
+          // sits in front of the piece, so there is nothing to soften behind it
+          if (el.classList.contains("wood") && (compactNow || getComputedStyle(el).opacity === "0")) continue;
           // how far the piece reaches into the block (negative: still that far away)
           const dx = Math.max(b.left - x, 0, x - b.right);
           const dy = Math.max(b.top - y, 0, y - b.bottom);
@@ -275,8 +401,8 @@ export default function Experience({ children }: { children: React.ReactNode }) 
         .from(".hero__word .ch", { yPercent: 40, opacity: 0, filter: "blur(12px)", duration: 1.3, stagger: 0.06, ease: "expo.out" }, 0.2)
         .from(".hero .piece", { y: reduced ? 0 : innerHeight * 0.5, duration: 1.7, ease: "expo.out" }, 0.35)
         .from(".hero__photo", { opacity: 0, duration: 1.4, ease: "power2.out" }, 1.0)
-        .from(".hero .piece__notes", { opacity: 0, duration: 0.9, ease: "power2.out" }, 1.5)
-        .from(".hero__foot > *", { opacity: 0, y: 12, duration: 0.9, stagger: 0.08, ease: "expo.out" }, 1.3);
+        .from(".hero .piece__notes", { opacity: 0, duration: 0.9, ease: "power2.out" }, 1.5);
+      // the "Opening soon" box pops in whole with the labels (a CSS animation on html.is-loaded)
 
       // hero scroll: the bowl and photo lift and grow a little, the word sinks and fades
       if (!reduced) {
@@ -341,7 +467,7 @@ export default function Experience({ children }: { children: React.ReactNode }) 
     return () => {
       ctx.revert();
       offPick();
-      timers.forEach(clearTimeout);
+      cancelPreview();
       gsap.ticker.remove(decay);
       document.removeEventListener("click", onClick);
       window.removeEventListener("orientationchange", onOrient);
@@ -350,6 +476,7 @@ export default function Experience({ children }: { children: React.ReactNode }) 
       ScrollTrigger.removeEventListener("refresh", measureAnchors);
       ScrollTrigger.removeEventListener("refresh", collect);
       cancelAnimationFrame(softRaf);
+      veiled.forEach((_, el) => unveil(el));
       cancelAnimationFrame(raf);
       lenis?.destroy();
       ScrollTrigger.getAll().forEach((s) => s.kill());

@@ -3,9 +3,11 @@
 The browser then only crossfades two pictures, instead of running a mask, a blend mode, filters and
 glows on large images while they move with the scroll, which was slow and uneven on phones.
 
-Inputs (assets/hero-src/): photo.webp, bowl.webp, contents-moved.webp + contents-moved-red.webp (cut-outs of the same 2048 x 1144 frame).
+Inputs (assets/hero-src/): bowl.webp, contents.webp (cut-outs of the same 2048 x 1144 frame, made
+by scripts/cut-hero.py from the supplied photo).
 Outputs (public/hero/):
-  bg-white.webp, bg-red.webp   the table, faded at the edges and washed with that wood's colour
+  bg-white.webp, bg-red.webp   a soft gradient in that wood's colours, lighter behind the bowl and
+                               fading into the page, with the bowl's shadow on it
   fg-white.webp, fg-red.webp   the bowl and its contents, with the wood's part lit and glowing
 Run:  python3 scripts/bake-hero.py      (numpy + Pillow)
 """
@@ -72,24 +74,44 @@ def save(rgb, a, name, q):
     Image.fromarray((np.clip(arr, 0, 1) * 255 + 0.5).astype(np.uint8), "RGBA").save(HERE / name, quality=q, method=6)
 
 
-photo, _ = load("photo.webp")
 bowl, bowl_a = load("bowl.webp")
-# the bracelet on the sticks, in each wood's beads (scripts/move-bracelet.py)
-CONTENTS = {"white": load("contents-moved.webp"), "red": load("contents-moved-red.webp")}
-H, W = photo.shape[:2]
-
-# the soft oval the table is seen through (was a CSS radial mask)
+cont, cont_a = load("contents.webp")
+H, W = bowl.shape[:2]
 yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
-r = np.sqrt(((xx - W * 0.525) / (W * 0.47)) ** 2 + ((yy - H * 0.52) / (H * 0.52)) ** 2)
-t = np.clip((r - 0.42) / (1 - 0.42), 0, 1)
-vignette = (1 - t * t * (3 - 2 * t))[..., None]
+
+
+def smooth(t):
+    t = np.clip(t, 0, 1)
+    return t * t * (3 - 2 * t)
+
+
+# where the bowl stands: its foot (lowest row of the cut-out) and its width
+rows = np.nonzero(bowl_a[..., 0].max(1) > 0.5)[0]
+cols = np.nonzero(bowl_a[..., 0].max(0) > 0.5)[0]
+foot_y, top_y = float(rows.max()), float(rows.min())
+left_x, right_x = float(cols.min()), float(cols.max())
+mid_x = (left_x + right_x) / 2
+span = right_x - left_x
+
+# a soft glow behind the bowl, centred a little above its middle, fading out to the page
+glow_r = np.sqrt(((xx - mid_x) / (W * 0.46)) ** 2 + ((yy - (top_y + foot_y) * 0.47) / (H * 0.62)) ** 2)
+vignette = (1 - smooth((glow_r - 0.35) / 0.65))[..., None]
+# the shadow it casts on that ground: a tight dark contact line at the foot and a broad soft pool
+shadow = np.zeros((H, W), np.float32)
+contact = np.exp(-(((xx - mid_x) / (span * 0.36)) ** 2 + ((yy - foot_y + 6) / 16) ** 2) * 2.2)
+pool = np.exp(-(((xx - mid_x - span * 0.03) / (span * 0.55)) ** 2 + ((yy - foot_y + 24) / 70) ** 2) * 1.6)
+shadow = np.clip(contact * 0.55 + pool * 0.3, 0, 0.75)[..., None]
 
 for key, th in THEMES.items():
-    cont, cont_a = CONTENTS[key]
-    # background: 20 % of the page ground over the photo, then a soft-light wash of the wood
-    bg = photo * 0.8 + hexc(th["bg"]) * 0.2
-    bg = soft_light(bg, np.broadcast_to(hexc(th["wash"]), bg.shape))
-    save(bg, vignette, f"bg-{key}.webp", 74)
+    # background: the page ground, lifted toward a warm light behind the bowl and washed with the
+    # wood's own colour, with the bowl's shadow on it
+    ground = hexc(th["bg"])
+    light = np.clip(ground + (1 - ground) * 0.55, 0, 1)
+    halo = (1 - smooth(glow_r / 0.75))[..., None]
+    bg = ground * (1 - halo) + light * halo
+    bg = soft_light(bg, np.broadcast_to(hexc(th["wash"]), bg.shape) * 0.35 + 0.5 * 0.65)
+    bg = bg * (1 - shadow * np.array([0.62, 0.7, 0.78], np.float32))
+    save(bg, vignette, f"bg-{key}.webp", 80)
 
     # foreground: the lit part is brighter and glows, the other recedes a little
     if th["lit"] == "contents":

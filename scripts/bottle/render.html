@@ -1,0 +1,122 @@
+<!doctype html><html><body style="margin:0;background:#000">
+<canvas id="c"></canvas>
+<!-- The Santalum bottle for the hero bowl, rendered with three.js. Opened by render.js, which serves
+     the repository root at http://render.local/, so paths here start from there. -->
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js","three/addons/":"/node_modules/three/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+const P = Object.fromEntries(new URLSearchParams(location.search));
+const num = (k, d) => (P[k] !== undefined ? Number(P[k]) : d);
+const W = 650, H = 700, S = num('ss', 2);
+const canvas = document.getElementById('c');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true, alpha: false });
+renderer.setPixelRatio(S); renderer.setSize(W, H, false);
+canvas.style.width = W + 'px'; canvas.style.height = H + 'px';
+renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = num('exp', 1.0);
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+const scene = new THREE.Scene();
+const pmrem = new THREE.PMREMGenerator(renderer);
+
+// a product-photography studio for reflections: a dim warm room with two tall softboxes, one large
+// at the upper left (the photo's light) and a narrow strip at the right
+function studio() {
+  const s = new THREE.Scene();
+  s.background = new THREE.Color('#2a1d14');
+  const box = (w, h, x, y, z, c, i) => {
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: new THREE.Color(c).multiplyScalar(i), side: THREE.DoubleSide }));
+    m.position.set(x, y, z); m.lookAt(0, 0, 0); s.add(m);
+  };
+  box(3.2, 9, -6, 3, 4, '#fff2dc', num('kb', 5));
+  box(1.0, 9, 6.5, 2, 1.5, '#ffe6c4', num('rb', 3));
+  box(8, 2, 0, 9, 0, '#ffe8cc', num('tb', 1.2));
+  return s;
+}
+scene.environment = pmrem.fromScene(studio(), 0.02).texture;
+scene.environmentIntensity = num('env', 0.9);
+const cam = new THREE.PerspectiveCamera(num('fov', 22), W / H, 1, 200);
+const el = THREE.MathUtils.degToRad(num('elev', 36)), d = num('dist', 32);
+cam.position.set(0, d * Math.sin(el) + 4.5, d * Math.cos(el)); cam.lookAt(0, 4.5, 0);
+const key = new THREE.DirectionalLight('#ffe0b8', num('key', 2.4)); key.position.set(-6, 9, 6); scene.add(key);
+const rim = new THREE.DirectionalLight('#ffcf9a', num('rim', 1.2)); rim.position.set(5, 6, -6); scene.add(rim);
+
+// the bottle, in cm-ish units: a round flacon with soft shoulders and a short neck
+const prof = [[0, 0], [1.3, 0], [1.5, 0.05], [1.59, 0.22], [1.6, 0.5], [1.6, 4.6],
+  [1.57, 4.95], [1.45, 5.3], [1.2, 5.6], [0.88, 5.83], [0.66, 5.96], [0.57, 6.08], [0.56, 6.2], [0.56, 6.55], [0, 6.56]];
+// the shoulder, from the top of the body to the neck, as a smooth curve rather than straight steps
+const SH0 = prof.findIndex(([, y]) => y >= 4.6), SH1 = prof.findIndex(([, y]) => y >= 6.08);
+const shoulder = new THREE.SplineCurve(prof.slice(SH0, SH1 + 1).map(([r, y]) => new THREE.Vector2(r, y))).getPoints(48);
+const smooth = [...prof.slice(0, SH0).map(([r, y]) => new THREE.Vector2(r, y)), ...shoulder, ...prof.slice(SH1 + 1).map(([r, y]) => new THREE.Vector2(r, y))];
+// seam at the back (phi from pi), so u = 0.5 faces the camera; v follows the real height
+const glassGeo = new THREE.LatheGeometry(smooth, 256, Math.PI);
+{
+  const uv = glassGeo.attributes.uv, p = glassGeo.attributes.position;
+  for (let i = 0; i < uv.count; i++) uv.setY(i, p.getY(i) / 6.56);
+}
+
+// the label, printed in gold foil straight onto the glass: the tree, SANTALUM, AROMA, and what it holds
+async function labelMaps() {
+  const fonts = [new FontFace('Gloock', 'url(/scripts/bottle/gloock.woff2)'), new FontFace('Jost', 'url(/scripts/bottle/jost.woff2)', { weight: '500' })];
+  for (const f of await Promise.all(fonts.map((f) => f.load()))) document.fonts.add(f);
+  const img = new Image(); img.src = '/public/emblem.svg'; await img.decode();
+  const CW = 4096, CH = 2048; // u: once round (2*pi*1.6 = 10.05 units); v: 6.56 units tall
+  const pu = CW / (Math.PI * 2 * 1.6), pv = CH / 6.56;
+  const draw = (ctx, ink) => {
+    const cx = CW / 2;
+    const yAt = (h) => (1 - h / 6.56) * CH; // height on the bottle -> canvas y
+    // the emblem, about 1.15 units wide, its centre at 3.75 units up
+    const ew = 1.15 * pu, eh = ew * (655 / 694) * (pv / pu);
+    const t = document.createElement('canvas'); t.width = img.width * 4; t.height = img.height * 4;
+    const tc = t.getContext('2d'); tc.drawImage(img, 0, 0, t.width, t.height);
+    tc.globalCompositeOperation = 'source-in'; tc.fillStyle = ink; tc.fillRect(0, 0, t.width, t.height);
+    ctx.drawImage(t, cx - ew / 2, yAt(3.75) - eh / 2, ew, eh);
+    ctx.fillStyle = ink; ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
+    // squash text vertically by pv/pu so letters keep their shape once wrapped round the glass
+    const text = (s, font, h, track) => {
+      ctx.save(); ctx.translate(cx, yAt(h)); ctx.scale(1, pv / pu); ctx.font = font;
+      if ('letterSpacing' in ctx) ctx.letterSpacing = track + 'px';
+      ctx.fillText(s, track / 2, 0); ctx.restore();
+    };
+    text('SANTALUM', `${0.36 * pu}px Gloock`, 2.62, 0.06 * pu);
+    text('AROMA', `500 ${0.13 * pu}px Jost`, 2.3, 0.07 * pu);
+    ctx.fillRect(cx - 0.32 * pu, yAt(1.98), 0.64 * pu, Math.max(2, 0.012 * pv));
+    text('SANDALWOOD OIL', `500 ${0.12 * pu}px Jost`, 1.62, 0.05 * pu);
+  };
+  const col = document.createElement('canvas'); col.width = CW; col.height = CH;
+  const c1 = col.getContext('2d'); c1.fillStyle = '#0f0c0a'; c1.fillRect(0, 0, CW, CH); draw(c1, '#d2ab63');
+  // metal-rough map: green = roughness, blue = metalness (the foil is metal, the glass is not)
+  const mr = document.createElement('canvas'); mr.width = CW; mr.height = CH;
+  const c2 = mr.getContext('2d'); c2.fillStyle = `rgb(0, ${Math.round(0.3 * 255)}, 0)`; c2.fillRect(0, 0, CW, CH); draw(c2, 'rgb(0, 80, 255)');
+  const mk = (cv, srgb) => { const tx = new THREE.CanvasTexture(cv); if (srgb) tx.colorSpace = THREE.SRGBColorSpace; tx.anisotropy = 8; return tx; };
+  return { map: mk(col, true), mrMap: mk(mr, false) };
+}
+
+// satin black glass under a glossy skin, with the gold-foil print; a gold collar and cap
+const { map, mrMap } = await labelMaps();
+const glass = new THREE.MeshPhysicalMaterial({ color: '#ffffff', map, metalnessMap: mrMap, roughnessMap: mrMap, metalness: 1, roughness: 1, clearcoat: 1, clearcoatRoughness: 0.06, envMapIntensity: 1.3 });
+const bottle = new THREE.Group();
+bottle.add(new THREE.Mesh(glassGeo, glass));
+const gold = new THREE.MeshStandardMaterial({ color: '#d4ad62', metalness: 1, roughness: 0.28 });
+const collarProf = [[0, 5.98], [0.62, 5.98], [0.66, 6.02], [0.66, 6.5], [0.7, 6.54], [0.7, 6.64], [0, 6.64]];
+bottle.add(new THREE.Mesh(new THREE.LatheGeometry(collarProf.map(([r, y]) => new THREE.Vector2(r, y)), 96), gold));
+const capProf = [[0, 6.64], [0.72, 6.64], [0.75, 6.7], [0.75, 6.84], [0.73, 8.3], [0.7, 8.52], [0.62, 8.66], [0.44, 8.73], [0, 8.75]];
+const capGold = new THREE.MeshStandardMaterial({ color: '#d2ab63', metalness: 1, roughness: 0.22 });
+bottle.add(new THREE.Mesh(new THREE.LatheGeometry(capProf.map(([r, y]) => new THREE.Vector2(r, y)), 128), capGold));
+
+// posed as it lies in the bowl: tipped toward the camera, turned so the label faces it, leaning right
+const lean = new THREE.Group(); lean.add(bottle);
+bottle.rotation.x = THREE.MathUtils.degToRad(num('pitch', -18));
+bottle.rotation.y = THREE.MathUtils.degToRad(num('spin', -35));
+lean.rotation.z = THREE.MathUtils.degToRad(num('lean', -37));
+scene.add(lean);
+
+if (P.mode === 'mask') {
+  // white where the bottle is, for its alpha (untouched by tone mapping, so it reaches 255)
+  scene.environment = null;
+  renderer.toneMapping = THREE.NoToneMapping;
+  const white = new THREE.MeshBasicMaterial({ color: '#fff' });
+  lean.traverse((o) => { if (o.isMesh) o.material = white; });
+}
+scene.background = new THREE.Color('#000');
+renderer.render(scene, cam);
+window.__done = canvas.toDataURL('image/png');
+</script></body></html>

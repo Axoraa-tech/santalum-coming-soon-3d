@@ -20,7 +20,7 @@ export type Product = "bracelet" | "ring" | "earrings" | "box" | "none";
  * One stop on the scroll path. The piece rests in its pose while the scroll position is
  * between `from` and `to`, and travels to the next stop in the gap between stops.
  */
-export type Anchor = { from: number; to: number; pose: Pose; product: Product; id: string };
+export type Anchor = { from: number; to: number; pose: Pose; product: Product; id: string; /** camera angle, if not the section's own (id) */ shot?: string };
 
 export const sceneState = {
   /** 0 = red sanders wood, 1 = classic sandalwood (what the scene eases towards) */
@@ -41,14 +41,15 @@ export const sceneState = {
   focus: { x: 2.1, y: -4, z: 0 },
   /** the piece on screen (CSS px): centre, radius, and whether one is showing; used to soften it behind text */
   screen: { x: 0, y: 0, r: 0, on: 0 },
-  /** the 108-bead mala dropping in (written by the scene): beads landed so far, and whether it has begun */
+  /** the wrist mala being threaded (written by the scene): beads landed so far, whether it has begun, whether it is complete */
   mala: { count: 0, started: false, done: false },
   /**
-   * The "born of light" threading sequence in the Two Woods section (written by the scene):
-   * run counts replays, phase is what is happening, spark is the angle the light has reached,
-   * weight eases the camera's choreography in and out, tie rises as the knot is tied.
+   * The "born of light" threading sequence, played once as the mala first rises into view
+   * (written by the scene): phase is what is happening, spark is how far round the light has run
+   * (0..2π), weight eases the camera's choreography in and out, tie rises as the knot is tied, and
+   * hold (0..1) keeps the mala in its intro place while it plays, with the text veiled beneath it.
    */
-  story: { run: 0, phase: "idle" as "idle" | "return" | "draw" | "tie", spark: 0, weight: 0, tie: 0 },
+  story: { phase: "unborn" as "unborn" | "draw" | "tie" | "done", spark: 0, weight: 0, tie: 0, hold: 0 },
 };
 
 type WoodOptions = { origin?: { x: number; y: number }; source?: "user" | "auto" | "scroll" };

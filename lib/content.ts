@@ -230,7 +230,7 @@ export const collections = {
     { key: "bracelet", alt: "Sandalwood bead bracelet, each bead carved with a meander pattern", w: 1080, h: 720 },
     { key: "hairpin", alt: "Sandalwood hairpin carved as a plum blossom, with amethyst drops", w: 973, h: 1200 },
     { key: "landscape", alt: "Carved sandalwood landscape with a pavilion, a pine and scholars, held in two hands", w: 1200, h: 730 },
-    { key: "mala", alt: "Mala of barrel-cut sandalwood beads resting in an open palm", w: 940, h: 950 },
+    { key: "rsanders", alt: "A pair of red sanders pieces with rounded corners, the growth rings running across both, resting on an open book", w: 1067, h: 1200 },
     { key: "peony", alt: "Close view of a carved sandalwood peony and leaves", w: 832, h: 1200 },
     { key: "vessel", alt: "Small bottle-shaped vessel turned from red sanders, on the lathe bench", w: 676, h: 1020 },
   ],

@@ -11,6 +11,7 @@ import Gallery from "@/components/Gallery";
 import MaterialBand from "@/components/MaterialBand";
 import MalaCounter from "@/components/MalaCounter";
 import SoundToggle from "@/components/SoundToggle";
+import { withYear } from "@/components/WoodYear";
 import {
   circle,
   craft,
@@ -82,7 +83,7 @@ export default function Home() {
           <div className="hero__foot">
             <p className="hero__status">
               <span className="pulse" aria-hidden /> {hero.status}
-              <span className="hero__place">{hero.place}</span>
+              <span className="hero__place">{withYear(hero.place)}</span>
             </p>
             <a href="#circle" className="link-arrow">
               {hero.cta}
@@ -118,18 +119,18 @@ export default function Home() {
               <Split text={intro.heading} />
             </h2>
             <div className="by-wood">
-              <p className="lede by-wood__white">{intro.body[0]}</p>
+              <p className="lede by-wood__white">{withYear(intro.body[0])}</p>
               <p className="lede by-wood__red">{intro.ledeRed}</p>
             </div>
             {intro.body.slice(1).map((p) => (
               <p key={p} className="body">
-                {p}
+                {withYear(p)}
               </p>
             ))}
             <dl className="facts" data-reveal>
               {intro.facts.map((f) => (
                 <div key={f.label}>
-                  <dt>{f.figure}</dt>
+                  <dt>{withYear(f.figure)}</dt>
                   <dd>{f.label}</dd>
                 </div>
               ))}
@@ -293,7 +294,7 @@ export default function Home() {
           </ul>
         )}
         <p className="footer__legal">
-          {footer.legal} © {new Date().getFullYear()} Santalum Aroma. Estd. 1985, Channapatna.
+          {footer.legal} © {new Date().getFullYear()} Santalum Aroma. Estd. {withYear("1985")}, Channapatna.
         </p>
       </footer>
     </Experience>

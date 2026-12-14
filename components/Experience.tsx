@@ -229,6 +229,11 @@ export default function Experience({ children }: { children: React.ReactNode }) 
           setWood(1 - start, { origin: centre(btn(woodOf(1 - start))), source: "auto" });
           timers.push(
             window.setTimeout(() => {
+              // already in Two Woods, which runs the wood itself: just restore this wood on leaving
+              if (sceneState.compare.inside) {
+                sceneState.compare.before = start;
+                return;
+              }
               setWood(start, { origin: centre(btn(woodOf(start))), source: "auto" });
             }, SHOW),
           );

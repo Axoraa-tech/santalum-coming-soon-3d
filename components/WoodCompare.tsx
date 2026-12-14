@@ -26,8 +26,9 @@ function smallHeight() {
 }
 
 /**
- * A tall section with a sticky panel. Scrolling through it moves the bracelet, and the whole
- * page, from classic sandalwood to red sanders; leaving it restores the wood you had chosen.
+ * A tall section with a sticky panel. Arriving in it, the bracelet and the whole page show
+ * classic sandalwood for three seconds, then move to red sanders; leaving it restores the wood
+ * you had chosen.
  */
 export default function WoodCompare() {
   const wrap = useRef<HTMLElement>(null);
@@ -38,26 +39,53 @@ export default function WoodCompare() {
 
   useEffect(() => {
     gsap.registerPlugin(ScrollTrigger);
-    let before = 1;
+    // Arriving in the section, the page shows classic sandalwood for a few seconds, then moves to
+    // red sanders by itself (it used to follow the scroll, which on phones meant it turned red
+    // almost as soon as the section began). Leaving restores the wood you had before.
+    const HOLD = 3000;
+    let timer = 0;
+    let fill: gsap.core.Tween | null = null;
+    const stop = () => {
+      window.clearTimeout(timer);
+      timer = 0;
+      fill?.kill();
+      fill = null;
+    };
+    const arrive = () => {
+      stop();
+      sceneState.compare.inside = true;
+      sceneState.compare.before = sceneState.targetMix;
+      setWood(1, { source: "scroll" });
+      if (bar.current) {
+        gsap.set(bar.current, { scaleX: 0 });
+        if (!sceneState.reducedMotion) fill = gsap.to(bar.current, { scaleX: 1, duration: HOLD / 1000, ease: "none" });
+      }
+      timer = window.setTimeout(() => {
+        timer = 0;
+        if (bar.current) gsap.set(bar.current, { scaleX: 1 });
+        setWood(0, { source: "scroll" });
+      }, HOLD);
+    };
+    const leave = () => {
+      stop();
+      sceneState.compare.inside = false;
+      if (bar.current) gsap.set(bar.current, { scaleX: 0 });
+      setWood(sceneState.compare.before, { source: "scroll" });
+    };
+    // a wood picked by hand while here wins: no switch afterwards
+    const offPick = onWoodChange((m, o) => {
+      if (o.source !== "user" || !sceneState.compare.inside) return;
+      stop();
+      if (bar.current) gsap.set(bar.current, { scaleX: m > 0.5 ? 0 : 1 });
+    });
     const st = ScrollTrigger.create({
       trigger: wrap.current,
       start: "top top",
       end: "bottom bottom",
-      onEnter: () => {
-        before = sceneState.targetMix;
-      },
-      onEnterBack: () => {
-        before = sceneState.targetMix;
-      },
-      onUpdate: (self) => {
-        if (!self.isActive) return;
-        // starts on classic, moves to red as you scroll
-        const m = gsap.utils.clamp(0, 1, (self.progress - 0.22) / 0.3);
-        setWood(1 - m, { source: "scroll" });
-        if (bar.current) bar.current.style.transform = `scaleX(${self.progress})`;
-      },
-      onLeave: () => setWood(before, { source: "scroll" }),
-      onLeaveBack: () => setWood(before, { source: "scroll" }),
+      onEnter: arrive,
+      onEnterBack: arrive,
+      onLeave: leave,
+      onLeaveBack: leave,
     });
     // Once the panel has come to the foot of the section and scrolls away with it, it is set there
     // as an ordinary block (the same place on screen): a sticky panel scrolling away makes Chrome
@@ -79,6 +107,9 @@ export default function WoodCompare() {
     window.addEventListener("veilend", moved);
     return () => {
       window.removeEventListener("veilend", moved);
+      stop();
+      offPick();
+      sceneState.compare.inside = false;
       st.kill();
       foot.kill();
       settle(false);

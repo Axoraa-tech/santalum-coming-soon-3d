@@ -9,6 +9,8 @@ export const brand = {
   wordmark: "SANTALUM AROMA",
   tagline: "Essence of Luxury Wood",
   established: "Estd. 1985",
+  // the year shown while the page is in each wood (the red sanders line began in 2018)
+  founded: { white: "1985", red: "2018" },
 };
 
 export const site = {
@@ -83,7 +85,7 @@ export type Wood = {
 
 export const woods: { heading: string; intro: string; items: [Wood, Wood] } = {
   heading: "Two woods, one name.",
-  intro: "They share a word, not a family. Keep scrolling to move from one to the other.",
+  intro: "They share a word, not a family. Stay a moment to see one become the other.",
   items: [
     {
       key: "white",

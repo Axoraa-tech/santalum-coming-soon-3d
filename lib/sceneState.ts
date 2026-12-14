@@ -50,6 +50,8 @@ export const sceneState = {
    * hold (0..1) keeps the mala in its intro place while it plays, with the text veiled beneath it.
    */
   story: { phase: "unborn" as "unborn" | "draw" | "tie" | "done", spark: 0, weight: 0, tie: 0, hold: 0 },
+  /** the Two Woods section: whether the visitor is in it, and the wood to restore on leaving (written by WoodCompare) */
+  compare: { inside: false, before: 1 },
 };
 
 type WoodOptions = { origin?: { x: number; y: number }; source?: "user" | "auto" | "scroll" };

@@ -1,8 +1,9 @@
 import { EMBLEM_PATH, EMBLEM_VIEWBOX } from "@/lib/emblem";
 import { brand } from "@/lib/content";
+import { withYear } from "./WoodYear";
 
 /**
- * Full Santalum Aroma lockup: tree emblem, wordmark, tagline and "Estd. 1985".
+ * Full Santalum Aroma lockup: tree emblem, wordmark, tagline and "Estd. 1985" (2018 in red sanders).
  * Animation is pure CSS and starts when the `is-playing` class is present, so the
  * same component serves the intro loader and the heritage section (triggered on scroll).
  */
@@ -54,7 +55,7 @@ export default function LogoLockup({ playing = true, className = "", id }: { pla
 
       <p className="lockup__estd" aria-hidden>
         <span className="lockup__rule lockup__rule--short" />
-        <span>{brand.established}</span>
+        <span>{withYear(brand.established)}</span>
         <span className="lockup__rule lockup__rule--short" />
       </p>
     </div>

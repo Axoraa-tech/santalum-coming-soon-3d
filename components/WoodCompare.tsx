@@ -39,53 +39,86 @@ export default function WoodCompare() {
 
   useEffect(() => {
     gsap.registerPlugin(ScrollTrigger);
-    // Arriving in the section, the page shows classic sandalwood for a few seconds, then moves to
-    // red sanders by itself (it used to follow the scroll, which on phones meant it turned red
-    // almost as soon as the section began). Leaving restores the wood you had before.
+    // Arriving in the section, the page shows classic sandalwood, then moves to red sanders by
+    // itself: after three seconds, or as soon as the visitor has scrolled a little way into the
+    // section, whichever comes first (the section is only about a screen of scrolling, so the
+    // change is never missed and the scroll is never spent waiting). The bar shows how close it
+    // is.
     const HOLD = 3000;
-    let timer = 0;
-    let fill: gsap.core.Tween | null = null;
-    const stop = () => {
-      window.clearTimeout(timer);
-      timer = 0;
-      fill?.kill();
-      fill = null;
+    const SCROLL_AT = 0.35;
+    let t0 = 0;
+    let waiting = false;
+    let progress = 0;
+    const setBar = (v: number) => {
+      if (bar.current) bar.current.style.transform = `scaleX(${Math.min(1, Math.max(0, v)).toFixed(3)})`;
     };
-    const arrive = () => {
+    const turn = () => {
+      waiting = false;
+      gsap.ticker.remove(tick);
+      setBar(1);
+      setWood(0, { source: "scroll" });
+    };
+    function tick() {
+      if (!waiting) return;
+      const byTime = sceneState.reducedMotion ? 0 : (performance.now() - t0) / HOLD;
+      const p = Math.max(byTime, progress / SCROLL_AT);
+      setBar(p);
+      if (p >= 1) turn();
+    }
+    const stop = () => {
+      waiting = false;
+      gsap.ticker.remove(tick);
+    };
+    const arrive = (self: ScrollTrigger) => {
       stop();
       sceneState.compare.inside = true;
+      progress = self.progress;
+      // coming back up from below, the visitor has seen the change already: the page keeps the
+      // wood it is in, and going on up still restores the one from before the section
+      if (self.direction < 0) {
+        setBar(sceneState.targetMix > 0.5 ? 0 : 1);
+        return;
+      }
       sceneState.compare.before = sceneState.targetMix;
       setWood(1, { source: "scroll" });
-      if (bar.current) {
-        gsap.set(bar.current, { scaleX: 0 });
-        if (!sceneState.reducedMotion) fill = gsap.to(bar.current, { scaleX: 1, duration: HOLD / 1000, ease: "none" });
-      }
-      timer = window.setTimeout(() => {
-        timer = 0;
-        if (bar.current) gsap.set(bar.current, { scaleX: 1 });
-        setWood(0, { source: "scroll" });
-      }, HOLD);
+      setBar(0);
+      t0 = performance.now();
+      waiting = true;
+      gsap.ticker.add(tick);
     };
-    const leave = () => {
+    // Leaving downwards, the page stays in the wood it has come to: the next section is already
+    // on screen by then, and changing its colours under the reader looked broken. Going back up
+    // above the section restores the wood you had before (unless you picked one here by hand).
+    const leave = (self: ScrollTrigger) => {
+      const done = waiting;
       stop();
       sceneState.compare.inside = false;
-      if (bar.current) gsap.set(bar.current, { scaleX: 0 });
-      setWood(sceneState.compare.before, { source: "scroll" });
+      if (self.direction > 0) {
+        // scrolled straight through before the change: finish it, so the page below is red
+        if (done) turn();
+        return;
+      }
+      setBar(0);
+      if (Math.abs(sceneState.targetMix - sceneState.compare.before) > 0.01) setWood(sceneState.compare.before, { source: "scroll" });
     };
-    // a wood picked by hand while here wins: no switch afterwards
+    // a wood picked by hand while here wins, now and after leaving
     const offPick = onWoodChange((m, o) => {
       if (o.source !== "user" || !sceneState.compare.inside) return;
       stop();
-      if (bar.current) gsap.set(bar.current, { scaleX: m > 0.5 ? 0 : 1 });
+      sceneState.compare.before = m;
+      setBar(m > 0.5 ? 0 : 1);
     });
     const st = ScrollTrigger.create({
       trigger: wrap.current,
       start: "top top",
-      end: "bottom bottom",
+      end: "bottom 35%",
       onEnter: arrive,
       onEnterBack: arrive,
       onLeave: leave,
       onLeaveBack: leave,
+      onUpdate: (self) => {
+        progress = self.progress;
+      },
     });
     // Once the panel has come to the foot of the section and scrolls away with it, it is set there
     // as an ordinary block (the same place on screen): a sticky panel scrolling away makes Chrome

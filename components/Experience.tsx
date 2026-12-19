@@ -78,7 +78,10 @@ function applyWood(next: "white" | "red", origin?: { x: number; y: number }) {
   if (root.dataset.wood === next) return;
   const meta = () => document.querySelector('meta[name="theme-color"]')?.setAttribute("content", THEME_COLOR[next]);
   const doc = document as Document & { startViewTransition?: (cb: () => void) => VT };
-  if (!origin || !doc.startViewTransition || sceneState.reducedMotion) {
+  // The wipe freezes a picture of the old page outside the growing circle for a second: while
+  // the page is moving that reads as the screen getting stuck, so then the palette eases instead.
+  const moving = Math.abs(sceneState.velocity) > 0.3;
+  if (!origin || moving || !doc.startViewTransition || sceneState.reducedMotion) {
     root.dataset.wood = next;
     meta();
     return;
@@ -90,6 +93,8 @@ function applyWood(next: "white" | "red", origin?: { x: number; y: number }) {
     // no fades inside the new view, so the circle reveals the final colours
     root.classList.add("wood-swap");
     root.dataset.wood = next;
+    // the 3D wood changes with the page, so the circle reveals a finished red (or classic) mala
+    sceneState.mix = sceneState.targetMix = next === "white" ? 1 : 0;
     meta();
   });
   running = vt;
@@ -217,6 +222,7 @@ export default function Experience({ children }: { children: React.ReactNode }) 
       const start = sceneState.targetMix > 0.5 ? 1 : 0;
       const woodOf = (mix: number) => (mix > 0.5 ? "white" : "red") as "white" | "red";
       const btn = (w: string) => document.querySelector<HTMLElement>(`.site-header .switch button[data-wood="${w}"]`);
+      const atTop = () => window.scrollY <= innerHeight * 0.4;
       const centre = (el: HTMLElement | null) => {
         const r = el?.getBoundingClientRect();
         return r ? { x: r.left + r.width / 2, y: r.top + r.height / 2 } : undefined;
@@ -226,7 +232,7 @@ export default function Experience({ children }: { children: React.ReactNode }) 
         window.setTimeout(() => {
           previewShown = true;
           window.removeEventListener("scroll", onPreviewScroll);
-          setWood(1 - start, { origin: centre(btn(woodOf(1 - start))), source: "auto" });
+          setWood(1 - start, { origin: atTop() ? centre(btn(woodOf(1 - start))) : undefined, source: "auto" });
           timers.push(
             window.setTimeout(() => {
               // already in Two Woods, which runs the wood itself: just restore this wood on leaving
@@ -234,15 +240,16 @@ export default function Experience({ children }: { children: React.ReactNode }) 
                 sceneState.compare.before = start;
                 return;
               }
-              setWood(start, { origin: centre(btn(woodOf(start))), source: "auto" });
+              // back to this wood: a circle only if the visitor is still at the top, otherwise ease
+              setWood(start, { origin: atTop() ? centre(btn(woodOf(start))) : undefined, source: "auto" });
             }, SHOW),
           );
         }, WAIT),
       );
     }
 
-    // the 3D piece blurs and fades to a light ghost while it sits behind text, and comes back
-    // sharp when it is clear of it
+    // the 3D piece fades to a light ghost while it sits behind text, and comes back when it is
+    // clear of it
     const stage = document.querySelector<HTMLElement>(".stage");
     const TEXT =
       ".hero__line, .hero__foot, .col > *, .compare__head > *, .wood.is-active, .heritage__inner > *, .circle__card, .footer";
@@ -252,7 +259,7 @@ export default function Experience({ children }: { children: React.ReactNode }) 
     };
     collect();
     let hide = 0;
-    let lastFilter = "";
+    let lastOpacity = "";
     let lastLift = 0;
     let softRaf = 0;
     const footerEl = document.querySelector<HTMLElement>(".footer");
@@ -359,7 +366,9 @@ export default function Experience({ children }: { children: React.ReactNode }) 
       // Two Woods lays its card out below this (--veil-end)
       if (compactNow && rise > 0.999 && lead > 0.9 && held < 0.02 && on > 0.95 && r > 4) {
         const end = Math.round(y + r * BAND_EDGE + BAND_FADE);
-        if (Math.abs(end - bandEnd) > 1) {
+        // only while the page is still, and by a few px: a flick changes the mala's size a little,
+        // and every change moves the stuck Two Woods card and re-fits it
+        if (Math.abs(end - bandEnd) >= 4 && Math.abs(sceneState.velocity) < 0.2) {
           bandEnd = end;
           document.documentElement.style.setProperty("--veil-end", `${end}px`);
           window.dispatchEvent(new Event("veilend"));
@@ -387,14 +396,15 @@ export default function Experience({ children }: { children: React.ReactNode }) 
         }
       }
       hide += (target - hide) * (1 - Math.exp(-dt * 7));
+      if (Math.abs(target - hide) < 0.004) hide = target;
       if (!stage) return;
-      const blur = Math.round(hide * (innerWidth < 760 ? 10 : 14) * 2) / 2;
-      const filter = blur >= 0.5 ? `blur(${blur}px)` : "none";
-      if (filter !== lastFilter) {
-        stage.style.filter = filter;
-        lastFilter = filter;
+      // a fade only: a CSS blur on the full-screen canvas (redrawn every frame, under the blurred
+      // header glass) is what made scrolling drop frames on phones
+      const opacity = (1 - hide * 0.84).toFixed(2);
+      if (opacity !== lastOpacity) {
+        stage.style.opacity = opacity;
+        lastOpacity = opacity;
       }
-      stage.style.opacity = String(1 - hide * 0.84);
     };
     softRaf = requestAnimationFrame(soften);
 

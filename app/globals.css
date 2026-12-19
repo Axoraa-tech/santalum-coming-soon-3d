@@ -219,6 +219,7 @@ a {
   inset: 0;
   z-index: 0;
   pointer-events: none;
+  will-change: opacity, transform;
 }
 .stage canvas {
   display: block;
@@ -1061,7 +1062,9 @@ main {
 .compare {
   position: relative;
   z-index: 1;
-  height: 300svh;
+  /* the panel holds for about one screen: long enough to see one wood become the other,
+     short enough that scrolling never feels stuck */
+  height: 200svh;
 }
 .compare__sticky {
   position: sticky;
@@ -1200,6 +1203,11 @@ main {
 .scriptures__head {
   position: sticky;
   top: 120px;
+  align-self: start;
+}
+/* each wood's list is only as tall as itself, so its pinned heading lets go at the end of its
+   own texts (not after a stretch of empty band sized by the other wood's longer list) */
+.scriptures .by-wood > .band__inner {
   align-self: start;
 }
 .texts {
@@ -1845,6 +1853,10 @@ html[data-wood="red"] .slab--red {
      beneath it: no heading here (still read out), just the card. It follows on from the intro and
      stays just below the mala, where the text is whole again (measured; about this), while the
      woods change */
+  .compare {
+    /* the card sits below the mala (--veil-end) and holds there for under a screen */
+    height: calc(var(--veil-end, 50svh) + 150svh);
+  }
   .compare__sticky {
     top: var(--veil-end, calc(43.5svh + 70px));
     height: auto;

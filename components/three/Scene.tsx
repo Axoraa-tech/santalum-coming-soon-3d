@@ -101,7 +101,9 @@ function useStoryClock() {
     // where the scroll is, in stops: 1.5 is half-way from stop 1 to stop 2
     const loc = locate(anchors, sceneState.scroll);
     const pos = loc.a + (loc.a !== loc.b ? loc.t : 0);
-    const past = material >= 0 && pos > material;
+    // past Two Woods, or already scrolling on from the intro: the mala is not held in place any
+    // longer (that read as the page being stuck); the rest of the threading plays quickly on the move
+    const past = (material >= 0 && pos > material) || (intro >= 0 && pos > intro + 0.15);
     if (c.S < 0) {
       // the mala is most of the way up (or the visitor arrived further down the page)
       if (intro < 0 || pos >= intro - 0.3) c.S = 0;
@@ -567,7 +569,8 @@ function Piece() {
   useFrame((state, delta) => {
     const s = sceneState;
     const dt = Math.min(delta, 0.05);
-    s.mix = damp(s.mix, s.targetMix, 2.4, dt);
+    // about the page's own 0.9 s colour change, so the mala turns with the page, not after it
+    s.mix = damp(s.mix, s.targetMix, 4.2, dt);
     woodMaterials.forEach((m) => (m.userData.uniforms.uMix.value = s.mix));
 
     const g = root.current;
@@ -749,11 +752,11 @@ function AdaptiveQuality({ max }: { max: number }) {
     if (fps < 48 && a.dpr > 0.75) {
       a.dpr = Math.max(0.75, a.dpr - 0.25);
       setDpr(a.dpr);
-      a.cool = 2;
+      a.cool = 6; // every change reallocates the canvas (a hitch): don't bounce
     } else if (fps > 58 && a.dpr < max) {
       a.dpr = Math.min(max, a.dpr + 0.25);
       setDpr(a.dpr);
-      a.cool = 4;
+      a.cool = 12;
     }
   });
   return null;

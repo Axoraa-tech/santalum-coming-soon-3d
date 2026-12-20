@@ -45,12 +45,6 @@ export default function CircleForm() {
         <span>Email</span>
         <input name="email" type="email" autoComplete="email" required maxLength={160} />
       </label>
-      <label className="field">
-        <span>
-          WhatsApp <em>optional</em>
-        </span>
-        <input name="whatsapp" type="tel" autoComplete="tel" inputMode="tel" maxLength={24} />
-      </label>
       {/* honeypot */}
       <input className="hp" name="company" tabIndex={-1} autoComplete="off" aria-hidden />
       <button className="btn btn--solid" type="submit" disabled={state === "sending"}>

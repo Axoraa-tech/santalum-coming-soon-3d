@@ -141,41 +141,47 @@ export default function Home() {
         {/* TWO WOODS: scrolling moves the bracelet and the page from sandalwood to red sanders */}
         <WoodCompare />
 
-        {/* WRITTEN INTO PRAYER */}
-        <section id="scriptures" className="band scriptures" data-pose="0,0,0.6,0.3,0.2" data-product="none" data-shot="scriptures" aria-labelledby="scriptures-h">
-          {/* sandalwood's history, or red sanders' while the page is in Red Sanders */}
-          <div className="by-wood">
-            {([["white", scriptures], ["red", scripturesRed]] as const).map(([w, sc]) => (
-              <div key={w} className={`band__inner by-wood__${w}`}>
-                <header className="scriptures__head">
-                  <h2 id={w === "white" ? "scriptures-h" : "scriptures-h-red"} className="h1" data-split>
-                    <Split text={sc.heading} />
-                  </h2>
-                  <p className="body" data-reveal>
-                    {sc.intro}
-                  </p>
-                </header>
-                <ol className="texts">
-                  {sc.items.map((s, i) => (
-                    <li key={s.source} className="text" data-reveal data-delay={(i % 2) * 0.06}>
-                      <p className="text__src">
-                        <span className="text__trad">{s.tradition}</span>
-                        {s.source}
+        {/* WRITTEN INTO PRAYER: red sanders' history first (the page is still in Red Sanders after
+            Two Woods), then sandalwood in scripture once the page has turned back */}
+        {([["red", scripturesRed, "scriptures"], ["white", scriptures, "scriptures-sandalwood"]] as const).map(([w, sc, id]) => (
+          <section
+            key={w}
+            id={id}
+            className={`band scriptures scriptures--${w}`}
+            data-pose="0,0,0.6,0.3,0.2"
+            data-product="none"
+            data-shot="scriptures"
+            aria-labelledby={`${id}-h`}
+          >
+            <div className="band__inner">
+              <header className="scriptures__head">
+                <h2 id={`${id}-h`} className="h1" data-split>
+                  <Split text={sc.heading} />
+                </h2>
+                <p className="body" data-reveal>
+                  {sc.intro}
+                </p>
+              </header>
+              <ol className="texts">
+                {sc.items.map((s, i) => (
+                  <li key={s.source} className="text" data-reveal data-delay={(i % 2) * 0.06}>
+                    <p className="text__src">
+                      <span className="text__trad">{s.tradition}</span>
+                      {s.source}
+                    </p>
+                    {s.original ? (
+                      <p className="text__orig" lang="sa">
+                        {s.original}
                       </p>
-                      {s.original ? (
-                        <p className="text__orig" lang="sa">
-                          {s.original}
-                        </p>
-                      ) : null}
-                      <blockquote className="text__quote">{s.text}</blockquote>
-                      {s.note ? <p className="text__note">{s.note}</p> : null}
-                    </li>
-                  ))}
-                </ol>
-              </div>
-            ))}
-          </div>
-        </section>
+                    ) : null}
+                    <blockquote className="text__quote">{s.text}</blockquote>
+                    {s.note ? <p className="text__note">{s.note}</p> : null}
+                  </li>
+                ))}
+              </ol>
+            </div>
+          </section>
+        ))}
 
         {/* THE FIRST PIECES: the client's own photographs */}
         <Gallery />

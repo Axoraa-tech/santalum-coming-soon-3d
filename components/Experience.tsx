@@ -68,6 +68,10 @@ const THEME_COLOR = { white: "#EADFCB", red: "#EFDAD3" };
 
 type VT = { ready: Promise<void>; finished: Promise<void>; skipTransition: () => void };
 let running: VT | null = null;
+/** The wood most recently asked for. A wipe sets the page's wood a moment after it is asked for,
+ * so a second change in that moment must compare with this, not with the page, and the wipe then
+ * lands on whichever wood was asked for last. */
+let wanted: "white" | "red" | undefined;
 
 /**
  * Change the page's wood. A tap (or the one-time preview) wipes the finished colours in as a circle
@@ -75,8 +79,9 @@ let running: VT | null = null;
  */
 function applyWood(next: "white" | "red", origin?: { x: number; y: number }) {
   const root = document.documentElement;
-  if (root.dataset.wood === next) return;
-  const meta = () => document.querySelector('meta[name="theme-color"]')?.setAttribute("content", THEME_COLOR[next]);
+  if ((wanted ?? root.dataset.wood) === next) return;
+  wanted = next;
+  const meta = () => document.querySelector('meta[name="theme-color"]')?.setAttribute("content", THEME_COLOR[wanted ?? next]);
   const doc = document as Document & { startViewTransition?: (cb: () => void) => VT };
   // The wipe freezes a picture of the old page outside the growing circle for a second: while
   // the page is moving that reads as the screen getting stuck, so then the palette eases instead.
@@ -92,9 +97,10 @@ function applyWood(next: "white" | "red", origin?: { x: number; y: number }) {
   const vt = doc.startViewTransition(() => {
     // no fades inside the new view, so the circle reveals the final colours
     root.classList.add("wood-swap");
-    root.dataset.wood = next;
+    const now = wanted ?? next;
+    root.dataset.wood = now;
     // the 3D wood changes with the page, so the circle reveals a finished red (or classic) mala
-    sceneState.mix = sceneState.targetMix = next === "white" ? 1 : 0;
+    sceneState.mix = sceneState.targetMix = now === "white" ? 1 : 0;
     meta();
   });
   running = vt;
@@ -197,9 +203,9 @@ export default function Experience({ children }: { children: React.ReactNode }) 
     };
     document.addEventListener("click", onClick);
 
-    // a one-time preview: two seconds after the page has loaded, show the other wood for three
+    // a one-time preview: five seconds after the page has loaded, show the other wood for three
     // seconds, then return. Scrolling away first or picking a wood calls it off.
-    const WAIT = 2000;
+    const WAIT = 5000;
     const SHOW = 3000;
     let userPicked = false;
     const timers: number[] = [];
@@ -310,21 +316,23 @@ export default function Experience({ children }: { children: React.ReactNode }) 
       // only the sections the band (or circle) crosses on screen carry a mask
       const lo = Math.max(0, compact ? (above > 0.005 ? 0 : top - fadeUp) : y - r * 1.04 - VEIL_FADE);
       const hi = Math.min(innerHeight, compact ? edge + BAND_FADE : y + r * 1.04 + VEIL_FADE);
-      for (const sec of sections) {
-        const b = sec.getBoundingClientRect();
+      // measure every section first, then write the masks
+      const rects = sections.map((sec) => sec.getBoundingClientRect());
+      sections.forEach((sec, k) => {
+        const b = rects[k];
         if (b.bottom < lo || b.top > hi || lo >= hi || !list.includes(sec)) {
           if (veiled.delete(sec)) unveil(sec);
-          continue;
+          return;
         }
         const at = (v: number) => `${Math.round(v - b.top)}px`;
         const m = compact
           ? `linear-gradient(to bottom, ${keepAbove} ${at(top - fadeUp)}, ${keep} ${at(top)}, ${keep} ${at(edge)}, #000 ${at(edge + BAND_FADE)})`
           : `radial-gradient(circle at ${Math.round(x - b.left)}px ${Math.round(y - b.top)}px, ${keep} ${Math.round(r * 1.04)}px, #000 ${Math.round(r * 1.04 + VEIL_FADE)}px)`;
-        if (veiled.get(sec) === m) continue;
+        if (veiled.get(sec) === m) return;
         sec.style.setProperty("mask-image", m);
         sec.style.setProperty("-webkit-mask-image", m);
         veiled.set(sec, m);
-      }
+      });
     };
     let lastT = performance.now();
     let lead = 0;
@@ -338,10 +346,6 @@ export default function Experience({ children }: { children: React.ReactNode }) 
       // scrolls away with that section instead of staying fixed over the footer.
       const footTop = footerEl ? footerEl.getBoundingClientRect().top : Infinity;
       const lift = Math.round(Math.min(0, footTop - innerHeight));
-      if (stage && lift !== lastLift) {
-        stage.style.transform = lift ? `translate3d(0, ${lift}px, 0)` : "";
-        lastLift = lift;
-      }
       const { x, r, on } = sceneState.screen;
       const y = sceneState.screen.y + lift;
       const held = sceneState.story.hold;
@@ -374,7 +378,6 @@ export default function Experience({ children }: { children: React.ReactNode }) 
           window.dispatchEvent(new Event("veilend"));
         }
       }
-      veil(on > 0.05 ? Math.max(held, lead * present) : 0, Math.max(held, rise), pad, held, x, y, r);
       let target = 0;
       // held above the page, or leading on a phone, the mala stays sharp; otherwise it softens
       // behind text
@@ -395,6 +398,13 @@ export default function Experience({ children }: { children: React.ReactNode }) 
           if (target >= 1) break;
         }
       }
+      // all the measuring above is done before anything is written: a style write followed by a
+      // read in the same frame forces the browser to recalculate mid-frame (the scroll stutter)
+      if (stage && lift !== lastLift) {
+        stage.style.transform = lift ? `translate3d(0, ${lift}px, 0)` : "";
+        lastLift = lift;
+      }
+      veil(on > 0.05 ? Math.max(held, lead * present) : 0, Math.max(held, rise), pad, held, x, y, r);
       hide += (target - hide) * (1 - Math.exp(-dt * 7));
       if (Math.abs(target - hide) < 0.004) hide = target;
       if (!stage) return;

@@ -389,9 +389,9 @@ a {
   align-items: center;
   gap: 16px;
   padding: 14px var(--gutter);
-  background: color-mix(in srgb, var(--bg) 78%, transparent);
-  -webkit-backdrop-filter: blur(14px) saturate(1.1);
-  backdrop-filter: blur(14px) saturate(1.1);
+  /* near-solid instead of a backdrop blur: the WebGL layer behind changes every frame, so a
+     blur here would be recomputed every frame */
+  background: color-mix(in srgb, var(--bg) 94%, transparent);
   border-bottom: 1px solid var(--line);
 }
 .brand {
@@ -503,10 +503,8 @@ a {
   gap: 3px;
   padding: 7px 16px 8px;
   border-radius: 999px;
-  background: color-mix(in srgb, var(--surface) 80%, transparent);
+  background: color-mix(in srgb, var(--surface) 94%, transparent);
   border: 1px solid var(--line);
-  -webkit-backdrop-filter: blur(10px);
-  backdrop-filter: blur(10px);
   pointer-events: none;
   opacity: 0;
   transform: translate(-50%, 6px);
@@ -1062,9 +1060,8 @@ main {
 .compare {
   position: relative;
   z-index: 1;
-  /* the panel holds for about one screen: long enough to see one wood become the other,
-     short enough that scrolling never feels stuck */
-  height: 200svh;
+  /* the panel holds for two screens: one to read each wood */
+  height: 300svh;
 }
 .compare__sticky {
   position: sticky;
@@ -1205,10 +1202,17 @@ main {
   top: 120px;
   align-self: start;
 }
-/* each wood's list is only as tall as itself, so its pinned heading lets go at the end of its
-   own texts (not after a stretch of empty band sized by the other wood's longer list) */
-.scriptures .by-wood > .band__inner {
-  align-self: start;
+/* the sandalwood band follows straight on from the red sanders one: a rule marks the join
+   instead of a second full band of padding */
+.scriptures--red {
+  padding-bottom: clamp(64px, 10vh, 110px);
+}
+.scriptures--white {
+  padding-top: clamp(64px, 10vh, 110px);
+}
+.scriptures--white .band__inner {
+  border-top: 1px solid color-mix(in srgb, var(--on-deep-2) 22%, transparent);
+  padding-top: clamp(64px, 10vh, 110px);
 }
 .texts {
   list-style: none;
@@ -1855,7 +1859,7 @@ html[data-wood="red"] .slab--red {
      woods change */
   .compare {
     /* the card sits below the mala (--veil-end) and holds there for under a screen */
-    height: calc(var(--veil-end, 50svh) + 150svh);
+    height: calc(var(--veil-end, 50svh) + 250svh);
   }
   .compare__sticky {
     top: var(--veil-end, calc(43.5svh + 70px));

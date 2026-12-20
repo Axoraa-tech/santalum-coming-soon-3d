@@ -163,7 +163,8 @@ export function Bracelet({ guruRef, tasselRef }: { guruRef: React.RefObject<THRE
     return { items: out, BEAD_R: beadR, a0: start };
   }, []);
 
-  const beadGeo = useMemo(() => new THREE.SphereGeometry(BEAD_R, 64, 48), [BEAD_R]);
+  // ~108 small beads: 32×24 segments looks the same at their size and costs a quarter of 64×48
+  const beadGeo = useMemo(() => new THREE.SphereGeometry(BEAD_R, 32, 24), [BEAD_R]);
   const rondGeo = useMemo(() => new THREE.TorusGeometry(0.07, 0.03, 16, 40), []);
   const guruGeo = useMemo(() => new THREE.SphereGeometry(GURU_R, 64, 48), []);
 
@@ -762,6 +763,32 @@ function AdaptiveQuality({ max }: { max: number }) {
   return null;
 }
 
+/**
+ * Compiles every material in the scene once, hidden pieces too, while the loader is still up.
+ * three.js otherwise builds a piece's shaders the first time it is shown, which stalls a frame
+ * mid-scroll (the band and the keepsake box). Hidden objects are shown for the compile only: the
+ * frame loop sets their visibility again before anything is drawn.
+ */
+function Precompile() {
+  const { gl, scene, camera } = useThree();
+  useEffect(() => {
+    const id = window.setTimeout(() => {
+      const hidden: THREE.Object3D[] = [];
+      scene.traverse((o) => {
+        if (!o.visible) {
+          hidden.push(o);
+          o.visible = true;
+        }
+      });
+      const done = gl.compileAsync(scene, camera);
+      hidden.forEach((o) => (o.visible = false));
+      done.catch(() => {});
+    }, 400);
+    return () => window.clearTimeout(id);
+  }, [gl, scene, camera]);
+  return null;
+}
+
 type Shot = { yaw: number; pitch: number; dist: number };
 
 /** Camera angle per section (yaw: + from the right; pitch: + from above). Blended with the scroll. */
@@ -843,7 +870,8 @@ function CameraDirector() {
 
 export default function Scene({ onReady }: { onReady?: () => void }) {
   const mobile = typeof window !== "undefined" && (window.innerWidth < 760 || (window.innerWidth <= 1100 && window.innerHeight > window.innerWidth));
-  const maxDpr = mobile ? 1.75 : 2;
+  // above 1.5 the extra pixels (with MSAA on) cost far more than they show
+  const maxDpr = 1.5;
   useEffect(() => {
     const onMove = (e: PointerEvent) => {
       // only a mouse or pen leans the piece: a finger scrolling the page would tip it about
@@ -872,6 +900,7 @@ export default function Scene({ onReady }: { onReady?: () => void }) {
       <CameraDirector />
       <Piece />
       <Motes count={mobile ? 160 : 380} />
+      <Precompile />
     </Canvas>
   );
 }

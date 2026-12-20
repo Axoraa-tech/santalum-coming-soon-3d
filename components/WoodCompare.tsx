@@ -26,9 +26,9 @@ function smallHeight() {
 }
 
 /**
- * A tall section with a sticky panel. Arriving in it, the bracelet and the whole page show
- * classic sandalwood for three seconds, then move to red sanders; leaving it restores the wood
- * you had chosen.
+ * A tall section with a sticky panel. Scrolling through it, the bracelet and the whole page show
+ * classic sandalwood for the first half, then red sanders; leaving it restores the wood you had
+ * chosen.
  */
 export default function WoodCompare() {
   const wrap = useRef<HTMLElement>(null);
@@ -39,91 +39,67 @@ export default function WoodCompare() {
 
   useEffect(() => {
     gsap.registerPlugin(ScrollTrigger);
-    // Arriving in the section, the page shows classic sandalwood, then moves to red sanders by
-    // itself: after three seconds, or as soon as the visitor has scrolled a little way into the
-    // section, whichever comes first (the section is only about a screen of scrolling, so the
-    // change is never missed and the scroll is never spent waiting). The bar shows how close it
-    // is.
-    const HOLD = 3000;
-    const SCROLL_AT = 0.35;
-    let t0 = 0;
-    let waiting = false;
-    let progress = 0;
+    // Scroll decides the wood here, nothing else: while the panel is held, the first half of the
+    // way shows the wood you came in with (classic sandalwood) and the second half red sanders,
+    // so each card has a full screen of scrolling to be read. The bar shows how close the change
+    // is. The page keeps red sanders on through the next section ("Red sanders through history",
+    // the scripture band) until its end has been read, then gives back the wood from before; a
+    // wood picked by hand while here wins.
+    const panel = wrap.current?.querySelector<HTMLElement>(".compare__sticky");
+    let picked = false;
     const setBar = (v: number) => {
       if (bar.current) bar.current.style.transform = `scaleX(${Math.min(1, Math.max(0, v)).toFixed(3)})`;
     };
-    const turn = () => {
-      waiting = false;
-      gsap.ticker.remove(tick);
-      setBar(1);
-      setWood(0, { source: "scroll" });
+    /** Scrolled distance into the section at which the page turns to red sanders. */
+    const turnAt = () => {
+      const held = (wrap.current?.offsetHeight ?? 0) - (panel?.offsetHeight ?? 0) - stuckAt();
+      return Math.max(1, held / 2);
     };
-    function tick() {
-      if (!waiting) return;
-      const byTime = sceneState.reducedMotion ? 0 : (performance.now() - t0) / HOLD;
-      const p = Math.max(byTime, progress / SCROLL_AT);
-      setBar(p);
-      if (p >= 1) turn();
-    }
-    const stop = () => {
-      waiting = false;
-      gsap.ticker.remove(tick);
+    const follow = (self: ScrollTrigger) => {
+      const into = self.scroll() - self.start;
+      const at = turnAt();
+      if (picked) return;
+      setBar(into / at);
+      const want = into >= at ? 0 : sceneState.compare.before;
+      if (Math.abs(sceneState.targetMix - want) > 0.01) setWood(want, { source: "scroll" });
     };
     const arrive = (self: ScrollTrigger) => {
-      stop();
       sceneState.compare.inside = true;
-      progress = self.progress;
-      // coming back up from below, the visitor has seen the change already: the page keeps the
-      // wood it is in, and going on up still restores the one from before the section
-      if (self.direction < 0) {
-        setBar(sceneState.targetMix > 0.5 ? 0 : 1);
-        return;
-      }
+      picked = false;
+      // coming back up from below, the page is already back in the wood from before the section
       sceneState.compare.before = sceneState.targetMix;
-      setWood(1, { source: "scroll" });
-      setBar(0);
-      t0 = performance.now();
-      waiting = true;
-      gsap.ticker.add(tick);
+      follow(self);
     };
-    // Leaving downwards, the page stays in the wood it has come to: the next section is already
-    // on screen by then, and changing its colours under the reader looked broken. Going back up
-    // above the section restores the wood you had before (unless you picked one here by hand).
-    const leave = (self: ScrollTrigger) => {
-      const done = waiting;
-      stop();
+    const leave = () => {
       sceneState.compare.inside = false;
-      if (self.direction > 0) {
-        // scrolled straight through before the change: finish it, so the page below is red
-        if (done) turn();
-        return;
+      if (!picked && Math.abs(sceneState.targetMix - sceneState.compare.before) > 0.01) {
+        setWood(sceneState.compare.before, { source: "scroll" });
       }
-      setBar(0);
-      if (Math.abs(sceneState.targetMix - sceneState.compare.before) > 0.01) setWood(sceneState.compare.before, { source: "scroll" });
     };
-    // a wood picked by hand while here wins, now and after leaving
     const offPick = onWoodChange((m, o) => {
       if (o.source !== "user" || !sceneState.compare.inside) return;
-      stop();
+      picked = true;
       sceneState.compare.before = m;
       setBar(m > 0.5 ? 0 : 1);
     });
     const st = ScrollTrigger.create({
       trigger: wrap.current,
       start: "top top",
-      end: "bottom 35%",
+      // the red run lasts until the scripture band's foot has scrolled up past the top third of
+      // the screen: its last lines have been read by then
+      endTrigger: "#scriptures",
+      end: "bottom 30%",
       onEnter: arrive,
       onEnterBack: arrive,
       onLeave: leave,
       onLeaveBack: leave,
       onUpdate: (self) => {
-        progress = self.progress;
+        if (sceneState.compare.inside) follow(self);
       },
     });
     // Once the panel has come to the foot of the section and scrolls away with it, it is set there
     // as an ordinary block (the same place on screen): a sticky panel scrolling away makes Chrome
     // hide the 3D stage across the strip at the top of the screen it has scrolled up through.
-    const panel = wrap.current?.querySelector<HTMLElement>(".compare__sticky");
     const settle = (atFoot: boolean) => {
       if (!panel || !wrap.current) return;
       panel.style.position = atFoot ? "relative" : "";
@@ -140,7 +116,6 @@ export default function WoodCompare() {
     window.addEventListener("veilend", moved);
     return () => {
       window.removeEventListener("veilend", moved);
-      stop();
       offPick();
       sceneState.compare.inside = false;
       st.kill();

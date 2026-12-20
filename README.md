@@ -31,7 +31,7 @@ Built with Next.js 16, React 19, Three.js / React Three Fiber, GSAP ScrollTrigge
 ### The two woods (theme)
 
 The page has two palettes, **Sandalwood** (gold) and **Red Sanders** (red), switched from the header. A tap
-wipes the new colour across the page in a circle from the tap point (View Transitions). Two seconds after
+wipes the new colour across the page in a circle from the tap point (View Transitions). Five seconds after
 each load the page switches to the other wood for three seconds, then switches back, once (skipped if the
 visitor picks a wood first, scrolls away, or prefers reduced motion). In the hero, Sandalwood lights the bowl's
 contents and Red Sanders lights the bowl. The 3D wood material follows the same switch.

@@ -1300,11 +1300,13 @@ main {
 .gallery__grid {
   display: grid;
   grid-template-columns: repeat(12, minmax(0, 1fr));
-  grid-template-rows: clamp(190px, 19vw, 280px) clamp(190px, 19vw, 280px) clamp(240px, 25vw, 370px);
+  grid-template-rows: repeat(4, clamp(190px, 19vw, 280px));
+  /* tall arches on the outside, the lower half mirroring the upper */
   grid-template-areas:
-    "o o o o b b b b b h h h"
+    "o o o o n n n n n h h h"
     "o o o o l l l l l h h h"
-    "m m m m p p p p p v v v";
+    "g g g p p p p p w w w w"
+    "g g g m m m v v w w w w";
   gap: clamp(10px, 1.3vw, 18px);
   max-width: var(--maxw);
   margin: clamp(44px, 6vh, 72px) auto 0;
@@ -1327,18 +1329,23 @@ main {
   }
 }
 .frame--orchid { grid-area: o; border-radius: var(--arch); }
-.frame--bracelet { grid-area: b; }
+.frame--pearls { grid-area: n; }
 .frame--hairpin { grid-area: h; border-radius: var(--arch); }
 .frame--landscape { grid-area: l; }
 .frame--rsanders { grid-area: m; }
 .frame--peony { grid-area: p; }
-.frame--vessel { grid-area: v; border-radius: var(--arch); }
+.frame--vessel { grid-area: v; }
+.frame--mala { grid-area: g; border-radius: var(--arch); }
+.frame--wrist { grid-area: w; border-radius: var(--arch); }
 .frame--orchid img { object-position: 50% 30%; }
 .frame--hairpin img { object-position: 40% 50%; }
 .frame--landscape img { object-position: 50% 45%; }
 .frame--rsanders img { object-position: 50% 50%; }
 .frame--peony img { object-position: 50% 30%; }
 .frame--vessel img { object-position: 50% 40%; }
+.frame--pearls img { object-position: 50% 50%; }
+.frame--mala img { object-position: 50% 60%; }
+.frame--wrist img { object-position: 50% 55%; }
 
 /* ---------- The raw material: two grains, full height ---------- */
 .matter {
@@ -1781,16 +1788,18 @@ html[data-wood="red"] .slab--red {
   }
   .gallery__grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    grid-template-rows: 74vw 52vw 60vw 50vw 62vw;
+    grid-template-rows: 74vw 52vw 78vw 50vw 60vw 62vw;
     grid-template-areas:
       "o h"
-      "b b"
-      "m v"
+      "n n"
+      "g w"
       "l l"
+      "m v"
       "p p";
   }
   /* in the two-column layout the red sanders pair sits beside the vessel: both arch-topped */
-  .frame--rsanders {
+  .frame--rsanders,
+  .frame--vessel {
     border-radius: var(--arch);
   }
   .matter__panels {

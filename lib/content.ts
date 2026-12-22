@@ -229,11 +229,13 @@ export const collections = {
   categories: ["Jewellery", "Beads & malas", "Carvings", "Everyday objects", "Powder & material", "Gifting"],
   pieces: [
     { key: "orchid", alt: "Hand-carved sandalwood orchid with a butterfly resting on a leaf", w: 897, h: 1200 },
-    { key: "bracelet", alt: "Sandalwood bead bracelet, each bead carved with a meander pattern", w: 1080, h: 720 },
     { key: "hairpin", alt: "Sandalwood hairpin carved as a plum blossom, with amethyst drops", w: 973, h: 1200 },
+    { key: "pearls", alt: "Long necklace of sandalwood beads and bronze pearls on a gold chain, draped over a branch", w: 1280, h: 720 },
     { key: "landscape", alt: "Carved sandalwood landscape with a pavilion, a pine and scholars, held in two hands", w: 1200, h: 730 },
-    { key: "rsanders", alt: "A pair of red sanders pieces with rounded corners, the growth rings running across both, resting on an open book", w: 1067, h: 1200 },
+    { key: "mala", alt: "Long strand of sandalwood and deep green stone beads on a gold chain, looped over a branch", w: 720, h: 1280 },
+    { key: "wrist", alt: "Bracelet of sandalwood beads and bronze pearls on a gold chain, worn on crossed hands", w: 720, h: 1280 },
     { key: "peony", alt: "Close view of a carved sandalwood peony and leaves", w: 832, h: 1200 },
+    { key: "rsanders", alt: "A pair of red sanders pieces with rounded corners, the growth rings running across both, resting on an open book", w: 1067, h: 1200 },
     { key: "vessel", alt: "Small bottle-shaped vessel turned from red sanders, on the lathe bench", w: 676, h: 1020 },
   ],
 };

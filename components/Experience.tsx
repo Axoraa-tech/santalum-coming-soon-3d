@@ -203,9 +203,9 @@ export default function Experience({ children }: { children: React.ReactNode }) 
     };
     document.addEventListener("click", onClick);
 
-    // a one-time preview: five seconds after the page has loaded, show the other wood for three
+    // a one-time preview: two seconds after the page has loaded, show the other wood for three
     // seconds, then return. Scrolling away first or picking a wood calls it off.
-    const WAIT = 5000;
+    const WAIT = 2000;
     const SHOW = 3000;
     let userPicked = false;
     const timers: number[] = [];
